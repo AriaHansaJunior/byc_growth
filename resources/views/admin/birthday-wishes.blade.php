@@ -49,7 +49,7 @@
 
             <div class="wishes-filter-col" style="flex: 1; min-width: 200px;">
                 <label class="form-label" style="font-size: 12px; margin-bottom: 4px;">Filter by Celebrant</label>
-                <select name="member_id" id="filter-wishes-member" class="form-input" style="height: 42px; font-size: 13.5px; padding: 8px 12px;">
+                <select name="member_id" id="filter-wishes-member" class="form-input" data-searchable="true" data-search-placeholder="Search celebrant..." data-empty-text="No matching member found." style="height: 42px; font-size: 13.5px; padding: 8px 12px;">
                     <option value="">All Birthday Celebrants</option>
                     @foreach($members as $m)
                         <option value="{{ $m->id }}" {{ (string)$selectedMemberId === (string)$m->id ? 'selected' : '' }}>

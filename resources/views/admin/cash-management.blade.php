@@ -328,7 +328,7 @@
                     {{-- Associated Member --}}
                     <div class="form-group">
                         <label class="form-label" for="record-member-id">Associated Member *</label>
-                        <select name="member_id" id="record-member-id" class="form-input @error('member_id') input-invalid @enderror">
+                        <select name="member_id" id="record-member-id" class="form-input @error('member_id') input-invalid @enderror" data-searchable="true" data-search-placeholder="Search member name..." data-empty-text="No matching member found.">
                             <option value="">-- Choose Member --</option>
                             @foreach($members as $m)
                                 <option
@@ -454,7 +454,7 @@
                 <div class="cash-modal-body" style="padding: 20px 24px; overflow-y: auto; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px;">
                     <div class="form-group">
                         <label class="form-label" for="edit-tx-member">Associated Member</label>
-                        <select name="member_id" id="edit-tx-member" class="form-input">
+                        <select name="member_id" id="edit-tx-member" class="form-input" data-searchable="true" data-search-placeholder="Search member name..." data-empty-text="No matching member found.">
                             <option value="">-- Non-Member / Custom Contributor --</option>
                             @foreach($members as $m)
                                 <option value="{{ $m->id }}">{{ $m->full_name }}</option>
@@ -515,6 +515,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function closeModal(modalEl) {
         if (!modalEl) return;
+        modalEl.querySelectorAll('.byc-custom-select-wrap.is-open').forEach(w => {
+            if (typeof w._bycClose === 'function') {
+                w._bycClose();
+            } else {
+                w.classList.remove('is-open');
+            }
+        });
         modalEl.style.display = 'none';
         const anyOpen = document.querySelectorAll('.admin-modal-backdrop[style*="display: flex"], .admin-modal-backdrop[style*="display: grid"], .modal-backdrop[style*="display: flex"], .modal-backdrop[style*="display: grid"], .modal-backdrop[style*="display: block"]');
         if (anyOpen.length === 0) {
@@ -547,7 +554,8 @@ document.addEventListener('DOMContentLoaded', function () {
             errorEl.setAttribute('data-for', fieldId);
         }
         errorEl.textContent = message;
-        field.insertAdjacentElement('afterend', errorEl);
+        const customWrap = field.closest('.byc-custom-select-wrap');
+        (customWrap || field).insertAdjacentElement('afterend', errorEl);
     }
 
     function clearFieldError(field) {
@@ -789,6 +797,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (memberSelect) {
                 memberSelect.value = memberId;
+                memberSelect.dispatchEvent(new Event('themed-select:sync'));
                 clearFieldError(memberSelect);
             }
             if (accountInput && account) {
@@ -846,7 +855,11 @@ document.addEventListener('DOMContentLoaded', function () {
             }
             form.action = '/admin/cash-management/' + id;
 
-            document.getElementById('edit-tx-member').value = memberId || '';
+            const editMemberEl = document.getElementById('edit-tx-member');
+            if (editMemberEl) {
+                editMemberEl.value = memberId || '';
+                editMemberEl.dispatchEvent(new Event('themed-select:sync'));
+            }
             document.getElementById('edit-tx-contributor').value = contributor || '';
             document.getElementById('edit-tx-record-name').value = recordName || '';
             document.getElementById('edit-tx-account').value = account || '';

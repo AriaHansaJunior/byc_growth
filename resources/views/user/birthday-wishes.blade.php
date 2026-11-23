@@ -99,7 +99,7 @@
         @if($mode === 'admin')
             <form method="GET" action="{{ route('birthday.wishes') }}" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0;">
                 {{-- Filter by Member --}}
-                <select name="member_id" class="input-field" style="padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 13px; font-family: inherit; background: var(--white);">
+                <select name="member_id" class="input-field" data-searchable="true" data-search-placeholder="Search member..." data-empty-text="No matching member found." style="padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 13px; font-family: inherit; background: var(--white);">
                     <option value="">All Recipients</option>
                     @foreach($members as $m)
                         <option value="{{ $m->id }}" {{ $selectedMemberId == $m->id ? 'selected' : '' }}>
