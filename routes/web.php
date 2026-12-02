@@ -26,33 +26,41 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-// Public Website Architecture (Direct Access Without Login)
-Route::get('/', [PageController::class, 'home'])->name('home');
-Route::get('/about', [PageController::class, 'about'])->name('about');
-Route::get('/activity', [ActivityController::class, 'index'])->name('activity');
-Route::get('/members', [PageController::class, 'members'])->name('members');
-Route::get('/game-center', [GameController::class, 'gameCenter'])->name('game.center');
+// Public & Member Website Architecture (Strictly Denied While Admin Session Is Active)
+Route::middleware('deny.admin')->group(function () {
+    Route::get('/', [PageController::class, 'home'])->name('home');
+    Route::get('/about', [PageController::class, 'about'])->name('about');
+    Route::get('/activity', [ActivityController::class, 'index'])->name('activity');
+    Route::get('/members', [PageController::class, 'members'])->name('members');
+    Route::get('/game-center', [GameController::class, 'gameCenter'])->name('game.center');
 
-// Legacy Contact Route — Redirects Safely to Combined About & Contact Page
-Route::get('/contact', [PageController::class, 'contact'])->name('contact');
+    // Legacy Contact Route — Redirects Safely to Combined About & Contact Page
+    Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 
-// Birthday System Endpoints
-Route::get('/birthday/today', [BirthdayController::class, 'today'])->name('birthday.today');
-Route::post('/birthday/letter', [BirthdayController::class, 'submitLetter'])->name('birthday.letter');
-Route::match(['put', 'patch', 'post'], '/birthday/letter/{id}', [BirthdayController::class, 'updateLetter'])->name('birthday.letter.update');
-Route::get('/birthday/letter/{id}', [BirthdayController::class, 'showLetter'])->name('birthday.letter.show');
-Route::get('/birthday-wishes', [BirthdayController::class, 'wishes'])->name('birthday.wishes');
-Route::get('/birthday-wishes/received', [BirthdayController::class, 'wishes'])->name('birthday.wishes.received');
-Route::get('/birthday-wishes/sent', [BirthdayController::class, 'sentWishes'])->name('birthday.wishes.sent');
-Route::get('/birthday-resolution', [BirthdayController::class, 'resolution'])->name('birthday.resolution');
+    // Birthday System Endpoints
+    Route::get('/birthday/today', [BirthdayController::class, 'today'])->name('birthday.today');
+    Route::post('/birthday/letter', [BirthdayController::class, 'submitLetter'])->name('birthday.letter');
+    Route::match(['put', 'patch', 'post'], '/birthday/letter/{id}', [BirthdayController::class, 'updateLetter'])->name('birthday.letter.update');
+    Route::get('/birthday/letter/{id}', [BirthdayController::class, 'showLetter'])->name('birthday.letter.show');
+    Route::get('/birthday-wishes', [BirthdayController::class, 'wishes'])->name('birthday.wishes');
+    Route::get('/birthday-wishes/received', [BirthdayController::class, 'wishes'])->name('birthday.wishes.received');
+    Route::get('/birthday-wishes/sent', [BirthdayController::class, 'sentWishes'])->name('birthday.wishes.sent');
+    Route::get('/birthday-resolution', [BirthdayController::class, 'resolution'])->name('birthday.resolution');
 
-// Member Profile Routes (Authenticated Web User)
-Route::get('/profile', [PageController::class, 'profile'])->name('profile');
-Route::match(['put', 'post'], '/profile', [PageController::class, 'updateProfile'])->name('profile.update');
+    // Member Profile Routes (Authenticated Web User)
+    Route::get('/profile', [PageController::class, 'profile'])->name('profile');
+    Route::match(['put', 'post'], '/profile', [PageController::class, 'updateProfile'])->name('profile.update');
 
-// Interactive Games (Public Access Preserved)
-Route::get('/guess-me', [GameController::class, 'guessMe'])->name('game.guess-me');
-Route::get('/growth-100', [GameController::class, 'growth100'])->name('game.growth-100');
+    // Interactive Games (User Portal Views)
+    Route::get('/guess-me', [GameController::class, 'guessMe'])->name('game.guess-me');
+    Route::get('/growth-100', [GameController::class, 'growth100'])->name('game.growth-100');
+
+    // Normal User Authentication (Denied While Admin Session Is Active)
+    Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
+});
+
+// Shared Final Score Screen (Accessible from Both Game Center & Admin Games)
 Route::get('/final', [GameController::class, 'finalScore'])->name('game.final');
 Route::get('/game/image/{filename}', [GameController::class, 'getImage'])->name('game.image');
 
@@ -94,9 +102,7 @@ Route::middleware(['auth:admin', 'admin', 'admin.permission:games'])->prefix('ga
     Route::delete('/growth-100/answers/{id}', [AdminGameController::class, 'deleteGrowth100Answer'])->name('growth-100.delete-answer');
 });
 
-// Normal User Authentication
-Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
+// Normal User Logout
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Hidden Admin Login Entry (/admin-ganteng) — Sole Admin Entrance

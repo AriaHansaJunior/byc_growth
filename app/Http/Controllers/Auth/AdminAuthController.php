@@ -101,6 +101,11 @@ class AdminAuthController extends Controller
 
         app(\App\Services\GameStorageService::class)->resetGame2Revealed();
 
+        $redirectTo = (string) $request->input('redirect', '');
+        if ($redirectTo !== '' && str_starts_with($redirectTo, '/') && !str_starts_with($redirectTo, '//')) {
+            return redirect($redirectTo)->with('status', 'Admin session ended. You are now viewing the website.');
+        }
+
         return redirect()->route('admin.ganteng')->with('status', 'You have been logged out successfully.');
     }
 }
