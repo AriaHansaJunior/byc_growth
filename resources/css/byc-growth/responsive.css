@@ -1884,12 +1884,12 @@
   @media (max-width: 1024px) {
     .about-cover-media {
       height: auto !important;
-      padding: 22px 24px 60px !important;
+      padding: 16px 24px 52px !important;
     }
 
     .about-cover-brand-logo {
-      width: 80% !important;
-      max-width: 80% !important;
+      width: 57% !important;
+      max-width: 57% !important;
       max-height: none !important;
     }
 
@@ -1932,12 +1932,12 @@
 
     .about-cover-media {
       height: auto !important;
-      padding: 18px 18px 52px !important;
+      padding: 13px 18px 46px !important;
     }
 
     .about-cover-brand-logo {
-      width: 80% !important;
-      max-width: 80% !important;
+      width: 59% !important;
+      max-width: 59% !important;
       max-height: none !important;
     }
 
@@ -1994,12 +1994,12 @@
   @media (max-width: 480px) {
     .about-cover-media {
       height: auto !important;
-      padding: 14px 14px 48px !important;
+      padding: 11px 14px 42px !important;
     }
 
     .about-cover-brand-logo {
-      width: 82% !important;
-      max-width: 82% !important;
+      width: 61% !important;
+      max-width: 61% !important;
       max-height: none !important;
     }
 

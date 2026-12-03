@@ -558,14 +558,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 26px 36px 64px;
+  padding: 18px 36px 56px;
   box-sizing: border-box;
   overflow: hidden;
 }
 
 .about-cover-brand-logo {
-  width: 80%;
-  max-width: 80%;
+  width: 57%;
+  max-width: 57%;
   height: auto;
   object-fit: contain;
   display: block;
