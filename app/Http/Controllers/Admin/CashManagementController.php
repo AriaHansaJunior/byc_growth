@@ -191,7 +191,7 @@ class CashManagementController extends Controller
                 ], 200);
             }
 
-            return redirect()->route('cash-management')->with('success', 'Cash transaction recorded successfully.');
+            return redirect()->route('admin.cash-management')->with('success', 'Cash transaction recorded successfully.');
         }
 
         $media = null;
@@ -242,7 +242,7 @@ class CashManagementController extends Controller
                 ], 201);
             }
 
-            return redirect()->route('cash-management')->with('success', 'Cash transaction recorded successfully.');
+            return redirect()->route('admin.cash-management')->with('success', 'Cash transaction recorded successfully.');
         } catch (\Throwable $e) {
             DB::rollBack();
 

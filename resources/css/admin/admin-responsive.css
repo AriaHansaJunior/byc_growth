@@ -154,6 +154,10 @@
     font-size: 13.5px !important;
   }
 
+  #admin-cash-table {
+    min-width: 880px !important;
+  }
+
   /* Modals on Tablet */
   .admin-modal-card {
     max-width: min(640px, calc(100vw - 40px)) !important;

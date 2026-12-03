@@ -162,7 +162,7 @@
                             <th>Contributor</th>
                             <th>Account / Type</th>
                             <th style="white-space: nowrap;">Amount</th>
-                            <th>Transfer Proof</th>
+                            <th style="white-space: nowrap;">Transfer Proof</th>
                             <th>Recorded By</th>
                             <th style="text-align: right;">Actions</th>
                         </tr>
@@ -203,7 +203,7 @@
                                         Rp&nbsp;{{ number_format($tx->amount, 0, ',', '.') }}
                                     </strong>
                                 </td>
-                                <td>
+                                <td style="white-space: nowrap;">
                                     @if($tx->proof_file_url)
                                         <button
                                             type="button"
@@ -214,13 +214,13 @@
                                             data-contributor="{{ $tx->member ? $tx->member->full_name : $tx->contributor_name }}"
                                             data-amount="Rp&nbsp;{{ number_format($tx->amount, 0, ',', '.') }}"
                                             data-date="{{ $tx->created_at->format('M j, Y') }}"
-                                            style="font-size: 11.5px; padding: 3px 10px; height: 28px; display: inline-flex; align-items: center; gap: 4px;"
+                                            style="font-size: 12px; padding: 4px 10px; height: 30px; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;"
                                             title="View Transfer Proof (Full Resolution Available)"
                                         >
-                                            📷 View Proof
+                                            View Proof
                                         </button>
                                     @else
-                                        <span style="color: var(--muted); font-size: 12px; font-style: italic;">No proof</span>
+                                        <span style="color: var(--muted); font-size: 12px; font-style: italic; white-space: nowrap;">No proof</span>
                                     @endif
                                 </td>
                                 <td>
