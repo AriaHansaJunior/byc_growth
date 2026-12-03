@@ -4,57 +4,77 @@
 
 @section('content')
 <div class="page-shell">
-    {{-- Page Header --}}
-    <header class="page-header">
-        <span class="eyebrow">Who We Are & Connect</span>
-        <h1>About BYC Growth</h1>
-        <p>
-            Bethany Youth Community (BYC) Growth is a vibrant fellowship of young believers committed to walking together in faith, building lasting friendships, and discovering God’s purpose for our lives.
-        </p>
-    </header>
+    {{-- Community Profile Banner (Cornerstone Brand Cover + Centered BYC Growth Identity) --}}
+    <section class="about-profile-banner" aria-label="BYC Growth Community Profile">
+        <div class="about-cover-media">
+            <img
+                src="{{ asset('assets/images/cornerstone-logo-white.png') }}?v=2"
+                alt="Cornerstone — Successful Bethany Families"
+                class="about-cover-brand-logo"
+                loading="eager"
+            >
+        </div>
 
-    {{-- Primary Information Showcase: Location & Gathering Priority with Supporting Contact --}}
-    <section class="about-hero-showcase" aria-label="Location, Gathering, and Contact Information">
-        {{-- Visual Focal Point: Location & Weekly Gathering --}}
-        <div class="about-focal-column">
-            {{-- Location Block --}}
-            <div class="about-location-unit">
+        <div class="about-profile-body about-profile-body--centered">
+            <div class="about-profile-emblem">
+                <img src="{{ asset('assets/images/byc-logo.png') }}" alt="BYC Growth Emblem" loading="eager">
+            </div>
+            <span class="about-kicker" style="margin-bottom: 6px;">Who We Are &amp; Connect</span>
+            <h1 class="about-profile-title">About BYC Growth</h1>
+            <p class="about-profile-subtitle">
+                Part of Successful Bethany Families &bull; East Java, Indonesia
+            </p>
+        </div>
+    </section>
+
+    {{-- Balanced 50:50 Bento Grid: Left (Location + Weekly Gathering) | Right (Contact Person) --}}
+    <section class="about-overview-grid" aria-label="Location, Weekly Gathering, and Contact Information">
+        {{-- Left Column: 2 Stacked Bento Cards --}}
+        <div class="about-bento-left">
+            <div class="about-bento-location">
                 <span class="about-kicker">Location</span>
-                <h2 class="about-location-city">Gunung Anyar, Surabaya</h2>
-                <p class="about-location-details">
-                    Part of Successful Bethany Families &bull; East Java, Indonesia
-                </p>
+                <h2 class="about-location-city" style="margin: 0;">Gunung Anyar, Surabaya</h2>
             </div>
 
-            {{-- Weekly Gathering Feature (Standout emphasis) --}}
-            <div class="about-gathering-unit">
-                <span class="about-kicker">Weekly Gathering</span>
-                <div class="about-gathering-time">Every Monday &bull; 19:00 WIB</div>
+            <div class="about-gathering-plaque">
+                <div class="about-gathering-plaque-copy">
+                    <span class="about-kicker">Weekly Gathering</span>
+                    <div class="about-gathering-time">Every Monday <br> 19:00 WIB</div>
+                </div>
+
+                <div class="about-gathering-botanical" aria-hidden="true">
+                    <div class="about-botanical-ring"></div>
+                    <img
+                        src="{{ asset('assets/images/rooted-oak-engraving.svg') }}"
+                        alt=""
+                        class="about-botanical-tree"
+                        loading="lazy"
+                    >
+                </div>
             </div>
         </div>
 
-        {{-- Supporting Column: Contact Information --}}
-        <div class="about-contact-column">
-            <span class="about-kicker">Contact Person</span>
-            <h3 class="about-contact-role">Fellowship & Youth Coordinator</h3>
+        {{-- Right Column: Contact Person (Interactive 2+1 Bento Grid) --}}
+        <aside class="about-connect-card">
+            <span class="about-kicker" style="margin-bottom: 0;">Contact Person</span>
 
-            <div class="about-contact-channels">
+            <div class="about-contact-bento">
                 <a href="https://wa.me/6283857509420" target="_blank" rel="noopener noreferrer" class="about-contact-card">
                     <span class="about-channel-type">WhatsApp</span>
                     <span class="about-channel-value">+62 838-5750-9420</span>
-                </a>
-
-                <a href="mailto:bycgrowthbethany1@gmail.com" class="about-contact-card">
-                    <span class="about-channel-type">Email</span>
-                    <span class="about-channel-value">bycgrowthbethany1@gmail.com</span>
                 </a>
 
                 <a href="https://www.instagram.com/bycgrowth?xtok=MXNzemZubG9xZHpkYw==" target="_blank" rel="noopener noreferrer" class="about-contact-card">
                     <span class="about-channel-type">Instagram</span>
                     <span class="about-channel-value">@bycgrowth</span>
                 </a>
+
+                <a href="mailto:bycgrowthbethany1@gmail.com" target="_blank" rel="noopener noreferrer" class="about-contact-card about-contact-card--wide">
+                    <span class="about-channel-type">Email</span>
+                    <span class="about-channel-value">bycgrowthbethany1@gmail.com</span>
+                </a>
             </div>
-        </div>
+        </aside>
     </section>
 
     {{-- Philosophy Showcase: The Meaning & Superhero Origin of BYC Growth --}}

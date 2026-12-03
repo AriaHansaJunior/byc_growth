@@ -460,12 +460,34 @@
 
 /* Weekly Gathering Feature with Strong Visual Prominence */
 .about-gathering-unit {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
   background: var(--white);
   border: 1px solid var(--line);
   border-left: 5px solid var(--forest);
   border-radius: 16px;
   padding: 20px 24px;
   box-shadow: 0 4px 18px rgba(32, 48, 41, 0.04);
+}
+
+.about-gathering-unit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 96% 50%, rgba(186, 210, 89, 0.16), transparent 62%);
+  pointer-events: none;
+}
+
+.about-gathering-main {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 220px;
+  min-width: 0;
 }
 
 .about-gathering-time {
@@ -475,6 +497,36 @@
   overflow-wrap: anywhere;
 }
 
+.about-gathering-note {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.about-gathering-meta {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.about-gathering-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--cream);
+  border: 1px solid #e2ded5;
+  color: var(--forest);
+  font: 700 12.5px "Manrope", sans-serif;
+  letter-spacing: .01em;
+  white-space: nowrap;
+}
+
 /* Supporting Contact Column */
 .about-contact-column {
   display: flex;
@@ -482,6 +534,220 @@
   border-left: 1px solid var(--line);
   padding-left: 36px;
   justify-content: space-between;
+}
+
+/* ==========================================================================
+   ABOUT PAGE — Modern Editorial Community Profile (BYC Growth Theme)
+   ========================================================================== */
+.about-profile-banner {
+  background: var(--white);
+  border: 1px solid #dcd7c8;
+  border-radius: 24px;
+  overflow: hidden;
+  margin-bottom: 28px;
+  box-shadow: 0 12px 36px rgba(32, 48, 41, 0.06);
+}
+
+.about-cover-media {
+  position: relative;
+  height: auto;
+  background:
+    radial-gradient(circle at 84% 18%, rgba(186, 210, 89, 0.16), transparent 52%),
+    radial-gradient(circle at 14% 86%, rgba(186, 210, 89, 0.09), transparent 48%),
+    linear-gradient(135deg, #183020 0%, var(--forest, #224229) 54%, #2c553b 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 26px 36px 64px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.about-cover-brand-logo {
+  width: 80%;
+  max-width: 80%;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 6px 18px rgba(10, 22, 14, 0.24));
+  user-select: none;
+}
+
+.about-profile-body {
+  padding: 0 36px 32px;
+  position: relative;
+}
+
+.about-profile-body--centered {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.about-profile-emblem {
+  width: 102px;
+  height: 102px;
+  margin: -51px auto 14px;
+  border-radius: 22px;
+  background: var(--white);
+  border: 4px solid var(--white);
+  box-shadow: 0 10px 26px rgba(32, 48, 41, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 2;
+}
+
+.about-profile-emblem img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.about-profile-title {
+  margin: 0;
+  font: 800 clamp(26px, 3vw, 34px)/1.15 "Manrope", sans-serif;
+  letter-spacing: -0.025em;
+  color: var(--forest-dark);
+}
+
+.about-profile-subtitle {
+  margin: 8px 0 0;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* Balanced 50:50 Bento Grid: Left (Location + Weekly Gathering) | Right (Contact Person) */
+.about-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+  margin-bottom: 36px;
+}
+
+.about-bento-left {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.about-bento-location {
+  background: var(--cream);
+  border: 1px solid #dcd7c8;
+  border-radius: 22px;
+  padding: 26px 30px;
+  box-shadow: 0 8px 26px rgba(32, 48, 41, 0.04);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.about-bento-location .about-location-city {
+  font-size: clamp(24px, 2.5vw, 30px);
+}
+
+/* Botanical Weekly Gathering Plaque (Public Domain 1909 Rooted Oak Woodcut) */
+.about-gathering-plaque {
+  position: relative;
+  overflow: hidden;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: var(--white);
+  border: 1px solid #dcd7c8;
+  border-left: 5px solid var(--forest);
+  border-radius: 22px;
+  padding: 24px 30px;
+  box-shadow: 0 8px 26px rgba(32, 48, 41, 0.04);
+}
+
+.about-gathering-plaque::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 92% 55%, rgba(186, 210, 89, 0.22), transparent 54%),
+    linear-gradient(120deg, transparent 55%, rgba(34, 66, 41, 0.035) 100%);
+  pointer-events: none;
+}
+
+.about-gathering-plaque-copy {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.about-gathering-botanical {
+  position: relative;
+  z-index: 1;
+  width: 112px;
+  height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.about-botanical-ring {
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 1px dashed rgba(34, 66, 41, 0.24);
+  background: radial-gradient(circle, rgba(246, 244, 238, 0.92) 0%, rgba(186, 210, 89, 0.16) 100%);
+}
+
+.about-botanical-tree {
+  position: relative;
+  width: 94px;
+  height: 94px;
+  object-fit: contain;
+  opacity: 0.88;
+  filter: drop-shadow(0 2px 6px rgba(34, 66, 41, 0.1));
+}
+
+.about-connect-card {
+  background: var(--cream);
+  border: 1px solid #dcd7c8;
+  border-radius: 22px;
+  padding: 26px 30px;
+  box-shadow: 0 8px 26px rgba(32, 48, 41, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.about-contact-bento {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  flex: 1;
+}
+
+.about-contact-bento .about-contact-card {
+  padding: 16px 18px;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.about-contact-card--wide {
+  grid-column: 1 / -1;
 }
 
 .about-contact-role {

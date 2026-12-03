@@ -23,6 +23,7 @@ export function initRootGrow() {
         '.gc-card',
         '.activity-card',
         '.destination-card',
+        '.scripture-card',
         '.members-grid .member-card',
         '.member-card',
         '.wishes-grid .wish-card',
@@ -30,6 +31,13 @@ export function initRootGrow() {
         '.feature-box',
         '.final-team',
         '.podium-card',
+        '.profile-identity-card',
+        '.profile-card-right',
+        '.about-profile-banner',
+        '.about-bento-location',
+        '.about-gathering-plaque',
+        '.about-connect-card',
+        '.about-contact-card',
         '.about-philosophy-card',
         '.about-hero-showcase'
     ];
@@ -69,7 +77,7 @@ export function initRootGrow() {
     }
 
     function attachCardTendrils(card) {
-        if (card.querySelector('.card-root-sprout-wrap')) return;
+        if (card.querySelector(':scope > .card-root-sprout-wrap')) return;
         if (card.dataset.noRoots === 'true') return;
 
         const wrap = document.createElement('span');
