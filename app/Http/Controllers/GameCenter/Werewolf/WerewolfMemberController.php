@@ -4,11 +4,14 @@ namespace App\Http\Controllers\GameCenter\Werewolf;
 
 use App\Http\Controllers\Controller;
 use App\Models\Werewolf\WerewolfRoom;
+use App\Services\Werewolf\WerewolfDayVotingService;
+use App\Services\Werewolf\WerewolfEliminationService;
 use App\Services\Werewolf\WerewolfGuideCatalog;
 use App\Services\Werewolf\WerewolfLobbyService;
 use App\Services\Werewolf\WerewolfModeratorService;
 use App\Services\Werewolf\WerewolfPackService;
 use App\Services\Werewolf\WerewolfRoleAssignmentService;
+use App\Services\Werewolf\WerewolfSpecialRoleService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -20,7 +23,10 @@ class WerewolfMemberController extends Controller
         protected WerewolfLobbyService $lobbyService,
         protected WerewolfRoleAssignmentService $roleAssignmentService,
         protected WerewolfModeratorService $moderatorService,
-        protected WerewolfPackService $packService
+        protected WerewolfPackService $packService,
+        protected WerewolfSpecialRoleService $specialRoleService,
+        protected WerewolfDayVotingService $dayVotingService,
+        protected WerewolfEliminationService $eliminationService
     ) {
     }
 
@@ -292,5 +298,189 @@ class WerewolfMemberController extends Controller
         $state = $this->moderatorService->buildPlayerPhaseState($updatedRoom, $resolved['participant']->fresh());
 
         return response()->json(array_merge(['success' => true], $state));
+    }
+
+    public function submitCupidPairing(Request $request, string $roomCode): JsonResponse
+    {
+        $resolved = $this->lobbyService->resolveParticipant($roomCode, (string) $request->header('X-Werewolf-Device-Token', ''));
+        if ($resolved === null) {
+            return response()->json(['success' => false, 'error' => 'Session not found for this room.'], 401);
+        }
+
+        $updatedRoom = $this->specialRoleService->submitCupidPairing(
+            $resolved['room'],
+            $resolved['participant'],
+            (int) $request->input('first_lover_id', 0),
+            (int) $request->input('second_lover_id', 0),
+            $this->moderatorService
+        );
+
+        return response()->json(array_merge(
+            ['success' => true],
+            $this->moderatorService->buildPlayerPhaseState($updatedRoom, $resolved['participant']->fresh())
+        ));
+    }
+
+    public function submitDoctorTarget(Request $request, string $roomCode): JsonResponse
+    {
+        $resolved = $this->lobbyService->resolveParticipant($roomCode, (string) $request->header('X-Werewolf-Device-Token', ''));
+        if ($resolved === null) {
+            return response()->json(['success' => false, 'error' => 'Session not found for this room.'], 401);
+        }
+
+        $updatedRoom = $this->specialRoleService->submitDoctorTarget(
+            $resolved['room'],
+            $resolved['participant'],
+            (int) $request->input('target_participant_id', 0),
+            $this->moderatorService
+        );
+
+        return response()->json(array_merge(
+            ['success' => true],
+            $this->moderatorService->buildPlayerPhaseState($updatedRoom, $resolved['participant']->fresh())
+        ));
+    }
+
+    public function submitSeerTarget(Request $request, string $roomCode): JsonResponse
+    {
+        $resolved = $this->lobbyService->resolveParticipant($roomCode, (string) $request->header('X-Werewolf-Device-Token', ''));
+        if ($resolved === null) {
+            return response()->json(['success' => false, 'error' => 'Session not found for this room.'], 401);
+        }
+
+        $updatedRoom = $this->specialRoleService->submitSeerTarget(
+            $resolved['room'],
+            $resolved['participant'],
+            (int) $request->input('target_participant_id', 0),
+            $this->moderatorService
+        );
+
+        return response()->json(array_merge(
+            ['success' => true],
+            $this->moderatorService->buildPlayerPhaseState($updatedRoom, $resolved['participant']->fresh())
+        ));
+    }
+
+    public function submitWitchAction(Request $request, string $roomCode): JsonResponse
+    {
+        $resolved = $this->lobbyService->resolveParticipant($roomCode, (string) $request->header('X-Werewolf-Device-Token', ''));
+        if ($resolved === null) {
+            return response()->json(['success' => false, 'error' => 'Session not found for this room.'], 401);
+        }
+
+        $targetId = $request->input('target_participant_id');
+        $updatedRoom = $this->specialRoleService->submitWitchAction(
+            $resolved['room'],
+            $resolved['participant'],
+            (string) $request->input('choice', 'skip'),
+            $targetId !== null ? (int) $targetId : null,
+            $this->moderatorService
+        );
+
+        return response()->json(array_merge(
+            ['success' => true],
+            $this->moderatorService->buildPlayerPhaseState($updatedRoom, $resolved['participant']->fresh())
+        ));
+    }
+
+    public function submitSorcererTarget(Request $request, string $roomCode): JsonResponse
+    {
+        $resolved = $this->lobbyService->resolveParticipant($roomCode, (string) $request->header('X-Werewolf-Device-Token', ''));
+        if ($resolved === null) {
+            return response()->json(['success' => false, 'error' => 'Session not found for this room.'], 401);
+        }
+
+        $updatedRoom = $this->specialRoleService->submitSorcererTarget(
+            $resolved['room'],
+            $resolved['participant'],
+            (int) $request->input('target_participant_id', 0),
+            $this->moderatorService
+        );
+
+        return response()->json(array_merge(
+            ['success' => true],
+            $this->moderatorService->buildPlayerPhaseState($updatedRoom, $resolved['participant']->fresh())
+        ));
+    }
+
+    public function submitDayVote(Request $request, string $roomCode): JsonResponse
+    {
+        $resolved = $this->lobbyService->resolveParticipant($roomCode, (string) $request->header('X-Werewolf-Device-Token', ''));
+        if ($resolved === null) {
+            return response()->json(['success' => false, 'error' => 'Session not found for this room.'], 401);
+        }
+
+        $updatedRoom = $this->dayVotingService->submitDayVote(
+            $resolved['room'],
+            $resolved['participant'],
+            (int) $request->input('target_participant_id', 0),
+            $this->moderatorService
+        );
+
+        return response()->json(array_merge(
+            ['success' => true],
+            $this->moderatorService->buildPlayerPhaseState($updatedRoom, $resolved['participant']->fresh())
+        ));
+    }
+
+    public function claimMayorIdentity(Request $request, string $roomCode): JsonResponse
+    {
+        $resolved = $this->lobbyService->resolveParticipant($roomCode, (string) $request->header('X-Werewolf-Device-Token', ''));
+        if ($resolved === null) {
+            return response()->json(['success' => false, 'error' => 'Session not found for this room.'], 401);
+        }
+
+        $updatedRoom = $this->dayVotingService->claimMayorIdentity(
+            $resolved['room'],
+            $resolved['participant']
+        );
+
+        return response()->json(array_merge(
+            ['success' => true],
+            $this->moderatorService->buildPlayerPhaseState($updatedRoom, $resolved['participant']->fresh())
+        ));
+    }
+
+    public function submitHunterRetaliation(Request $request, string $roomCode): JsonResponse
+    {
+        $resolved = $this->lobbyService->resolveParticipant($roomCode, (string) $request->header('X-Werewolf-Device-Token', ''));
+        if ($resolved === null) {
+            return response()->json(['success' => false, 'error' => 'Session not found for this room.'], 401);
+        }
+
+        $updatedRoom = $this->eliminationService->submitHunterRetaliation(
+            $resolved['room'],
+            $resolved['participant'],
+            (int) $request->input('target_participant_id', 0),
+            $this->moderatorService
+        );
+
+        return response()->json(array_merge(
+            ['success' => true],
+            $this->moderatorService->buildPlayerPhaseState($updatedRoom, $resolved['participant']->fresh())
+        ));
+    }
+
+    public function submitWitchDayDeathPotion(Request $request, string $roomCode): JsonResponse
+    {
+        $resolved = $this->lobbyService->resolveParticipant($roomCode, (string) $request->header('X-Werewolf-Device-Token', ''));
+        if ($resolved === null) {
+            return response()->json(['success' => false, 'error' => 'Session not found for this room.'], 401);
+        }
+
+        $skip = filter_var($request->input('skip', false), FILTER_VALIDATE_BOOLEAN);
+        $targetId = $request->input('target_participant_id');
+        $updatedRoom = $this->eliminationService->submitWitchDayDeathPotion(
+            $resolved['room'],
+            $resolved['participant'],
+            $targetId !== null ? (int) $targetId : null,
+            $skip,
+            $this->moderatorService
+        );
+
+        return response()->json(array_merge(
+            ['success' => true],
+            $this->moderatorService->buildPlayerPhaseState($updatedRoom, $resolved['participant']->fresh())
+        ));
     }
 }

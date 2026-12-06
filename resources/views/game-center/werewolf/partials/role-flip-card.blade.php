@@ -43,8 +43,31 @@
 
             <p class="ww-role-desc">{{ $role['description'] }}</p>
 
+            @if(!empty($role['limitations']))
+                <div class="ww-back-tabs" role="tablist" aria-label="{{ $role['name'] }} details">
+                    <button
+                        type="button"
+                        class="ww-back-tab is-active"
+                        role="tab"
+                        aria-selected="true"
+                        data-tab-target="abilities"
+                    >
+                        Abilities
+                    </button>
+                    <button
+                        type="button"
+                        class="ww-back-tab"
+                        role="tab"
+                        aria-selected="false"
+                        data-tab-target="limitations"
+                    >
+                        Rules &amp; Limits
+                    </button>
+                </div>
+            @endif
+
             <div class="ww-role-details">
-                <div class="ww-detail-block">
+                <div class="ww-detail-block" data-tab-panel="abilities">
                     <h4>Abilities</h4>
                     <ul>
                         @foreach($role['abilities'] as $ability)
@@ -54,7 +77,7 @@
                 </div>
 
                 @if(!empty($role['limitations']))
-                    <div class="ww-detail-block">
+                    <div class="ww-detail-block" data-tab-panel="limitations" hidden>
                         <h4>Rules &amp; Limitations</h4>
                         <ul>
                             @foreach($role['limitations'] as $limit)

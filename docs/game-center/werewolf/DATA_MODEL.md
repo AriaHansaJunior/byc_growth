@@ -59,8 +59,8 @@ The Werewolf module uses **6 dedicated tables** with the `werewolf_` prefix, com
 | `paused_remaining_seconds` | `int unsigned` | Yes | Remaining seconds while paused |
 | `state_version` | `bigint unsigned` | No | `1` (incremented on state changes for polling sync) |
 | `state_data` | `json` | Yes | Active phase metadata (e.g., revote candidates) |
-| `winning_faction` | `varchar(20)` | Yes | `'good'` or `'evil'` on completion |
-| `result_summary` | `json` | Yes | Final summary payload |
+| `winning_faction` | `varchar(20)` | Yes | `'good'`, `'evil'`, or `'lovers'` on completion |
+| `result_summary` | `json` | Yes | Persistent S12 completion summary (`winning_faction`, `victory_condition`, `winner_participant_ids`, `final_round`, `source_phase`, `counts`, `completed_at`, `idempotency_key`) |
 | `started_at` | `timestamp` | Yes | Game start timestamp |
 | `completed_at` | `timestamp` | Yes | Game completion timestamp |
 | `created_at`, `updated_at` | `timestamp` | Yes | Laravel timestamps |
@@ -216,10 +216,10 @@ erDiagram
 
 ---
 
-## 10. Design Decisions for Unresolved Gameplay Questions
+## 10. Design Decisions for Gameplay Questions & Reconciled OQs
 
-- **Multiple-Role Voting (`OQ-03`, `OQ-04`)**: `werewolf_actions` stores individual submissions with `revote_attempt` and `vote_weight`, imposing no DB-level unanimity or majority lock so either rule can be implemented cleanly in S8/S10 once approved.
-- **Alpha Conversion vs Cupid Third Faction (`OQ-07`, `OQ-08`)**: `original_role` and `original_faction` live in `werewolf_role_assignments`, while `current_faction` (`'good'`, `'evil'`, `'lovers'`) and `is_alpha_converted` live on `werewolf_participants`. This cleanly separates:
+- **Multiple-Role Voting (`OQ-03`, `OQ-04`)**: `werewolf_actions` stores individual submissions with `revote_attempt` and `vote_weight`, imposing no DB-level unanimity or majority lock so either rule can be supported cleanly.
+- **Alpha Conversion vs Cupid Third Faction (`OQ-07`, `OQ-08`, `OQ-17`, `OQ-18`)**: `original_role` and `original_faction` live in `werewolf_role_assignments`, while `current_faction` (`'good'`, `'evil'`, `'lovers'`) and `is_alpha_converted` live on `werewolf_participants`. Under resolved `OQ-18` (Option B), Witch Heal prevents death without reverting `is_alpha_converted` or `current_faction = 'evil'`. This cleanly separates:
   1. **Original Role & Original Faction** (`werewolf_role_assignments`)
   2. **Current Victory Faction** (`werewolf_participants.current_faction`: `good`, `evil`, or `lovers`)
   3. **Werewolf Hunting-Group Membership** (`original_role in ['werewolf', 'alpha_wolf']` or `is_alpha_converted = true`, independent of `current_faction`)

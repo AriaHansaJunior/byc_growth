@@ -314,3 +314,11 @@ The existing BYC GROWTH earth-tone visual aesthetic is the primary design founda
 - **Strict English UI**: All audit descriptions, timestamps, and status notices must strictly be in English.
 - **Strict Admin-Only Visibility**: Track logs and audit trail stamps (such as *edited by {admin_email} - {time} WIB*) are rendered strictly within the Admin Portal (e.g. `/admin/members`). They must NEVER be displayed or exposed to public visitors or standard fellowship members on public directories (such as `/members`).
 
+---
+
+## 28. Werewolf Game Center Authoritative Rules Reference
+- **Authoritative Specification**: Detailed Werewolf gameplay rules, role definitions, victory priorities, and the OQ Master Register are maintained in `docs/game-center/werewolf/WEREWOLF_SPECIFICATION.md`.
+- **Three Victory Factions**: `good`, `evil`, and `lovers` (Third Faction formed only on cross-faction Good + Evil Cupid pairing). Cupid permanently remains `good`.
+- **OQ-18 (Project-Specific Rule — Option B)**: Witch Heal provides same-night death protection only and **does not cancel Alpha Wolf Conversion**. If a player is simultaneously targeted by Werewolves, selected for Alpha Wolf conversion, and protected by Witch Heal, the player survives (`alive`), remains converted (`current_faction = 'evil'`, `is_alpha_converted = true`), joins the Werewolf hunting group, preserves `original_role` and `original_faction` history, and loses original special-role abilities.
+- **OQ-17 (Third Faction Active Killing Threat)**: Faction victory counts and active killing-threat evaluation are separated (`WerewolfVictoryService`). Third Faction Werewolves, Alpha Wolves, Alpha-converted players, and non-converted Witches with an unused Death Potion block premature Good victory without inflating Evil's victory count.
+

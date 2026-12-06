@@ -8,8 +8,11 @@ use App\Services\IdSequenceService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Routing\Events\RouteMatched;
+use App\Services\Werewolf\WerewolfDayVotingService;
+use App\Services\Werewolf\WerewolfEliminationService;
 use App\Services\Werewolf\WerewolfModeratorService;
 use App\Services\Werewolf\WerewolfPackService;
+use App\Services\Werewolf\WerewolfSpecialRoleService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
@@ -40,6 +43,44 @@ class AppServiceProvider extends ServiceProvider
         $moderator->registerPhaseHandler(
             WerewolfModeratorService::PHASE_NIGHT_ALPHA_WOLF,
             fn ($room, $trigger) => $this->app->make(WerewolfPackService::class)->handleAlphaPhaseGate($room, $trigger)
+        );
+
+        // Register S9 Special Role handlers (Cupid, Witch, Doctor, Seer, Sorcerer)
+        $moderator->registerPhaseHandler(
+            WerewolfModeratorService::PHASE_CUPID,
+            fn ($room, $trigger) => $this->app->make(WerewolfSpecialRoleService::class)->handleCupidPhaseGate($room, $trigger)
+        );
+        $moderator->registerPhaseHandler(
+            WerewolfModeratorService::PHASE_NIGHT_WITCH,
+            fn ($room, $trigger) => $this->app->make(WerewolfSpecialRoleService::class)->handleWitchPhaseGate($room, $trigger)
+        );
+        $moderator->registerPhaseHandler(
+            WerewolfModeratorService::PHASE_NIGHT_DOCTOR,
+            fn ($room, $trigger) => $this->app->make(WerewolfSpecialRoleService::class)->handleDoctorPhaseGate($room, $trigger)
+        );
+        $moderator->registerPhaseHandler(
+            WerewolfModeratorService::PHASE_NIGHT_SEER,
+            fn ($room, $trigger) => $this->app->make(WerewolfSpecialRoleService::class)->handleSeerPhaseGate($room, $trigger)
+        );
+        $moderator->registerPhaseHandler(
+            WerewolfModeratorService::PHASE_NIGHT_SORCERER,
+            fn ($room, $trigger) => $this->app->make(WerewolfSpecialRoleService::class)->handleSorcererPhaseGate($room, $trigger)
+        );
+
+        // Register S10 Day Voting handler
+        $moderator->registerPhaseHandler(
+            WerewolfModeratorService::PHASE_DAY_VOTING,
+            fn ($room, $trigger) => $this->app->make(WerewolfDayVotingService::class)->handleDayVotingPhaseGate($room, $trigger)
+        );
+
+        // Register S11 Night & Day Resolution handlers
+        $moderator->registerPhaseHandler(
+            WerewolfModeratorService::PHASE_NIGHT_RESOLUTION,
+            fn ($room, $trigger) => $this->app->make(WerewolfEliminationService::class)->handleNightResolutionGate($room, $trigger)
+        );
+        $moderator->registerPhaseHandler(
+            WerewolfModeratorService::PHASE_DAY_RESOLUTION,
+            fn ($room, $trigger) => $this->app->make(WerewolfEliminationService::class)->handleDayResolutionGate($room, $trigger)
         );
         // Auto-invalidate compiled Blade views when build assets or master layouts change on hosting
         try {

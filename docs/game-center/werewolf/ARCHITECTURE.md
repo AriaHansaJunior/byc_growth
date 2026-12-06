@@ -160,6 +160,7 @@ Session S2 implemented 6 dedicated `werewolf_*` tables (`werewolf_rooms`, `werew
 - **Current Victory Faction** (`werewolf_participants.current_faction`): Supports `good`, `evil`, and `lovers` (Third Faction formed only on Good + Evil Cupid pairing). Cupid always remains `good`.
 - **Werewolf Hunting-Group Membership** (`WerewolfPackService::isPackMember`): Determined strictly by `original_role in ['werewolf', 'alpha_wolf']` or `is_alpha_converted = true` — **never** by `current_faction` alone. Thus a Third Faction Werewolf Lover (`current_faction = 'lovers'`) remains in the hunting pack, while a Sorcerer (`evil` or `lovers`) never joins the pack.
 - **Private Faction Boundaries**: Public polling and lobby responses never expose `current_faction`, Third Faction membership, or Lovers pairings.
+- **Victory Evaluation & Completion Boundary (S12)**: `WerewolfVictoryService` evaluates victory strictly after S11 `night_resolution` and `day_resolution` complete (never while Witch Day-vote Death Potion, Hunter Retaliation, or Lovers chain deaths remain pending), separating faction victory counts from active killing-threat evaluation (`OQ-17`). Upon completion (`status = 'completed'`, `winning_faction`, `result_summary`, `completed_at`), all gameplay action endpoints and moderator phase advancements are blocked server-side, while public-safe completion results remain readable without leaking private roles or Lovers pairs.
 
 ---
 
@@ -174,4 +175,4 @@ Session S2 implemented 6 dedicated `werewolf_*` tables (`werewolf_rooms`, `werew
 1. **100-Participant Polling Burst**: Mitigated via `state_version` short-circuiting and lightweight indexed queries in S2/S7.
 2. **Timer Drift Across Devices**: Server stores authoritative `expires_at` UTC/Asia/Jakarta timestamps; clients render countdowns relative to server time.
 3. **Browser Storage Loss**: Clearing localStorage mid-game drops the `device_token`; Admin Moderator Kick/recovery handles edge cases cleanly.
-4. **Open Questions Pending Approval**: 16 gameplay edge decisions (`OQ-01`–`OQ-16` in `WEREWOLF_SPECIFICATION.md`) must be confirmed before implementing S4–S12 game rules.
+4. **Open Questions Master Register (S0–S12 Audited)**: `OQ-05`, `OQ-07`, `OQ-10`–`OQ-14`, `OQ-17`, and `OQ-18` (Option B: Witch Heal prevents death without cancelling Alpha Conversion) are **Resolved** in `WEREWOLF_SPECIFICATION.md`; `OQ-01`–`OQ-04`, `OQ-06`, `OQ-08`, `OQ-09`, `OQ-16` remain **Open**, and `OQ-15` is **Deferred** to S13/S14.

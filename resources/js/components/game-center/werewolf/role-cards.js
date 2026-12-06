@@ -1,35 +1,57 @@
-/**
- * BYC GROWTH — Werewolf Interactive Character Flip Cards
- * Supports click/tap and accessible keyboard (Enter / Space) flipping.
- */
 export function initWerewolfRoleCards() {
     const cards = document.querySelectorAll('.ww-flip-card');
-    if (!cards.length) return;
-
-    function toggleCard(card) {
-        const isFlipped = card.classList.toggle('is-flipped');
-        card.setAttribute('aria-pressed', isFlipped ? 'true' : 'false');
+    if (!cards.length) {
+        return;
     }
 
     cards.forEach((card) => {
-        if (card.dataset.wwFlipBound === 'true') return;
-        card.dataset.wwFlipBound = 'true';
+        const tabs = card.querySelectorAll('.ww-back-tab');
+        const panels = card.querySelectorAll('[data-tab-panel]');
+
+        tabs.forEach((tab) => {
+            const activateTab = (e) => {
+                e.stopPropagation();
+                const target = tab.getAttribute('data-tab-target');
+
+                tabs.forEach((t) => {
+                    const active = t === tab;
+                    t.classList.toggle('is-active', active);
+                    t.setAttribute('aria-selected', active ? 'true' : 'false');
+                });
+
+                panels.forEach((panel) => {
+                    panel.hidden = panel.getAttribute('data-tab-panel') !== target;
+                });
+            };
+
+            tab.addEventListener('click', activateTab);
+            tab.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    activateTab(e);
+                }
+            });
+        });
+
+        const toggleFlip = () => {
+            const isFlipped = card.classList.toggle('is-flipped');
+            card.setAttribute('aria-pressed', isFlipped ? 'true' : 'false');
+        };
 
         card.addEventListener('click', (e) => {
-            // Allow scrolling inside back-side details without accidental flip if text selected
-            if (window.getSelection && window.getSelection().toString().length > 0) {
+            if (e.target.closest('.ww-back-tab')) {
                 return;
             }
-            if (e.target.closest('a, button:not(.ww-flip-card)')) {
-                return;
-            }
-            toggleCard(card);
+            toggleFlip();
         });
 
         card.addEventListener('keydown', (e) => {
+            if (e.target.closest('.ww-back-tab')) {
+                return;
+            }
             if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
-                toggleCard(card);
+                toggleFlip();
             }
         });
     });

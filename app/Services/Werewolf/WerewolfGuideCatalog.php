@@ -88,15 +88,15 @@ class WerewolfGuideCatalog
                 'faction' => 'Good',
                 'description' => 'A village member possessing two powerful potions that can change the outcome of the game.',
                 'abilities' => [
-                    'Heal Potion: one use per game; can revive an eliminated player.',
-                    'Death Potion: one use per game; can eliminate another player.',
+                    'Heal Potion: one use per game; protects the Werewolf-attacked living player during the same night.',
+                    'Death Potion: one use per game; can eliminate another living player.',
                     'Each potion is permanently consumed after use.',
                 ],
                 'limitations' => [
                     'Only one Witch is allowed per game.',
                     'Cannot use both potions during the same night.',
-                    'Cannot use Heal or Death on themselves.',
-                    'If eliminated through daytime voting while a potion remains, the Witch must use one remaining potion before final elimination.',
+                    'Cannot use Heal or Death on themselves, and Heal cannot revive an already eliminated player.',
+                    'If eliminated through daytime voting while Death Potion remains unused, the Witch may use Death Potion before final elimination (Heal cannot be used).',
                 ],
             ],
             [

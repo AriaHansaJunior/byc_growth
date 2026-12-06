@@ -101,6 +101,42 @@ Route::middleware('deny.admin')->group(function () {
         ->where('roomCode', '[0-9]{6}')
         ->middleware('throttle:werewolf-token')
         ->name('werewolf.member.actions.alpha-wolf');
+    Route::post('/game-center/werewolf/rooms/{roomCode}/actions/cupid', [WerewolfMemberController::class, 'submitCupidPairing'])
+        ->where('roomCode', '[0-9]{6}')
+        ->middleware('throttle:werewolf-token')
+        ->name('werewolf.member.actions.cupid');
+    Route::post('/game-center/werewolf/rooms/{roomCode}/actions/doctor', [WerewolfMemberController::class, 'submitDoctorTarget'])
+        ->where('roomCode', '[0-9]{6}')
+        ->middleware('throttle:werewolf-token')
+        ->name('werewolf.member.actions.doctor');
+    Route::post('/game-center/werewolf/rooms/{roomCode}/actions/seer', [WerewolfMemberController::class, 'submitSeerTarget'])
+        ->where('roomCode', '[0-9]{6}')
+        ->middleware('throttle:werewolf-token')
+        ->name('werewolf.member.actions.seer');
+    Route::post('/game-center/werewolf/rooms/{roomCode}/actions/witch', [WerewolfMemberController::class, 'submitWitchAction'])
+        ->where('roomCode', '[0-9]{6}')
+        ->middleware('throttle:werewolf-token')
+        ->name('werewolf.member.actions.witch');
+    Route::post('/game-center/werewolf/rooms/{roomCode}/actions/sorcerer', [WerewolfMemberController::class, 'submitSorcererTarget'])
+        ->where('roomCode', '[0-9]{6}')
+        ->middleware('throttle:werewolf-token')
+        ->name('werewolf.member.actions.sorcerer');
+    Route::post('/game-center/werewolf/rooms/{roomCode}/actions/day-vote', [WerewolfMemberController::class, 'submitDayVote'])
+        ->where('roomCode', '[0-9]{6}')
+        ->middleware('throttle:werewolf-token')
+        ->name('werewolf.member.actions.day-vote');
+    Route::post('/game-center/werewolf/rooms/{roomCode}/actions/mayor-claim', [WerewolfMemberController::class, 'claimMayorIdentity'])
+        ->where('roomCode', '[0-9]{6}')
+        ->middleware('throttle:werewolf-token')
+        ->name('werewolf.member.actions.mayor-claim');
+    Route::post('/game-center/werewolf/rooms/{roomCode}/actions/hunter', [WerewolfMemberController::class, 'submitHunterRetaliation'])
+        ->where('roomCode', '[0-9]{6}')
+        ->middleware('throttle:werewolf-token')
+        ->name('werewolf.member.actions.hunter');
+    Route::post('/game-center/werewolf/rooms/{roomCode}/actions/witch-day-poison', [WerewolfMemberController::class, 'submitWitchDayDeathPotion'])
+        ->where('roomCode', '[0-9]{6}')
+        ->middleware('throttle:werewolf-token')
+        ->name('werewolf.member.actions.witch-day-poison');
 
     // Normal User Authentication (Denied While Admin Session Is Active)
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
