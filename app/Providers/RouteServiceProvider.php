@@ -44,5 +44,14 @@ class RouteServiceProvider extends ServiceProvider
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
+
+        RateLimiter::for('werewolf-join', function (Request $request) {
+            return Limit::perMinute(20)->by($request->ip());
+        });
+
+        RateLimiter::for('werewolf-token', function (Request $request) {
+            $token = (string) $request->header('X-Werewolf-Device-Token', '');
+            return Limit::perMinute(90)->by($token . '|' . $request->ip());
+        });
     }
 }

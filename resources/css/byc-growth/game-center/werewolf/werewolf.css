@@ -1,0 +1,730 @@
+/* ==========================================================================
+   BYC GROWTH — WEREWOLF MODULE STYLES (ISOLATED)
+   Darker forest atmosphere (dark maroon, dark brown, obsidian, warm parchment)
+   Never modifies global :root tokens or existing game styles.
+   ========================================================================== */
+
+.ww-theme {
+  --ww-bg-deep: #121a15;
+  --ww-bg-brown: #261a16;
+  --ww-maroon: #5a222b;
+  --ww-maroon-soft: rgba(90, 34, 43, 0.35);
+  --ww-border: rgba(186, 210, 89, 0.2);
+  --ww-parchment: #f4efe2;
+  --ww-parchment-muted: #c6c1b3;
+  --ww-accent: #bad259;
+}
+
+/* Game Center Entry Card Variant */
+.gc-card--werewolf {
+  background: linear-gradient(145deg, #1b241d 0%, #261a16 58%, #3c1920 100%);
+  color: #f4efe2;
+  border: 1px solid rgba(186, 210, 89, 0.22);
+}
+
+.gc-card--werewolf .gc-order-badge {
+  background: rgba(90, 34, 43, 0.72);
+  color: #f6e2e4;
+  border: 1px solid rgba(236, 154, 164, 0.28);
+}
+
+.gc-card--werewolf .gc-category-tag {
+  background: rgba(255, 255, 255, 0.08);
+  color: #d9e4b8;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.gc-card--werewolf .gc-icon-badge {
+  background: rgba(255, 255, 255, 0.08);
+  color: #bad259;
+  border: 1px solid rgba(186, 210, 89, 0.28);
+}
+
+.gc-card--werewolf .gc-card-title {
+  color: #fffef9;
+}
+
+.gc-card--werewolf .gc-card-desc {
+  color: #d2cec2;
+}
+
+.gc-card--werewolf .gc-play-btn {
+  background: #5a222b;
+  color: #fffef9;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.gc-card--werewolf .gc-play-btn:hover {
+  background: #722b36;
+}
+
+/* Landing Page Shells (Member & Admin) */
+.ww-page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 28px 20px 56px;
+  box-sizing: border-box;
+}
+
+.ww-top-nav {
+  margin-bottom: 18px;
+}
+
+.ww-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ww-hero-card {
+  background: linear-gradient(145deg, var(--ww-bg-deep) 0%, var(--ww-bg-brown) 58%, #3a171f 100%);
+  color: var(--ww-parchment);
+  border: 1px solid var(--ww-border);
+  border-radius: 24px;
+  padding: 36px 36px 34px;
+  box-shadow: 0 20px 50px rgba(16, 22, 18, 0.24);
+}
+
+.ww-hero-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.ww-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font: 700 11.5px "Manrope", sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(186, 210, 89, 0.16);
+  color: var(--ww-accent);
+  border: 1px solid rgba(186, 210, 89, 0.34);
+}
+
+.ww-badge--maroon {
+  background: var(--ww-maroon-soft);
+  color: #f4d7da;
+  border-color: rgba(236, 154, 164, 0.32);
+}
+
+.ww-badge--muted {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ww-parchment-muted);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.ww-title {
+  margin: 0 0 12px;
+  font: 800 clamp(28px, 4vw, 42px)/1.12 "Manrope", sans-serif;
+  letter-spacing: -0.025em;
+  color: #fffef9;
+}
+
+.ww-subtitle {
+  margin: 0 0 12px;
+  font: 800 clamp(22px, 3vw, 30px)/1.2 "Manrope", sans-serif;
+  letter-spacing: -0.02em;
+  color: #fffef9;
+}
+
+.ww-lead {
+  margin: 0 0 24px;
+  max-width: 64ch;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--ww-parchment-muted);
+}
+
+.ww-shell-notice {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px dashed rgba(186, 210, 89, 0.35);
+  border-radius: 14px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ww-shell-notice strong {
+  font: 700 13.5px "Manrope", sans-serif;
+  color: var(--ww-accent);
+}
+
+.ww-shell-notice span {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ww-parchment-muted);
+}
+
+/* ============================================================
+   S3: Landing Actions, Subnav & Guide Pages
+   ============================================================ */
+
+.ww-landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.ww-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font: 700 14px/1 "Manrope", sans-serif;
+  text-decoration: none;
+  color: #162417;
+  background: var(--ww-accent);
+  border: 1px solid rgba(186, 210, 89, 0.9);
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ww-action-btn:hover,
+.ww-action-btn:focus-visible {
+  transform: translateY(-2px);
+  background: #cbe26d;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28);
+}
+
+.ww-action-btn--outline {
+  color: var(--ww-parchment);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.ww-action-btn--outline:hover,
+.ww-action-btn--outline:focus-visible {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.ww-subnav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.ww-nav-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font: 700 12.5px/1 "Manrope", sans-serif;
+  text-decoration: none;
+  color: var(--ww-accent);
+  background: rgba(186, 210, 89, 0.12);
+  border: 1px solid rgba(186, 210, 89, 0.35);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.ww-nav-action:hover,
+.ww-nav-action:focus-visible {
+  background: rgba(186, 210, 89, 0.22);
+  transform: translateY(-1px);
+}
+
+.ww-hero-card--compact {
+  margin-bottom: 24px;
+  padding: 28px 28px 24px;
+}
+
+/* Phase Flow Strip */
+.ww-flow-strip {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  margin-bottom: 24px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: rgba(17, 30, 18, 0.85);
+  border: 1px solid rgba(186, 210, 89, 0.22);
+  overflow-x: auto;
+}
+
+.ww-flow-node {
+  flex: 1 1 0;
+  min-width: 145px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ww-flow-node--night {
+  background: rgba(25, 38, 62, 0.48);
+  border-color: rgba(145, 178, 232, 0.28);
+}
+
+.ww-flow-node--day {
+  background: rgba(214, 152, 62, 0.14);
+  border-color: rgba(235, 184, 96, 0.32);
+}
+
+.ww-flow-tag {
+  font: 800 10.5px/1.2 "Manrope", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ww-accent);
+}
+
+.ww-flow-node--night .ww-flow-tag {
+  color: #a9c7ff;
+}
+
+.ww-flow-node--day .ww-flow-tag {
+  color: #f6cd7b;
+}
+
+.ww-flow-node strong {
+  font: 700 14px/1.3 "Manrope", sans-serif;
+  color: var(--ww-parchment);
+}
+
+.ww-flow-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ww-accent);
+  font-weight: 800;
+  font-size: 16px;
+  user-select: none;
+}
+
+/* 12-Step How to Play Grid */
+.ww-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 26px;
+}
+
+.ww-step-card {
+  background: rgba(255, 255, 255, 0.96);
+  color: #1c2b1c;
+  border-radius: 18px;
+  padding: 20px 22px;
+  border: 1px solid rgba(40, 62, 36, 0.16);
+  box-shadow: 0 12px 26px rgba(13, 24, 14, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ww-step-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ww-step-num {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #233b23;
+  color: var(--ww-accent);
+  font: 800 13px/1 "Manrope", sans-serif;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ww-step-head h2 {
+  margin: 0;
+  font: 800 17px/1.25 "Manrope", sans-serif;
+  color: #192b1a;
+}
+
+.ww-step-summary {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #3a4c3a;
+}
+
+.ww-step-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #293a29;
+}
+
+/* Anti-Cheating Device Comparison Box */
+.ww-anticheat-box {
+  background: linear-gradient(150deg, #1b2f1c 0%, #112013 100%);
+  color: var(--ww-parchment);
+  border-radius: 20px;
+  padding: 24px 26px;
+  border: 1px solid rgba(186, 210, 89, 0.28);
+  box-shadow: 0 18px 34px rgba(10, 20, 11, 0.22);
+}
+
+.ww-anticheat-header h2 {
+  margin: 0 0 6px;
+  font: 800 20px/1.25 "Manrope", sans-serif;
+  color: #ffffff;
+}
+
+.ww-anticheat-header p {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ww-parchment-muted);
+}
+
+.ww-anticheat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ww-screen-mock {
+  border-radius: 14px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ww-screen-mock--neutral {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.ww-screen-mock--active {
+  background: rgba(186, 210, 89, 0.12);
+  border: 1px solid rgba(186, 210, 89, 0.42);
+}
+
+.ww-mock-label {
+  font: 800 11px/1.2 "Manrope", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ww-accent);
+}
+
+.ww-screen-mock strong {
+  font: 700 15px/1.35 "Manrope", sans-serif;
+  color: #ffffff;
+}
+
+.ww-screen-mock p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ww-parchment-muted);
+}
+
+/* ============================================================
+   S3: Character Roles & 3D Flip Cards
+   ============================================================ */
+
+.ww-roles-section {
+  margin-bottom: 30px;
+}
+
+.ww-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 14px;
+}
+
+.ww-section-heading h2 {
+  margin: 0;
+  font: 800 22px/1.2 "Manrope", sans-serif;
+  color: #192b1a;
+}
+
+.ww-section-heading p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #465744;
+}
+
+.ww-roles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.ww-flip-card {
+  perspective: 1200px;
+  min-height: 360px;
+  cursor: pointer;
+  outline: none;
+  border-radius: 20px;
+}
+
+.ww-flip-card:focus-visible .ww-flip-face {
+  box-shadow: 0 0 0 3px var(--ww-accent), 0 18px 34px rgba(15, 28, 16, 0.25);
+}
+
+.ww-flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+  transform-style: preserve-3d;
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ww-flip-card.is-flipped .ww-flip-inner {
+  transform: rotateY(180deg);
+}
+
+.ww-flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 20px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 14px 30px rgba(15, 28, 16, 0.16);
+  overflow: hidden;
+}
+
+.ww-flip-front {
+  background: linear-gradient(155deg, #213722 0%, #142416 100%);
+  color: var(--ww-parchment);
+  border: 1px solid rgba(186, 210, 89, 0.26);
+}
+
+.ww-flip-card--evil .ww-flip-front {
+  background: linear-gradient(155deg, #2f1f24 0%, #191216 100%);
+  border-color: rgba(232, 125, 118, 0.32);
+}
+
+.ww-flip-back {
+  background: #ffffff;
+  color: #1c2b1c;
+  border: 1px solid rgba(35, 58, 35, 0.18);
+  transform: rotateY(180deg);
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.ww-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ww-category-pill,
+.ww-faction-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font: 800 10.5px/1.2 "Manrope", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.ww-category-pill {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--ww-parchment-muted);
+}
+
+.ww-flip-back .ww-category-pill {
+  background: #edf2e6;
+  color: #354932;
+}
+
+.ww-faction-pill.is-good {
+  background: rgba(186, 210, 89, 0.2);
+  color: #d6ea84;
+  border: 1px solid rgba(186, 210, 89, 0.45);
+}
+
+.ww-faction-pill.is-evil {
+  background: rgba(232, 110, 99, 0.2);
+  color: #ffb8b1;
+  border: 1px solid rgba(232, 110, 99, 0.45);
+}
+
+.ww-flip-back .ww-faction-pill.is-good {
+  background: #eaf3d2;
+  color: #2c4a1b;
+  border-color: #b7d269;
+}
+
+.ww-flip-back .ww-faction-pill.is-evil {
+  background: #fbe4e2;
+  color: #822620;
+  border-color: #e6a49e;
+}
+
+.ww-card-art {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 0;
+}
+
+.ww-role-svg {
+  width: 124px;
+  height: 124px;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.3));
+  transition: transform 0.25s ease;
+}
+
+.ww-flip-card:hover .ww-role-svg {
+  transform: scale(1.05);
+}
+
+.ww-card-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: center;
+}
+
+.ww-role-name {
+  margin: 0;
+  font: 800 20px/1.2 "Manrope", sans-serif;
+  color: #ffffff;
+}
+
+.ww-flip-hint {
+  font: 600 12px/1.3 "Manrope", sans-serif;
+  color: var(--ww-parchment-muted);
+}
+
+.ww-back-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(30, 48, 30, 0.12);
+}
+
+.ww-back-header h3 {
+  margin: 0;
+  font: 800 18px/1.2 "Manrope", sans-serif;
+  color: #192b1a;
+}
+
+.ww-role-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.48;
+  color: #364736;
+}
+
+.ww-role-details {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 4px;
+}
+
+.ww-detail-block {
+  background: #f5f7f2;
+  border: 1px solid #e3e9db;
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ww-detail-block strong {
+  font: 800 10.5px/1.2 "Manrope", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #465d3d;
+}
+
+.ww-detail-block span {
+  font-size: 12.5px;
+  line-height: 1.42;
+  color: #202e20;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ww-action-btn,
+  .ww-nav-action,
+  .ww-flip-inner,
+  .ww-role-svg {
+    transition: none;
+  }
+
+  .ww-flip-card.is-flipped .ww-flip-inner,
+  .ww-flip-back {
+    transform: none;
+  }
+
+  .ww-flip-back {
+    display: none;
+  }
+
+  .ww-flip-card.is-flipped .ww-flip-front {
+    display: none;
+  }
+
+  .ww-flip-card.is-flipped .ww-flip-back {
+    display: flex;
+  }
+}
+
+@media (max-width: 1024px) {
+  .ww-roles-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .ww-steps-grid,
+  .ww-anticheat-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .ww-page {
+    padding: 18px 14px 40px;
+  }
+
+  .ww-hero-card {
+    padding: 24px 18px;
+    border-radius: 18px;
+  }
+
+  .ww-roles-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ww-flip-card,
+  .ww-flip-inner {
+    min-height: 340px;
+  }
+}

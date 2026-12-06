@@ -17,6 +17,11 @@ import { initRootGrow } from './components/root-grow';
 import { initThemedSelects } from './components/themed-select';
 import { initAuthKeyboardShift } from './components/auth-keyboard';
 import { registerImageCompressHelpers, initAutoFileCompression } from './components/image-compress';
+import { initWerewolfRoleCards } from './components/game-center/werewolf/role-cards';
+import { initWerewolfRoomConfigurator } from './components/game-center/werewolf/room-configurator';
+import { initWerewolfGuestLobby } from './components/game-center/werewolf/guest-lobby';
+import { initWerewolfRoleReveal } from './components/game-center/werewolf/role-reveal';
+import { initWerewolfPlayStage } from './components/game-center/werewolf/play-stage';
 
 registerImageCompressHelpers();
 
@@ -78,4 +83,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Initialize Admin Games management
     initAdminGames();
+
+    // Initialize Werewolf Character Role flip cards
+    initWerewolfRoleCards();
+
+    // Initialize Werewolf Custom Room configurator & Room Created copy action
+    initWerewolfRoomConfigurator();
+
+    // Initialize Werewolf Guest Join, Waiting Room, Heartbeat & Admin Lobby
+    initWerewolfGuestLobby();
+
+    // Initialize Werewolf Private Role Reveal & Confirmation
+    initWerewolfRoleReveal();
+
+    // Initialize Werewolf Automatic Moderator Play Stage
+    initWerewolfPlayStage();
 });

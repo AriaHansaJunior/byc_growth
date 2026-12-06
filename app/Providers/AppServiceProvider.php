@@ -8,6 +8,8 @@ use App\Services\IdSequenceService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Routing\Events\RouteMatched;
+use App\Services\Werewolf\WerewolfModeratorService;
+use App\Services\Werewolf\WerewolfPackService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
@@ -21,7 +23,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(WerewolfModeratorService::class);
     }
 
     /**
@@ -29,6 +31,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Register S8 Werewolf Night Team & Alpha Wolf handlers with the S7 Moderator Phase Gate
+        $moderator = $this->app->make(WerewolfModeratorService::class);
+        $moderator->registerPhaseHandler(
+            WerewolfModeratorService::PHASE_NIGHT_WEREWOLF,
+            fn ($room, $trigger) => $this->app->make(WerewolfPackService::class)->handleWerewolfPhaseGate($room, $trigger)
+        );
+        $moderator->registerPhaseHandler(
+            WerewolfModeratorService::PHASE_NIGHT_ALPHA_WOLF,
+            fn ($room, $trigger) => $this->app->make(WerewolfPackService::class)->handleAlphaPhaseGate($room, $trigger)
+        );
         // Auto-invalidate compiled Blade views when build assets or master layouts change on hosting
         try {
             $versionFiles = [

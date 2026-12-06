@@ -12,6 +12,8 @@ use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Auth\AdminAuthController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\BirthdayController;
+use App\Http\Controllers\GameCenter\Werewolf\WerewolfAdminController;
+use App\Http\Controllers\GameCenter\Werewolf\WerewolfMemberController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\PageController;
@@ -54,6 +56,51 @@ Route::middleware('deny.admin')->group(function () {
     // Interactive Games (User Portal Views)
     Route::get('/guess-me', [GameController::class, 'guessMe'])->name('game.guess-me');
     Route::get('/growth-100', [GameController::class, 'growth100'])->name('game.growth-100');
+
+    // Werewolf Isolated Member / Guest Module
+    Route::get('/game-center/werewolf', [WerewolfMemberController::class, 'index'])->name('werewolf.member.index');
+    Route::get('/game-center/werewolf/how-to-play', [WerewolfMemberController::class, 'howToPlay'])->name('werewolf.member.how-to-play');
+    Route::get('/game-center/werewolf/roles', [WerewolfMemberController::class, 'roles'])->name('werewolf.member.roles');
+    Route::post('/game-center/werewolf/join', [WerewolfMemberController::class, 'join'])
+        ->middleware('throttle:werewolf-join')
+        ->name('werewolf.member.join');
+    Route::get('/game-center/werewolf/rooms/{roomCode}/waiting', [WerewolfMemberController::class, 'waiting'])
+        ->where('roomCode', '[0-9]{6}')
+        ->name('werewolf.member.waiting');
+    Route::get('/game-center/werewolf/rooms/{roomCode}/status', [WerewolfMemberController::class, 'joinStatus'])
+        ->where('roomCode', '[0-9]{6}')
+        ->middleware('throttle:werewolf-token')
+        ->name('werewolf.member.join-status');
+    Route::post('/game-center/werewolf/rooms/{roomCode}/heartbeat', [WerewolfMemberController::class, 'heartbeat'])
+        ->where('roomCode', '[0-9]{6}')
+        ->middleware('throttle:werewolf-token')
+        ->name('werewolf.member.heartbeat');
+    Route::get('/game-center/werewolf/rooms/{roomCode}/role-reveal', [WerewolfMemberController::class, 'roleReveal'])
+        ->where('roomCode', '[0-9]{6}')
+        ->name('werewolf.member.role-reveal');
+    Route::get('/game-center/werewolf/rooms/{roomCode}/my-role', [WerewolfMemberController::class, 'myRole'])
+        ->where('roomCode', '[0-9]{6}')
+        ->middleware('throttle:werewolf-token')
+        ->name('werewolf.member.my-role');
+    Route::post('/game-center/werewolf/rooms/{roomCode}/my-role/confirm', [WerewolfMemberController::class, 'confirmMyRole'])
+        ->where('roomCode', '[0-9]{6}')
+        ->middleware('throttle:werewolf-token')
+        ->name('werewolf.member.my-role.confirm');
+    Route::get('/game-center/werewolf/rooms/{roomCode}/play', [WerewolfMemberController::class, 'play'])
+        ->where('roomCode', '[0-9]{6}')
+        ->name('werewolf.member.play');
+    Route::get('/game-center/werewolf/rooms/{roomCode}/play/state', [WerewolfMemberController::class, 'playState'])
+        ->where('roomCode', '[0-9]{6}')
+        ->middleware('throttle:werewolf-token')
+        ->name('werewolf.member.play-state');
+    Route::post('/game-center/werewolf/rooms/{roomCode}/actions/werewolf', [WerewolfMemberController::class, 'submitWerewolfTarget'])
+        ->where('roomCode', '[0-9]{6}')
+        ->middleware('throttle:werewolf-token')
+        ->name('werewolf.member.actions.werewolf');
+    Route::post('/game-center/werewolf/rooms/{roomCode}/actions/alpha-wolf', [WerewolfMemberController::class, 'submitAlphaDecision'])
+        ->where('roomCode', '[0-9]{6}')
+        ->middleware('throttle:werewolf-token')
+        ->name('werewolf.member.actions.alpha-wolf');
 
     // Normal User Authentication (Denied While Admin Session Is Active)
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
@@ -201,4 +248,22 @@ Route::middleware(['auth:admin', 'admin'])->group(function () {
 
     // Cash Management Portal Redirect (Direct root URL redirects safely to admin portal)
     Route::get('/cash-management', fn() => redirect()->route('admin.cash-management'))->name('cash-management');
+
+    // Werewolf Isolated Admin Moderator Module
+    Route::middleware('admin.permission:games')->group(function () {
+        Route::get('/admin/games/werewolf', [WerewolfAdminController::class, 'index'])->name('werewolf.admin.index');
+        Route::get('/admin/games/werewolf/how-to-play', [WerewolfAdminController::class, 'howToPlay'])->name('werewolf.admin.how-to-play');
+        Route::get('/admin/games/werewolf/roles', [WerewolfAdminController::class, 'roles'])->name('werewolf.admin.roles');
+        Route::get('/admin/games/werewolf/rooms/create', [WerewolfAdminController::class, 'createRoom'])->name('werewolf.admin.rooms.create');
+        Route::post('/admin/games/werewolf/rooms', [WerewolfAdminController::class, 'storeRoom'])->name('werewolf.admin.rooms.store');
+        Route::get('/admin/games/werewolf/rooms/{room}/created', [WerewolfAdminController::class, 'roomCreated'])->name('werewolf.admin.rooms.created');
+        Route::get('/admin/games/werewolf/rooms/{room}/lobby', [WerewolfAdminController::class, 'lobby'])->name('werewolf.admin.rooms.lobby');
+        Route::get('/admin/games/werewolf/rooms/{room}/lobby/status', [WerewolfAdminController::class, 'lobbyStatus'])->name('werewolf.admin.rooms.lobby-status');
+        Route::post('/admin/games/werewolf/rooms/{room}/participants/{participant}/kick', [WerewolfAdminController::class, 'kickParticipant'])->name('werewolf.admin.rooms.kick');
+        Route::post('/admin/games/werewolf/rooms/{room}/start', [WerewolfAdminController::class, 'startGame'])->name('werewolf.admin.rooms.start');
+        Route::post('/admin/games/werewolf/rooms/{room}/pause', [WerewolfAdminController::class, 'pauseGame'])->name('werewolf.admin.rooms.pause');
+        Route::post('/admin/games/werewolf/rooms/{room}/resume', [WerewolfAdminController::class, 'resumeGame'])->name('werewolf.admin.rooms.resume');
+        Route::post('/admin/games/werewolf/rooms/{room}/skip', [WerewolfAdminController::class, 'skipPhase'])->name('werewolf.admin.rooms.skip');
+        Route::post('/admin/games/werewolf/rooms/{room}/proceed-voting', [WerewolfAdminController::class, 'proceedToVoting'])->name('werewolf.admin.rooms.proceed-voting');
+    });
 });

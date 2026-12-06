@@ -19,3 +19,8 @@
 /* Domain Stylesheets (Clear Ownership) */
 @import './user/user.css';
 @import './admin/admin.css';
+@import './byc-growth/game-center/werewolf/werewolf.css';
+@import './byc-growth/game-center/werewolf/werewolf-room-config.css';
+@import './byc-growth/game-center/werewolf/werewolf-lobby.css';
+@import './byc-growth/game-center/werewolf/werewolf-role-reveal.css';
+@import './byc-growth/game-center/werewolf/werewolf-play.css';

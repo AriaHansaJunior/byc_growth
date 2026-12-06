@@ -1,0 +1,214 @@
+/* ============================================================
+   S7: Werewolf Play Stage & Admin Moderator Controls
+   ============================================================ */
+
+.ww-play-stage {
+  max-width: 660px;
+  margin: 14px auto 0;
+  padding: 32px 28px;
+  border-radius: 22px;
+  text-align: center;
+  background: linear-gradient(155deg, #1b2f1d 0%, #101d12 100%);
+  color: var(--ww-parchment);
+  border: 1px solid rgba(186, 210, 89, 0.28);
+  box-shadow: 0 22px 44px rgba(10, 20, 11, 0.28);
+}
+
+.ww-countdown-ring {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin: 18px auto;
+  padding: 14px 28px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(186, 210, 89, 0.3);
+}
+
+.ww-countdown-label {
+  font: 700 11px/1.2 "Manrope", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ww-parchment-muted);
+}
+
+.ww-countdown-value {
+  font: 800 36px/1 "Manrope", monospace;
+  color: var(--ww-accent);
+}
+
+.ww-paused-banner {
+  margin: 0 0 18px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(246, 205, 123, 0.16);
+  border: 1px solid rgba(246, 205, 123, 0.45);
+  color: #fce2a6;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ww-narration-box {
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ww-narration-title {
+  margin: 0 0 8px;
+  font: 800 26px/1.2 "Manrope", sans-serif;
+  color: #ffffff;
+}
+
+.ww-narration-desc {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: var(--ww-parchment-muted);
+}
+
+.ww-private-turn-box {
+  margin-top: 18px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: rgba(186, 210, 89, 0.14);
+  border: 1px solid rgba(186, 210, 89, 0.48);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ww-private-turn-box p {
+  margin: 0;
+  font: 700 15px/1.5 "Manrope", sans-serif;
+  color: #ffffff;
+}
+
+.ww-private-turn-note {
+  font-size: 12px;
+  color: var(--ww-parchment-muted);
+}
+
+.ww-conversion-notice {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: rgba(188, 66, 66, 0.2);
+  border: 1px solid rgba(235, 130, 125, 0.5);
+  color: #ffe3e0;
+  text-align: left;
+}
+
+.ww-conversion-notice strong {
+  display: block;
+  margin-bottom: 4px;
+  font: 800 15px/1.25 "Manrope", sans-serif;
+}
+
+.ww-conversion-notice p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.ww-target-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.ww-target-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font: 700 13.5px/1.2 "Manrope", sans-serif;
+  cursor: pointer;
+}
+
+.ww-action-submitted,
+.ww-alpha-victim-banner {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f4f7ee;
+  font-size: 13.5px;
+}
+
+.ww-alpha-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+/* Admin Moderator Controls */
+.ww-mod-engine-box {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ww-mod-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ww-mod-narration-preview {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f5f7f1;
+  border: 1px solid #dce4d3;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ww-mod-narration-preview strong {
+  font: 800 14.5px/1.25 "Manrope", sans-serif;
+  color: #192b1a;
+}
+
+.ww-mod-narration-preview p {
+  margin: 0;
+  font-size: 13px;
+  color: #415340;
+}
+
+.ww-mod-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ww-mod-btn {
+  padding: 9px 14px;
+  border-radius: 10px;
+  font: 700 13px/1 "Manrope", sans-serif;
+}
+
+.ww-mod-btn--warn {
+  border: 1px solid #e0a39d;
+  background: #fdf0ef;
+  color: #8b241d;
+}
+
+@media (max-width: 640px) {
+  .ww-play-stage {
+    padding: 24px 18px;
+  }
+
+  .ww-mod-metrics {
+    grid-template-columns: 1fr;
+  }
+}

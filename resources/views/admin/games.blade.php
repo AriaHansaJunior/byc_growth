@@ -92,6 +92,29 @@
                     </div>
                 </article>
             @endforeach
+
+            {{-- Dedicated Isolated Werewolf Moderator Entry --}}
+            <article class="gc-card gc-card--werewolf" id="admin-game-card-werewolf" style="padding: 32px 32px 28px; display: flex; flex-direction: column; justify-content: space-between; border-radius: 24px; position: relative;">
+                <div class="gc-card-header" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px;">
+                    <div class="gc-meta-tags" style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; flex: 1;">
+                        <span class="gc-order-badge">Game 03</span>
+                        <span class="gc-category-tag">Social Deduction</span>
+                    </div>
+                </div>
+
+                <div class="gc-card-body" style="flex: 1; display: flex; flex-direction: column; margin-bottom: 20px;">
+                    <h3 class="gc-card-title" style="margin: 0 0 10px; font: 800 26px/1.2 'Manrope', sans-serif;">Werewolf</h3>
+                    <p class="gc-card-desc" style="margin: 0; font-size: 14.5px; line-height: 1.6;">
+                        Host isolated Werewolf rooms as the automated moderator, configure role distributions, and manage live Night &amp; Day phases.
+                    </p>
+                </div>
+
+                <div class="gc-card-footer" style="margin-top: auto;">
+                    <a href="{{ route('werewolf.admin.index') }}" class="button button-primary gc-play-btn" id="btn-admin-launch-werewolf" style="width: 100%; display: flex; align-items: center; justify-content: center; height: 44px; font-weight: 800; border-radius: 12px;">
+                        Open Moderator
+                    </a>
+                </div>
+            </article>
         </div>
     </section>
 

@@ -70,6 +70,32 @@
                     </div>
                 </article>
             @endforeach
+
+            {{-- Dedicated Isolated Werewolf Game Entry --}}
+            <article class="gc-card gc-card--werewolf" id="game-card-werewolf">
+                <div class="gc-card-header">
+                    <div class="gc-meta-tags">
+                        <span class="gc-order-badge">Game 03</span>
+                        <span class="gc-category-tag">Social Deduction</span>
+                    </div>
+                    <div class="gc-icon-badge" aria-hidden="true">
+                        W
+                    </div>
+                </div>
+
+                <div class="gc-card-body">
+                    <h3 class="gc-card-title">Werewolf</h3>
+                    <p class="gc-card-desc">
+                        Uncover hidden Werewolves in the dark forest, use secret night roles on your own device, and vote together by day.
+                    </p>
+                </div>
+
+                <div class="gc-card-footer">
+                    <a href="{{ route('werewolf.member.index') }}" class="button button-primary gc-play-btn" id="btn-play-werewolf">
+                        Open Werewolf
+                    </a>
+                </div>
+            </article>
         </div>
     </section>
 
