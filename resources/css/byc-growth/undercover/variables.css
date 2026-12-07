@@ -1,0 +1,95 @@
+/* ==========================================================================
+   UNDERCOVER — Design Tokens & Color Palette
+   Strictly scoped under .uc-theme / .uc-page so global, Werewolf, Guess Me!,
+   and BYC Growth 100 styles remain untouched.
+   ========================================================================== */
+
+.uc-theme,
+.uc-page {
+    /* Core Brand & Surface Palette */
+    --uc-navy-midnight: #17243B;
+    --uc-navy-deep: #101A2B;
+    --uc-indigo: #394568;
+    --uc-teal: #397C78;
+    --uc-amber: #D7AD66;
+    --uc-ivory: #F1EBDD;
+    --uc-warm-white: #FAF9F5;
+    --uc-slate: #687487;
+    --uc-border: #DCDDD8;
+
+    /* Tints & Semantic Surfaces */
+    --uc-surface-page: var(--uc-warm-white);
+    --uc-surface-card: #FFFFFF;
+    --uc-surface-subtle: var(--uc-ivory);
+    --uc-surface-dark: var(--uc-navy-midnight);
+    --uc-surface-darker: var(--uc-navy-deep);
+
+    --uc-teal-soft: #E8F2F1;
+    --uc-teal-border: #B7D6D4;
+    --uc-indigo-soft: #ECEEF5;
+    --uc-indigo-border: #C4CADB;
+    --uc-amber-soft: #FAF3E3;
+    --uc-amber-border: #EBD4A4;
+    --uc-rose: #B45A63;
+    --uc-rose-soft: #F9ECEE;
+    --uc-rose-border: #E5BFC3;
+
+    /* Text Tokens */
+    --uc-text-primary: var(--uc-navy-midnight);
+    --uc-text-secondary: var(--uc-slate);
+    --uc-text-muted: #7F8A9C;
+    --uc-text-on-dark: var(--uc-warm-white);
+    --uc-text-on-dark-muted: #B6C0D1;
+
+    /* Role Accent Tokens */
+    --uc-role-civilian: var(--uc-teal);
+    --uc-role-civilian-bg: var(--uc-teal-soft);
+    --uc-role-undercover: var(--uc-indigo);
+    --uc-role-undercover-bg: var(--uc-indigo-soft);
+    --uc-role-mrwhite: #B5873B;
+    --uc-role-mrwhite-bg: var(--uc-amber-soft);
+
+    /* Special Modifier Accent Tokens */
+    --uc-mod-joyfool: #C98B2B;
+    --uc-mod-revenger: var(--uc-rose);
+    --uc-mod-lovers: #9C5A7E;
+    --uc-mod-ghost: #526A8A;
+    --uc-mod-mrmeme: #2F7D7A;
+
+    /* Typography */
+    --uc-font-display: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --uc-font-body: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --uc-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+
+    /* Spacing Scale */
+    --uc-space-1: 0.25rem;   /* 4px */
+    --uc-space-2: 0.5rem;    /* 8px */
+    --uc-space-3: 0.75rem;   /* 12px */
+    --uc-space-4: 1rem;      /* 16px */
+    --uc-space-5: 1.25rem;   /* 20px */
+    --uc-space-6: 1.5rem;    /* 24px */
+    --uc-space-8: 2rem;      /* 32px */
+    --uc-space-10: 2.5rem;   /* 40px */
+    --uc-space-12: 3rem;     /* 48px */
+
+    /* Radii */
+    --uc-radius-sm: 8px;
+    --uc-radius-md: 12px;
+    --uc-radius-lg: 18px;
+    --uc-radius-xl: 24px;
+    --uc-radius-pill: 9999px;
+
+    /* Shadows */
+    --uc-shadow-xs: 0 1px 2px rgba(16, 26, 43, 0.05);
+    --uc-shadow-sm: 0 4px 12px rgba(16, 26, 43, 0.06);
+    --uc-shadow-md: 0 10px 26px rgba(16, 26, 43, 0.09);
+    --uc-shadow-lg: 0 18px 42px rgba(16, 26, 43, 0.14);
+    --uc-shadow-glow-amber: 0 8px 24px rgba(215, 173, 102, 0.24);
+    --uc-shadow-glow-teal: 0 8px 24px rgba(57, 124, 120, 0.20);
+
+    /* Motion */
+    --uc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --uc-duration-fast: 150ms;
+    --uc-duration-base: 240ms;
+    --uc-duration-slow: 420ms;
+}

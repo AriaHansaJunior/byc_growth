@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none" role="img" aria-label="Decorative Mystery Motif">
+  <circle cx="80" cy="80" r="64" stroke="#D7AD66" stroke-width="1.2" stroke-dasharray="4 6" stroke-opacity="0.45"/>
+  <circle cx="80" cy="80" r="44" stroke="#397C78" stroke-width="1.5" stroke-opacity="0.5"/>
+  <path d="M80 24L136 80L80 136L24 80L80 24Z" stroke="#F1EBDD" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="80" cy="24" r="3.5" fill="#D7AD66"/>
+  <circle cx="136" cy="80" r="3.5" fill="#397C78"/>
+  <circle cx="80" cy="136" r="3.5" fill="#D7AD66"/>
+  <circle cx="24" cy="80" r="3.5" fill="#397C78"/>
+</svg>

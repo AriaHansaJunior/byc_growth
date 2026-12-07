@@ -323,3 +323,10 @@ The existing BYC GROWTH earth-tone visual aesthetic is the primary design founda
 - **OQ-17 (Third Faction Active Killing Threat)**: Faction victory counts and active killing-threat evaluation are separated (`WerewolfVictoryService`). Third Faction Werewolves, Alpha Wolves, Alpha-converted players, and non-converted Witches with an unused Death Potion block premature Good victory without inflating Evil's victory count.
 - **OQ-15 (Room Lifecycle & Data Retention)**: Unstarted waiting rooms with 48 hours of no human activity (excluding polling/heartbeats) are marked `expired` and deleted after a 7-day recovery grace period; active/unresolved rooms are never auto-deleted; completed games are retained per owner (`created_by_user_id`) keeping at least the latest 5 completed games and all games finished within 30 days via `werewolf:cleanup-rooms` (scheduled daily at 03:00 with `withoutOverlapping()`).
 
+---
+
+## 29. Undercover Game Center Authoritative Rules Reference
+- **Authoritative Specification**: Detailed Undercover gameplay rules, base/special roles, Room vs. Game separation, Word Pair snapshots, scoring, and the S0–S14 roadmap are maintained in `docs/game-center/undercover/UNDERCOVER_SPECIFICATION.md`.
+- **Portal Isolation**: Undercover Member/Guest pages (`/game-center/undercover/*`) and Admin Host pages (`/admin/games/undercover/*`) must remain strictly separated so Admin and Member UIs/sessions never mix or misdetect roles.
+- **Room vs. Game Ownership**: Room (`undercover_rooms`) persists roster and cumulative leaderboard across multiple games, while each Game (`undercover_games`) owns its own immutable snapshot of role/modifier configuration and Word Pair.
+

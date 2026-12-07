@@ -103,6 +103,32 @@
                     </a>
                 </div>
             </article>
+
+            {{-- Dedicated Isolated Undercover Game Entry --}}
+            <article class="gc-card gc-card--undercover" id="game-card-undercover">
+                <div class="gc-card-header">
+                    <div class="gc-meta-tags">
+                        <span class="gc-order-badge">Game 04</span>
+                        <span class="gc-category-tag">Social Deduction</span>
+                    </div>
+                    <div class="gc-icon-badge" aria-hidden="true">
+                        <img src="{{ asset('assets/images/undercover/brand/mystery-emblem.svg') }}" alt="" width="34" height="34">
+                    </div>
+                </div>
+
+                <div class="gc-card-body">
+                    <h3 class="gc-card-title">Undercover</h3>
+                    <p class="gc-card-desc">
+                        Receive a secret word on your device, give spoken clues in real life, and spot who holds a different word or no word at all.
+                    </p>
+                </div>
+
+                <div class="gc-card-footer">
+                    <a href="{{ route('undercover.member.index') }}" class="button button-primary gc-play-btn" id="btn-play-undercover">
+                        Open Undercover
+                    </a>
+                </div>
+            </article>
         </div>
     </section>
 

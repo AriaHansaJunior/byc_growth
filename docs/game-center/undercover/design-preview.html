@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNDERCOVER — S1 Visual Identity & Design System Preview</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../../resources/css/byc-growth/undercover/variables.css">
+    <link rel="stylesheet" href="../../../resources/css/byc-growth/undercover/typography.css">
+    <link rel="stylesheet" href="../../../resources/css/byc-growth/undercover/components.css">
+    <link rel="stylesheet" href="../../../resources/css/byc-growth/undercover/cards.css">
+    <link rel="stylesheet" href="../../../resources/css/byc-growth/undercover/responsive.css">
+    <style>
+        body { margin: 0; }
+        .uc-preview-stack { display: flex; flex-direction: column; gap: 2rem; }
+        .uc-preview-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
+        .uc-swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.75rem; }
+        .uc-swatch { border: 1px solid var(--uc-border); border-radius: 12px; overflow: hidden; background: #fff; }
+        .uc-swatch__color { height: 52px; }
+        .uc-swatch__meta { padding: 0.6rem 0.75rem; font-size: 0.78rem; }
+    </style>
+</head>
+<body class="uc-page uc-theme">
+    <main class="uc-container uc-preview-stack">
+        <!-- Brand & Hero -->
+        <header style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+            <div class="uc-brand-lockup">
+                <div class="uc-brand-parent">
+                    <img src="../../../public/assets/images/byc-logo.png" alt="BYC GROWTH Official Logo" class="uc-brand-parent__logo">
+                    <span class="uc-brand-parent__name">BYC GROWTH</span>
+                </div>
+                <span class="uc-brand-divider" aria-hidden="true"></span>
+                <div class="uc-brand-game">
+                    <span class="uc-brand-game__title">UNDERCOVER</span>
+                    <span class="uc-brand-game__sub">A Social Deduction Game by BYC GROWTH</span>
+                </div>
+            </div>
+            <span class="uc-badge uc-badge--indigo">S1 Static Visual Preview</span>
+        </header>
+
+        <section class="uc-hero-banner">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.5rem; position:relative; z-index:1;">
+                <div>
+                    <span class="uc-eyebrow">BYC GROWTH PRESENTS • UNDERCOVER</span>
+                    <h1 class="uc-display-title" style="margin-top:0.35rem;">Hidden Words. Quiet Deduction.</h1>
+                    <p class="uc-body-text" style="margin-top:0.5rem; max-width:560px;">
+                        Mysterious, elegant, and playful visual system designed for community word-deduction play.
+                    </p>
+                    <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:1.25rem;">
+                        <button type="button" class="uc-btn uc-btn--amber">Reveal Secret Card</button>
+                        <button type="button" class="uc-btn uc-btn--secondary">Room Settings</button>
+                    </div>
+                </div>
+                <div style="text-align:right;">
+                    <span class="uc-caption" style="color:var(--uc-amber); display:block;">ROOM CODE</span>
+                    <span class="uc-room-code">482910</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Color Palette -->
+        <section class="uc-panel">
+            <span class="uc-eyebrow">01 • COLOR TOKENS</span>
+            <h2 class="uc-section-title" style="margin:0.25rem 0 1rem;">Core Undercover Palette</h2>
+            <div class="uc-swatch-grid">
+                <div class="uc-swatch"><div class="uc-swatch__color" style="background:#17243B"></div><div class="uc-swatch__meta"><strong>Midnight Navy</strong><br>#17243B</div></div>
+                <div class="uc-swatch"><div class="uc-swatch__color" style="background:#101A2B"></div><div class="uc-swatch__meta"><strong>Deep Navy</strong><br>#101A2B</div></div>
+                <div class="uc-swatch"><div class="uc-swatch__color" style="background:#394568"></div><div class="uc-swatch__meta"><strong>Mystery Indigo</strong><br>#394568</div></div>
+                <div class="uc-swatch"><div class="uc-swatch__color" style="background:#397C78"></div><div class="uc-swatch__meta"><strong>Hidden Teal</strong><br>#397C78</div></div>
+                <div class="uc-swatch"><div class="uc-swatch__color" style="background:#D7AD66"></div><div class="uc-swatch__meta"><strong>Warm Amber</strong><br>#D7AD66</div></div>
+                <div class="uc-swatch"><div class="uc-swatch__color" style="background:#F1EBDD"></div><div class="uc-swatch__meta"><strong>Soft Ivory</strong><br>#F1EBDD</div></div>
+                <div class="uc-swatch"><div class="uc-swatch__color" style="background:#FAF9F5"></div><div class="uc-swatch__meta"><strong>Warm White</strong><br>#FAF9F5</div></div>
+                <div class="uc-swatch"><div class="uc-swatch__color" style="background:#687487"></div><div class="uc-swatch__meta"><strong>Muted Slate</strong><br>#687487</div></div>
+                <div class="uc-swatch"><div class="uc-swatch__color" style="background:#DCDDD8"></div><div class="uc-swatch__meta"><strong>Soft Border</strong><br>#DCDDD8</div></div>
+            </div>
+        </section>
+
+        <!-- Base Roles & Modifiers -->
+        <section class="uc-panel">
+            <span class="uc-eyebrow">02 • ROLES & MODIFIERS</span>
+            <h2 class="uc-section-title" style="margin:0.25rem 0 1rem;">Base Roles & Special Modifiers</h2>
+            <div class="uc-role-grid">
+                <article class="uc-role-card uc-role-card--civilian">
+                    <div class="uc-role-card__art"><img src="../../../public/assets/images/undercover/roles/civilian.svg" alt="Civilian" width="40" height="40"></div>
+                    <h3 class="uc-card-title">Civilian</h3>
+                    <span class="uc-badge uc-badge--teal">Majority Team</span>
+                    <p class="uc-caption">Shares the main secret word and deduces who sounds slightly off.</p>
+                </article>
+                <article class="uc-role-card uc-role-card--undercover">
+                    <div class="uc-role-card__art"><img src="../../../public/assets/images/undercover/roles/undercover.svg" alt="Undercover" width="40" height="40"></div>
+                    <h3 class="uc-card-title">Undercover</h3>
+                    <span class="uc-badge uc-badge--indigo">Infiltrator</span>
+                    <p class="uc-caption">Receives a closely related word and blends into Civilian clues.</p>
+                </article>
+                <article class="uc-role-card uc-role-card--mrwhite">
+                    <div class="uc-role-card__art"><img src="../../../public/assets/images/undercover/roles/mr-white.svg" alt="Mr. White" width="40" height="40"></div>
+                    <h3 class="uc-card-title">Mr. White</h3>
+                    <span class="uc-badge uc-badge--amber">No Word</span>
+                    <p class="uc-caption">Improvises clues and can win by guessing the Civilian word if caught.</p>
+                </article>
+                <article class="uc-role-card uc-role-card--joyfool">
+                    <div class="uc-role-card__art"><img src="../../../public/assets/images/undercover/modifiers/joy-fool.svg" alt="Joy Fool" width="40" height="40"></div>
+                    <h3 class="uc-card-title">Joy Fool</h3>
+                    <span class="uc-badge uc-badge--amber">Modifier</span>
+                    <p class="uc-caption">Earns +4 bonus points if eliminated in Round 1.</p>
+                </article>
+                <article class="uc-role-card uc-role-card--revenger">
+                    <div class="uc-role-card__art"><img src="../../../public/assets/images/undercover/modifiers/revenger.svg" alt="Revenger" width="40" height="40"></div>
+                    <h3 class="uc-card-title">Revenger</h3>
+                    <span class="uc-badge uc-badge--rose">Modifier</span>
+                    <p class="uc-caption">Takes one chosen active player down upon elimination.</p>
+                </article>
+                <article class="uc-role-card uc-role-card--lovers">
+                    <div class="uc-role-card__art"><img src="../../../public/assets/images/undercover/modifiers/lovers.svg" alt="Lovers" width="40" height="40"></div>
+                    <h3 class="uc-card-title">Lovers</h3>
+                    <span class="uc-badge uc-badge--rose">Modifier Pair</span>
+                    <p class="uc-caption">Knows their partner privately; if one falls, the other follows.</p>
+                </article>
+                <article class="uc-role-card uc-role-card--ghost">
+                    <div class="uc-role-card__art"><img src="../../../public/assets/images/undercover/modifiers/ghost.svg" alt="Ghost" width="40" height="40"></div>
+                    <h3 class="uc-card-title">Ghost</h3>
+                    <span class="uc-badge uc-badge--slate">Modifier</span>
+                    <p class="uc-caption">Keeps voting power after elimination until the game ends.</p>
+                </article>
+                <article class="uc-role-card uc-role-card--mrmeme">
+                    <div class="uc-role-card__art"><img src="../../../public/assets/images/undercover/modifiers/mr-meme.svg" alt="Mr. Meme" width="40" height="40"></div>
+                    <h3 class="uc-card-title">Mr. Meme</h3>
+                    <span class="uc-badge uc-badge--teal">Modifier</span>
+                    <p class="uc-caption">Must give clues silently using gestures and expressions only.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- Secret Card States -->
+        <section class="uc-panel">
+            <span class="uc-eyebrow">03 • SECRET INFORMATION CARDS</span>
+            <h2 class="uc-section-title" style="margin:0.25rem 0 1rem;">Card States (Blind Word & Mr. White)</h2>
+            <div class="uc-preview-grid-2">
+                <div class="uc-secret-card uc-secret-card--hidden">
+                    <div class="uc-secret-card__pattern" style="background-image:url('../../../public/assets/images/undercover/brand/card-back-pattern.svg')"></div>
+                    <div style="position:relative; z-index:1;">
+                        <img src="../../../public/assets/images/undercover/brand/mystery-emblem.svg" alt="" width="48" height="48">
+                        <h3 class="uc-card-title" style="color:#FAF9F5; margin-top:0.75rem;">Player: Nadia</h3>
+                        <p class="uc-caption" style="color:var(--uc-text-on-dark-muted); margin:0.4rem 0 1.25rem;">Make sure no one else can see your screen.</p>
+                        <button type="button" class="uc-btn uc-btn--amber">Tap to Reveal</button>
+                    </div>
+                </div>
+
+                <div class="uc-secret-card uc-secret-card--word">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="uc-eyebrow">YOUR SECRET WORD</span>
+                        <span class="uc-badge uc-badge--teal">Active Card</span>
+                    </div>
+                    <div class="uc-word-box">
+                        <span class="uc-caption" style="display:block; margin-bottom:0.35rem;">Remember this word quietly</span>
+                        <div class="uc-secret-word-text">Espresso</div>
+                    </div>
+                    <div class="uc-lovers-notice">
+                        <img src="../../../public/assets/images/undercover/modifiers/lovers.svg" alt="" width="28" height="28">
+                        <span><strong>Lovers Notice:</strong> Your partner is <strong>Bima</strong>.</span>
+                    </div>
+                </div>
+
+                <div class="uc-secret-card uc-secret-card--mrwhite">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="uc-eyebrow" style="color:#8C641E;">SPECIAL IDENTITY</span>
+                        <span class="uc-badge uc-badge--amber">Mr. White</span>
+                    </div>
+                    <div class="uc-mrwhite-box">
+                        <img src="../../../public/assets/images/undercover/roles/mr-white.svg" alt="" width="44" height="44">
+                        <div class="uc-section-title" style="margin-top:0.5rem;">You are Mr. White</div>
+                        <p class="uc-body-text" style="margin-top:0.35rem;">You have <strong>no secret word</strong>. Listen carefully and blend in.</p>
+                    </div>
+                </div>
+
+                <div class="uc-secret-card uc-secret-card--concealed">
+                    <span class="uc-badge uc-badge--slate">Concealed</span>
+                    <h3 class="uc-card-title" style="margin-top:0.75rem;">Card Hidden</h3>
+                    <p class="uc-body-text" style="margin:0.4rem 0 1rem;">Ready for the next player or physical clue round.</p>
+                    <button type="button" class="uc-btn uc-btn--secondary">Peek Again</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Word Pairs & Voting -->
+        <section class="uc-preview-grid-2">
+            <div class="uc-panel">
+                <span class="uc-eyebrow">04 • WORD PAIR SELECTION</span>
+                <h2 class="uc-section-title" style="margin:0.25rem 0 1rem;">Built-in & Custom Pairs</h2>
+                <div style="display:flex; flex-direction:column; gap:0.85rem;">
+                    <div class="uc-word-pair-card uc-word-pair-card--selected">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span class="uc-badge uc-badge--teal">Built-in • Easy</span>
+                            <span class="uc-caption">Food &amp; Drink</span>
+                        </div>
+                        <div class="uc-word-pair-words">
+                            <strong>Coffee</strong>
+                            <span class="uc-word-pair-vs">VS</span>
+                            <strong>Tea</strong>
+                        </div>
+                    </div>
+                    <div class="uc-word-pair-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span class="uc-badge uc-badge--amber">Custom • Hard</span>
+                            <span class="uc-caption">Host Entry</span>
+                        </div>
+                        <div class="uc-word-pair-words">
+                            <strong>Subway</strong>
+                            <span class="uc-word-pair-vs">VS</span>
+                            <strong>Tram</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="uc-panel">
+                <span class="uc-eyebrow">05 • ELIMINATION &amp; LEADERBOARD</span>
+                <h2 class="uc-section-title" style="margin:0.25rem 0 1rem;">Elimination Reveal</h2>
+                <div class="uc-elimination-card">
+                    <span class="uc-eyebrow" style="color:var(--uc-amber);">ELIMINATED IN ROUND 2</span>
+                    <h3 class="uc-section-title" style="color:#fff; margin-top:0.3rem;">Raka</h3>
+                    <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin:0.75rem 0;">
+                        <span class="uc-badge uc-badge--indigo">Undercover</span>
+                        <span class="uc-badge uc-badge--slate">No Modifier</span>
+                    </div>
+                    <div class="uc-elimination-card__privacy-note">
+                        Secret words remain hidden until the game concludes.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Voting States & Leaderboard -->
+        <section class="uc-panel">
+            <span class="uc-eyebrow">06 • VOTING STATES</span>
+            <h2 class="uc-section-title" style="margin:0.25rem 0 1rem;">Vote Card States (Self-Vote Disallowed)</h2>
+            <div class="uc-vote-grid">
+                <div class="uc-vote-card uc-vote-card--eligible"><strong>Nadia</strong><span class="uc-caption">Eligible target</span></div>
+                <div class="uc-vote-card uc-vote-card--selected"><strong>Bima</strong><span class="uc-badge uc-badge--indigo">Selected</span></div>
+                <div class="uc-vote-card uc-vote-card--submitted"><strong>Tari</strong><span class="uc-badge uc-badge--teal">Vote Locked</span></div>
+                <div class="uc-vote-card uc-vote-card--abstain"><strong>Abstain</strong><span class="uc-badge uc-badge--amber">Skip Vote</span></div>
+                <div class="uc-vote-card uc-vote-card--tie"><strong>Dimas</strong><span class="uc-badge uc-badge--amber">Tied (3 votes)</span></div>
+                <div class="uc-vote-card uc-vote-card--revote"><strong>Sinta</strong><span class="uc-badge uc-badge--indigo">Revote Candidate</span></div>
+                <div class="uc-vote-card uc-vote-card--eliminated"><strong>Raka</strong><span class="uc-caption">Eliminated</span></div>
+                <div class="uc-vote-card uc-vote-card--ghost-voter"><strong>Aldo (Ghost)</strong><span class="uc-badge uc-badge--slate">Can Still Vote</span></div>
+            </div>
+        </section>
+
+        <section class="uc-panel">
+            <span class="uc-eyebrow">07 • ROOM LEADERBOARD</span>
+            <h2 class="uc-section-title" style="margin:0.25rem 0 1rem;">Multi-Game Cumulative Standings</h2>
+            <div class="uc-leaderboard">
+                <div class="uc-leaderboard-row uc-leaderboard-row--top">
+                    <span class="uc-rank-chip">1</span>
+                    <strong>Nadia</strong>
+                    <span class="uc-badge uc-badge--teal">2 Wins</span>
+                    <strong class="uc-numeric">14 pts</strong>
+                </div>
+                <div class="uc-leaderboard-row">
+                    <span class="uc-rank-chip">2</span>
+                    <strong>Bima</strong>
+                    <span class="uc-badge uc-badge--amber">Mr. White Guess</span>
+                    <strong class="uc-numeric">11 pts</strong>
+                </div>
+            </div>
+        </section>
+
+        <footer class="uc-brand-footer">
+            <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+                <img src="../../../public/assets/images/byc-logo.png" alt="BYC GROWTH" height="28">
+                <strong>BYC GROWTH presents UNDERCOVER</strong>
+            </div>
+            <img src="../../../public/assets/images/undercover/brand/undercover-logo.svg" alt="UNDERCOVER — A Social Deduction Game by BYC GROWTH" height="40">
+        </footer>
+    </main>
+</body>
+</html>

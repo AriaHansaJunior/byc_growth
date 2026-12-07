@@ -1,0 +1,136 @@
+/* ==========================================================================
+   UNDERCOVER — Secret Card, Word Reveal, Base Roles & Modifier Cards
+   ========================================================================== */
+
+/* Secret Information Card Wrapper */
+.uc-secret-card {
+    border-radius: var(--uc-radius-xl);
+    border: 1.5px solid var(--uc-border);
+    box-shadow: var(--uc-shadow-md);
+    overflow: hidden;
+    max-width: 440px;
+    width: 100%;
+    transition: transform var(--uc-duration-base) var(--uc-ease),
+                box-shadow var(--uc-duration-base) var(--uc-ease);
+}
+
+/* Hidden / Sealed State (Pass-and-play safe) */
+.uc-secret-card--hidden {
+    background: linear-gradient(145deg, var(--uc-navy-deep) 0%, var(--uc-navy-midnight) 60%, var(--uc-indigo) 100%);
+    color: var(--uc-warm-white);
+    border-color: rgba(215, 173, 102, 0.35);
+    padding: var(--uc-space-8) var(--uc-space-6);
+    text-align: center;
+    position: relative;
+}
+
+.uc-secret-card__pattern {
+    position: absolute;
+    inset: 0;
+    opacity: 0.14;
+    pointer-events: none;
+    background-size: 120px 120px;
+}
+
+/* Revealed Word Card (Civilian & Undercover — NO base-role label!) */
+.uc-secret-card--word {
+    background: var(--uc-surface-card);
+    border-color: var(--uc-teal-border);
+    padding: var(--uc-space-6);
+}
+
+.uc-word-box {
+    background: linear-gradient(180deg, var(--uc-warm-white) 0%, var(--uc-ivory) 100%);
+    border: 1.5px dashed #C7BFA9;
+    border-radius: var(--uc-radius-lg);
+    padding: var(--uc-space-6) var(--uc-space-5);
+    text-align: center;
+    margin: var(--uc-space-4) 0;
+}
+
+/* Revealed Mr. White Card (Explicitly no word) */
+.uc-secret-card--mrwhite {
+    background: linear-gradient(180deg, #FFFFFF 0%, var(--uc-amber-soft) 100%);
+    border-color: var(--uc-amber);
+    padding: var(--uc-space-6);
+}
+
+.uc-mrwhite-box {
+    background: #FFFFFF;
+    border: 1.5px solid var(--uc-amber-border);
+    border-radius: var(--uc-radius-lg);
+    padding: var(--uc-space-5);
+    text-align: center;
+    margin: var(--uc-space-4) 0;
+}
+
+/* Concealed / Re-hidden State */
+.uc-secret-card--concealed {
+    background: var(--uc-ivory);
+    border-color: #CFC9B7;
+    padding: var(--uc-space-6);
+    text-align: center;
+}
+
+/* Lovers Private Partner Notice */
+.uc-lovers-notice {
+    display: flex;
+    align-items: center;
+    gap: var(--uc-space-3);
+    background: #F9EFF5;
+    border: 1px solid #E1C2D4;
+    border-radius: var(--uc-radius-md);
+    padding: var(--uc-space-3) var(--uc-space-4);
+    color: #6B3253;
+    font-size: 0.875rem;
+    margin-top: var(--uc-space-3);
+}
+
+/* Role & Modifier Identity Cards (Host / Reveal / Results) */
+.uc-role-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--uc-space-4);
+}
+
+.uc-role-grid--3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--uc-space-4);
+}
+
+.uc-modifier-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: var(--uc-space-3);
+}
+
+.uc-role-card {
+    background: var(--uc-surface-card);
+    border: 1.5px solid var(--uc-border);
+    border-radius: var(--uc-radius-lg);
+    padding: var(--uc-space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--uc-space-3);
+    box-shadow: var(--uc-shadow-xs);
+}
+
+.uc-role-card__art {
+    width: 56px;
+    height: 56px;
+    border-radius: var(--uc-radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+}
+
+.uc-role-card--civilian .uc-role-card__art { background: var(--uc-role-civilian-bg); }
+.uc-role-card--undercover .uc-role-card__art { background: var(--uc-role-undercover-bg); }
+.uc-role-card--mrwhite .uc-role-card__art { background: var(--uc-role-mrwhite-bg); }
+.uc-role-card--joyfool .uc-role-card__art { background: #FDF3E1; }
+.uc-role-card--revenger .uc-role-card__art { background: var(--uc-rose-soft); }
+.uc-role-card--lovers .uc-role-card__art { background: #F9EFF5; }
+.uc-role-card--ghost .uc-role-card__art { background: #EDF2F8; }
+.uc-role-card--mrmeme .uc-role-card__art { background: var(--uc-teal-soft); }

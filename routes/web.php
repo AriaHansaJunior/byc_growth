@@ -12,6 +12,8 @@ use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Auth\AdminAuthController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\BirthdayController;
+use App\Http\Controllers\GameCenter\Undercover\UndercoverAdminController;
+use App\Http\Controllers\GameCenter\Undercover\UndercoverMemberController;
 use App\Http\Controllers\GameCenter\Werewolf\WerewolfAdminController;
 use App\Http\Controllers\GameCenter\Werewolf\WerewolfMemberController;
 use App\Http\Controllers\GameController;
@@ -56,6 +58,10 @@ Route::middleware('deny.admin')->group(function () {
     // Interactive Games (User Portal Views)
     Route::get('/guess-me', [GameController::class, 'guessMe'])->name('game.guess-me');
     Route::get('/growth-100', [GameController::class, 'growth100'])->name('game.growth-100');
+
+    // Undercover Isolated Member / Guest Module
+    Route::get('/game-center/undercover', [UndercoverMemberController::class, 'index'])->name('undercover.member.index');
+    Route::get('/game-center/undercover/roles', [UndercoverMemberController::class, 'roles'])->name('undercover.member.roles');
 
     // Werewolf Isolated Member / Guest Module
     Route::get('/game-center/werewolf', [WerewolfMemberController::class, 'index'])->name('werewolf.member.index');
@@ -302,5 +308,10 @@ Route::middleware(['auth:admin', 'admin'])->group(function () {
         Route::post('/admin/games/werewolf/rooms/{room}/resume', [WerewolfAdminController::class, 'resumeGame'])->name('werewolf.admin.rooms.resume');
         Route::post('/admin/games/werewolf/rooms/{room}/skip', [WerewolfAdminController::class, 'skipPhase'])->name('werewolf.admin.rooms.skip');
         Route::post('/admin/games/werewolf/rooms/{room}/proceed-voting', [WerewolfAdminController::class, 'proceedToVoting'])->name('werewolf.admin.rooms.proceed-voting');
+    });
+
+    // Undercover Isolated Admin Host Module
+    Route::middleware('admin.permission:games')->group(function () {
+        Route::get('/admin/games/undercover', [UndercoverAdminController::class, 'index'])->name('undercover.admin.index');
     });
 });

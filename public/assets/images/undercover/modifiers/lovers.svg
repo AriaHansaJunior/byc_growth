@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Lovers Modifier">
+  <circle cx="32" cy="32" r="28" fill="#F9EFF5"/>
+  <circle cx="26" cy="32" r="10" stroke="#9C5A7E" stroke-width="3"/>
+  <circle cx="38" cy="32" r="10" stroke="#D7AD66" stroke-width="3"/>
+  <path d="M32 24.5C33.5 23 36 23.2 37 25C38 26.8 36.2 29.5 32 32.5C27.8 29.5 26 26.8 27 25C28 23.2 30.5 23 32 24.5Z" fill="#9C5A7E"/>
+</svg>

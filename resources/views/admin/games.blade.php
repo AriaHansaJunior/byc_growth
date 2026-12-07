@@ -115,6 +115,32 @@
                     </a>
                 </div>
             </article>
+
+            {{-- Dedicated Isolated Undercover Host Entry --}}
+            <article class="gc-card gc-card--undercover" id="admin-game-card-undercover" style="padding: 32px 32px 28px; display: flex; flex-direction: column; justify-content: space-between; border-radius: 24px; position: relative;">
+                <div class="gc-card-header" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px;">
+                    <div class="gc-meta-tags" style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; flex: 1;">
+                        <span class="gc-order-badge">Game 04</span>
+                        <span class="gc-category-tag">Social Deduction</span>
+                    </div>
+                    <div class="gc-icon-badge" aria-hidden="true">
+                        <img src="{{ asset('assets/images/undercover/brand/mystery-emblem.svg') }}" alt="" width="32" height="32">
+                    </div>
+                </div>
+
+                <div class="gc-card-body" style="flex: 1; display: flex; flex-direction: column; margin-bottom: 20px;">
+                    <h3 class="gc-card-title" style="margin: 0 0 10px; font: 800 26px/1.2 'Manrope', sans-serif;">Undercover</h3>
+                    <p class="gc-card-desc" style="margin: 0; font-size: 14.5px; line-height: 1.6;">
+                        Host isolated Undercover rooms as the non-player Host, manage word pairs, and guide multi-game social deduction rounds.
+                    </p>
+                </div>
+
+                <div class="gc-card-footer" style="margin-top: auto;">
+                    <a href="{{ route('undercover.admin.index') }}" class="button button-primary gc-play-btn" id="btn-admin-launch-undercover" style="width: 100%; display: flex; align-items: center; justify-content: center; height: 44px; font-weight: 800; border-radius: 12px;">
+                        Open Host
+                    </a>
+                </div>
+            </article>
         </div>
     </section>
 

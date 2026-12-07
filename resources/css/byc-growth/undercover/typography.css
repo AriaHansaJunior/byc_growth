@@ -1,0 +1,86 @@
+/* ==========================================================================
+   UNDERCOVER — Typography System
+   ========================================================================== */
+
+.uc-page {
+    font-family: var(--uc-font-body);
+    color: var(--uc-text-primary);
+    background-color: var(--uc-surface-page);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+}
+
+.uc-display-title {
+    font-family: var(--uc-font-display);
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: var(--uc-text-primary);
+    margin: 0;
+}
+
+.uc-section-title {
+    font-family: var(--uc-font-display);
+    font-size: clamp(1.25rem, 2vw, 1.5rem);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    color: var(--uc-text-primary);
+    margin: 0;
+}
+
+.uc-card-title {
+    font-family: var(--uc-font-display);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--uc-text-primary);
+    margin: 0;
+}
+
+.uc-eyebrow {
+    font-family: var(--uc-font-display);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--uc-teal);
+    display: inline-block;
+}
+
+.uc-body-text {
+    font-family: var(--uc-font-body);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--uc-text-secondary);
+    margin: 0;
+}
+
+.uc-caption {
+    font-family: var(--uc-font-body);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--uc-text-muted);
+}
+
+.uc-secret-word-text {
+    font-family: var(--uc-font-display);
+    font-size: clamp(1.85rem, 4vw, 2.75rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+    color: var(--uc-navy-midnight);
+}
+
+.uc-room-code {
+    font-family: var(--uc-font-mono);
+    font-size: clamp(1.5rem, 3vw, 2.125rem);
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    font-variant-numeric: tabular-nums;
+}
+
+.uc-numeric {
+    font-variant-numeric: tabular-nums;
+}

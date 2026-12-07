@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Revenger Modifier">
+  <circle cx="32" cy="32" r="28" fill="#F9ECEE"/>
+  <path d="M22 24H42L37 19" stroke="#B45A63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M42 40H22L27 45" stroke="#17243B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32" cy="32" r="4" fill="#D7AD66"/>
+</svg>

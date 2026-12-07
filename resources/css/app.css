@@ -24,3 +24,10 @@
 @import './byc-growth/game-center/werewolf/werewolf-lobby.css';
 @import './byc-growth/game-center/werewolf/werewolf-role-reveal.css';
 @import './byc-growth/game-center/werewolf/werewolf-play.css';
+
+/* Undercover Design System (Scoped .uc-theme / .uc-page) */
+@import './byc-growth/undercover/variables.css';
+@import './byc-growth/undercover/typography.css';
+@import './byc-growth/undercover/components.css';
+@import './byc-growth/undercover/cards.css';
+@import './byc-growth/undercover/responsive.css';

@@ -1,0 +1,51 @@
+/* ==========================================================================
+   UNDERCOVER — Responsive Guidelines
+   ========================================================================== */
+
+@media (max-width: 767px) {
+    .uc-container {
+        padding: var(--uc-space-4) var(--uc-space-3);
+    }
+
+    .uc-hero-banner,
+    .uc-panel,
+    .uc-elimination-card {
+        padding: var(--uc-space-4);
+        border-radius: var(--uc-radius-lg);
+    }
+
+    .uc-word-pair-words {
+        grid-template-columns: 1fr;
+        text-align: center;
+        gap: var(--uc-space-2);
+    }
+
+    .uc-leaderboard-row {
+        grid-template-columns: 36px 1fr auto;
+    }
+
+    .uc-leaderboard-row > :last-child {
+        grid-column: 2 / -1;
+        justify-self: start;
+    }
+
+    .uc-vote-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .uc-join-grid,
+    .uc-role-grid--3 {
+        grid-template-columns: 1fr;
+    }
+
+    .uc-btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 479px) {
+    .uc-vote-grid,
+    .uc-role-grid {
+        grid-template-columns: 1fr;
+    }
+}
