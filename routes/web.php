@@ -294,6 +294,7 @@ Route::middleware(['auth:admin', 'admin'])->group(function () {
         Route::post('/admin/games/werewolf/rooms', [WerewolfAdminController::class, 'storeRoom'])->name('werewolf.admin.rooms.store');
         Route::get('/admin/games/werewolf/rooms/{room}/created', [WerewolfAdminController::class, 'roomCreated'])->name('werewolf.admin.rooms.created');
         Route::get('/admin/games/werewolf/rooms/{room}/lobby', [WerewolfAdminController::class, 'lobby'])->name('werewolf.admin.rooms.lobby');
+        Route::delete('/admin/games/werewolf/rooms/{room}', [WerewolfAdminController::class, 'destroyLobby'])->name('werewolf.admin.rooms.destroy');
         Route::get('/admin/games/werewolf/rooms/{room}/lobby/status', [WerewolfAdminController::class, 'lobbyStatus'])->name('werewolf.admin.rooms.lobby-status');
         Route::post('/admin/games/werewolf/rooms/{room}/participants/{participant}/kick', [WerewolfAdminController::class, 'kickParticipant'])->name('werewolf.admin.rooms.kick');
         Route::post('/admin/games/werewolf/rooms/{room}/start', [WerewolfAdminController::class, 'startGame'])->name('werewolf.admin.rooms.start');

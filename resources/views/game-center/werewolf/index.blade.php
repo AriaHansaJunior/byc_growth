@@ -4,12 +4,6 @@
 
 @section('content')
 <div class="ww-page ww-theme">
-    <div class="ww-top-nav">
-        <a href="{{ route('game.center') }}" class="button button-ghost ww-back-btn">
-            &larr; Back to Game Center
-        </a>
-    </div>
-
     <section class="ww-hero-card" style="margin-bottom: 22px;">
         <div class="ww-hero-badge-row">
             <span class="ww-badge">Game 03</span>

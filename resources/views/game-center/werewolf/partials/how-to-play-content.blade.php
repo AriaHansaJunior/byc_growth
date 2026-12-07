@@ -1,19 +1,5 @@
 <div class="ww-page ww-theme">
-    <div class="ww-subnav">
-        <a href="{{ route($backRoute) }}" class="button button-ghost ww-back-btn">
-            &larr; Back to Werewolf
-        </a>
-        <a href="{{ route($rolesRoute) }}" class="button button-primary ww-nav-action">
-            View Character Roles &rarr;
-        </a>
-    </div>
-
     <header class="ww-hero-card ww-hero-card--compact">
-        <div class="ww-hero-badge-row">
-            <span class="ww-badge">Game Guide</span>
-            <span class="ww-badge ww-badge--maroon">12-Step Lifecycle</span>
-            <span class="ww-badge ww-badge--muted">No Account Login Needed</span>
-        </div>
         <h1 class="ww-title">How to Play Werewolf</h1>
         <p class="ww-lead" style="margin-bottom: 0;">
             A step-by-step guide from joining a room to uncovering the hidden Werewolves. Designed for physical group gatherings using individual mobile devices.
@@ -48,28 +34,33 @@
         </div>
     </section>
 
-    {{-- 12 Numbered Steps --}}
-    <section class="ww-steps-grid" aria-label="Detailed How to Play Steps">
+    {{-- 12 Numbered Flowchart Steps --}}
+    <section class="ww-steps-flowchart" aria-label="Detailed How to Play Steps">
         @foreach($steps as $step)
-            <article class="ww-step-card">
-                <div class="ww-step-head">
+            <div class="ww-flow-step">
+                <div class="ww-flow-marker" aria-hidden="true">
+                    <span class="ww-flow-line ww-flow-line--top @if($loop->first) is-hidden @endif"></span>
                     <span class="ww-step-num">{{ $step['number'] }}</span>
-                    <h2>{{ $step['title'] }}</h2>
+                    <span class="ww-flow-line ww-flow-line--bottom @if($loop->last) is-hidden @endif"></span>
                 </div>
-                <p class="ww-step-summary">{{ $step['summary'] }}</p>
-                <ul class="ww-step-list">
-                    @foreach($step['points'] as $point)
-                        <li>{{ $point }}</li>
-                    @endforeach
-                </ul>
-            </article>
+                <article class="ww-step-card">
+                    <div class="ww-step-head">
+                        <h2>{{ $step['title'] }}</h2>
+                    </div>
+                    <p class="ww-step-summary">{{ $step['summary'] }}</p>
+                    <ul class="ww-step-list">
+                        @foreach($step['points'] as $point)
+                            <li>{{ $point }}</li>
+                        @endforeach
+                    </ul>
+                </article>
+            </div>
         @endforeach
     </section>
 
     {{-- Anti-Cheating Presentation Visual --}}
     <section class="ww-anticheat-box" aria-label="Anti-Cheating Screen Design">
         <div class="ww-anticheat-header">
-            <span class="ww-badge">Anti-Cheating Design</span>
             <h2>How Private Screens Protect Secret Roles</h2>
             <p>
                 During general Night and Day narration, every player sees the exact same neutral instructions. When a specific role wakes up, only that role's device reveals action controls.

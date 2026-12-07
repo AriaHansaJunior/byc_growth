@@ -25,7 +25,7 @@
 
             <div class="ww-card-bottom">
                 <h3 class="ww-role-name">{{ $role['name'] }}</h3>
-                <span class="ww-flip-hint">Tap or click to flip &rarr;</span>
+                <span class="ww-flip-hint">Tap or click to flip</span>
             </div>
         </div>
 
@@ -38,7 +38,7 @@
                         {{ $role['faction'] }} Faction
                     </span>
                 </div>
-                <span class="ww-flip-hint">&larr; Flip back</span>
+                <span class="ww-flip-hint">Flip back</span>
             </div>
 
             <p class="ww-role-desc">{{ $role['description'] }}</p>

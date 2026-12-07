@@ -79,7 +79,14 @@
                         <span class="gc-category-tag">Social Deduction</span>
                     </div>
                     <div class="gc-icon-badge" aria-hidden="true">
-                        W
+                        <svg width="38" height="38" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M16 25L12 8L25 18L32 15L39 18L52 8L48 25L56 32L48 39L51 47L41 48L32 58L23 48L13 47L16 39L8 32L16 25Z" fill="#181216" stroke="#f4f7ee" stroke-width="2.2" stroke-linejoin="round"/>
+                            <path d="M19 25L27 29L22 33L19 25Z" fill="#e63946"/>
+                            <path d="M45 25L37 29L42 33L45 25Z" fill="#e63946"/>
+                            <path d="M29 21L32 28L35 21" stroke="#9b4c5a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M23 40L27 44L32 41L37 44L41 40" stroke="#f4f7ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M25 41L26.5 47L28.5 43M39 41L37.5 47L35.5 43" stroke="#f4f7ee" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
                     </div>
                 </div>
 

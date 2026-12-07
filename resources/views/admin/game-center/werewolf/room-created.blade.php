@@ -9,16 +9,11 @@
         <h1>Room Created</h1>
         <p>Share the 6-digit room access code with participants so they can join on their devices.</p>
     </div>
-    <div class="admin-header-actions">
-        <a href="{{ route('werewolf.admin.index') }}" class="button button-ghost" style="border: 1px solid var(--line);">
-            &larr; Back to Werewolf
-        </a>
-    </div>
 </div>
 @endsection
 
 @section('content')
-<div class="ww-page ww-theme" style="padding: 0; max-width: 100%;">
+<div class="ww-page ww-theme ww-room-created-compact" style="padding: 0; max-width: 100%;">
     <section class="ww-hero-card ww-hero-card--compact">
         <div class="ww-hero-badge-row">
             <span class="ww-badge">Room Status: {{ ucfirst($room->status) }}</span>
@@ -104,12 +99,9 @@
         </section>
     </div>
 
-    <div class="ww-form-footer" style="margin-top: 22px;">
-        <a href="{{ route('werewolf.admin.index') }}" class="button button-ghost ww-action-btn ww-action-btn--outline" id="btn-ww-back-to-werewolf">
-            Back to Werewolf
-        </a>
+    <div class="ww-form-footer" style="margin-top: 10px; justify-content: flex-end;">
         <a href="{{ route('werewolf.admin.rooms.lobby', $room) }}" class="button button-primary ww-action-btn" id="btn-ww-open-room-lobby">
-            Open Room Lobby &rarr;
+            Open Room Lobby
         </a>
     </div>
 </div>

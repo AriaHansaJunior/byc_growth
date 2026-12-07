@@ -55,6 +55,27 @@ function initJoinRoomForm() {
     const errorBox = document.getElementById('ww-join-error');
     const submitBtn = document.getElementById('btn-ww-join-room');
 
+    if (codeInput) {
+        codeInput.addEventListener('keydown', (event) => {
+            if (event.ctrlKey || event.metaKey || event.altKey) {
+                return;
+            }
+            const allowedKeys = ['Backspace', 'Delete', 'Tab', 'Escape', 'Enter', 'ArrowLeft', 'ArrowRight', 'Home', 'End'];
+            if (allowedKeys.includes(event.key)) {
+                return;
+            }
+            if (!/^\d$/.test(event.key)) {
+                event.preventDefault();
+            }
+        });
+        codeInput.addEventListener('input', () => {
+            const cleaned = codeInput.value.replace(/\D+/g, '').slice(0, 6);
+            if (codeInput.value !== cleaned) {
+                codeInput.value = cleaned;
+            }
+        });
+    }
+
     const saved = loadGuestIdentity();
     if (saved.nickname && !nicknameInput.value) {
         nicknameInput.value = saved.nickname;
@@ -387,6 +408,33 @@ function initAdminLobby() {
     const skipModal = document.getElementById('ww-skip-confirm-modal');
     const skipCancelBtn = document.getElementById('btn-ww-skip-cancel');
     const skipConfirmBtn = document.getElementById('btn-ww-skip-confirm');
+    const deleteLobbyForm = document.getElementById('ww-delete-lobby-form');
+    const deleteLobbyBtn = document.getElementById('btn-ww-delete-lobby');
+    const deleteLobbyModal = document.getElementById('ww-delete-lobby-modal');
+    const deleteLobbyCancelBtn = document.getElementById('btn-ww-delete-lobby-cancel');
+    const deleteLobbyConfirmBtn = document.getElementById('btn-ww-delete-lobby-confirm');
+
+    if (deleteLobbyBtn && deleteLobbyModal && deleteLobbyForm) {
+        deleteLobbyBtn.addEventListener('click', () => {
+            deleteLobbyModal.hidden = false;
+        });
+        if (deleteLobbyCancelBtn) {
+            deleteLobbyCancelBtn.addEventListener('click', () => {
+                deleteLobbyModal.hidden = true;
+            });
+        }
+        deleteLobbyModal.addEventListener('click', (e) => {
+            if (e.target === deleteLobbyModal) {
+                deleteLobbyModal.hidden = true;
+            }
+        });
+        if (deleteLobbyConfirmBtn) {
+            deleteLobbyConfirmBtn.addEventListener('click', () => {
+                deleteLobbyConfirmBtn.disabled = true;
+                deleteLobbyForm.submit();
+            });
+        }
+    }
 
     const modal = document.getElementById('ww-kick-confirm-modal');
     const modalBody = document.getElementById('ww-kick-modal-body');

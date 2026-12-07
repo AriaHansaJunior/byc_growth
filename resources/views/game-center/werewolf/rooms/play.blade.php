@@ -4,10 +4,7 @@
 
 @section('content')
 <div class="ww-page ww-theme">
-    <div class="ww-top-nav">
-        <a href="{{ route('werewolf.member.index') }}" class="button button-ghost ww-back-btn">
-            &larr; Back to Werewolf
-        </a>
+    <div class="ww-top-nav" style="justify-content: flex-end;">
         <a href="{{ route('werewolf.member.role-reveal', ['roomCode' => $roomCode]) }}" class="button button-ghost ww-nav-action">
             View My Role Card
         </a>

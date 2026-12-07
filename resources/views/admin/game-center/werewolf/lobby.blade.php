@@ -9,11 +9,6 @@
         <h1>Room Lobby: {{ $room->room_code }}</h1>
         <p>Monitor connected players, spectators, and room capacity before starting the game.</p>
     </div>
-    <div class="admin-header-actions">
-        <a href="{{ route('werewolf.admin.index') }}" class="button button-ghost" style="border: 1px solid var(--line);">
-            &larr; Back to Werewolf
-        </a>
-    </div>
 </div>
 @endsection
 
@@ -244,17 +239,31 @@
                         Waiting for all players to join before starting the game.
                     @endif
                 </p>
-                <form method="POST" action="{{ route('werewolf.admin.rooms.start', $room) }}" id="ww-start-game-form">
-                    @csrf
-                    <button
-                        type="submit"
-                        class="button button-primary ww-action-btn"
-                        id="btn-ww-start-game"
-                        {{ $roomInfo['can_start'] ? '' : 'disabled' }}
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+                    <form method="POST" action="{{ route('werewolf.admin.rooms.start', $room) }}" id="ww-start-game-form">
+                        @csrf
+                        <button
+                            type="submit"
+                            class="button button-primary ww-action-btn"
+                            id="btn-ww-start-game"
+                            {{ $roomInfo['can_start'] ? '' : 'disabled' }}
+                        >
+                            Start Game
+                        </button>
+                    </form>
+
+                    <form
+                        method="POST"
+                        action="{{ route('werewolf.admin.rooms.destroy', $room) }}"
+                        id="ww-delete-lobby-form"
                     >
-                        Start Game
-                    </button>
-                </form>
+                        @csrf
+                        @method('DELETE')
+                        <button type="button" class="ww-danger-btn" id="btn-ww-delete-lobby">
+                            Delete Lobby
+                        </button>
+                    </form>
+                </div>
             </div>
 
             <div id="ww-role-monitoring-box" @if($isWaiting) hidden @endif>
@@ -329,7 +338,7 @@
                             id="btn-ww-mod-proceed-voting"
                             {{ ($moderator && $moderator['can_proceed_to_voting']) ? '' : 'hidden' }}
                         >
-                            Proceed to Voting &rarr;
+                            Proceed to Voting
                         </button>
                     </div>
 
@@ -394,8 +403,22 @@
             Skipping this phase will immediately advance the game and may remove the opportunity for an active role action. This action is recorded in the moderator log.
         </p>
         <div class="ww-modal-actions">
-            <button type="button" class="button button-ghost" id="btn-ww-skip-cancel">Cancel</button>
-            <button type="button" class="button button-primary ww-kick-confirm-btn" id="btn-ww-skip-confirm">Confirm Skip</button>
+            <button type="button" class="button ww-modal-cancel-btn" id="btn-ww-skip-cancel">Cancel</button>
+            <button type="button" class="button ww-kick-confirm-btn" id="btn-ww-skip-confirm">Confirm Skip</button>
+        </div>
+    </div>
+</div>
+
+{{-- Delete Lobby Confirmation Modal --}}
+<div class="ww-modal-backdrop" id="ww-delete-lobby-modal" hidden role="dialog" aria-modal="true" aria-labelledby="ww-delete-lobby-title">
+    <div class="ww-modal-card">
+        <h3 id="ww-delete-lobby-title">Delete Waiting Lobby?</h3>
+        <p id="ww-delete-lobby-body">
+            Are you sure you want to delete lobby <strong>{{ $roomInfo['room_code'] }}</strong>? Any joined players will be disconnected and this room code will stop working.
+        </p>
+        <div class="ww-modal-actions">
+            <button type="button" class="button ww-modal-cancel-btn" id="btn-ww-delete-lobby-cancel">Cancel</button>
+            <button type="button" class="button ww-kick-confirm-btn" id="btn-ww-delete-lobby-confirm">Confirm Delete Lobby</button>
         </div>
     </div>
 </div>

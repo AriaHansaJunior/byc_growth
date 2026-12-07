@@ -11,22 +11,11 @@
             Dedicated moderator portal for hosting isolated Werewolf rooms, managing participant lobbies, and running automated Night &amp; Day phases.
         </p>
     </div>
-    <div class="admin-header-actions">
-        <a href="{{ route('admin.games') }}" class="button button-ghost" style="border: 1px solid var(--line);">
-            &larr; Back to Games
-        </a>
-    </div>
 </div>
 @endsection
 
 @section('content')
 <section class="ww-hero-card ww-hero-card--admin ww-theme">
-    <div class="ww-hero-badge-row">
-        <span class="ww-badge">Game 03</span>
-        <span class="ww-badge ww-badge--maroon">Automated Moderator</span>
-        <span class="ww-badge ww-badge--muted">Admin Only</span>
-    </div>
-
     <h2 class="ww-subtitle">Werewolf Host &amp; Room Hub</h2>
     <p class="ww-lead">
         As Administrator, you act as the non-playing moderator overseeing room setup, role distribution, phase pacing, and match history.

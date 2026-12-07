@@ -7,12 +7,7 @@
     <div class="admin-header-title">
         <span class="eyebrow">Werewolf Moderator &bull; Step 1 of 2</span>
         <h1>Custom Room Configuration</h1>
-        <p>Configure player capacity, role distribution, and phase durations before generating the 6-digit room code.</p>
-    </div>
-    <div class="admin-header-actions">
-        <a href="{{ route('werewolf.admin.index') }}" class="button button-ghost" style="border: 1px solid var(--line);">
-            &larr; Back to Werewolf
-        </a>
+        <p style="max-width: 100%;">Configure player capacity, role distribution, and phase durations before generating the 6-digit room code.</p>
     </div>
 </div>
 @endsection
@@ -34,6 +29,7 @@
         action="{{ route('werewolf.admin.rooms.store') }}"
         class="ww-room-form"
         id="ww-create-room-form"
+        novalidate
         data-single-max='@json($singleMaxRoles)'
         data-good-roles='@json($goodFactionRoles)'
         data-evil-roles='@json($evilFactionRoles)'
@@ -58,7 +54,7 @@
                     <span class="ww-badge">1. Player Settings</span>
                     <h2>Total Players</h2>
                 </div>
-                <button type="button" class="button button-ghost ww-template-btn" id="btn-ww-apply-template">
+                <button type="button" class="button button-primary ww-action-btn ww-template-btn" id="btn-ww-apply-template">
                     Apply Recommended Template
                 </button>
             </div>
@@ -241,19 +237,30 @@
                         <label for="ww-duration-{{ $key }}" class="ww-field-label">{{ $meta['label'] }}</label>
                         <div class="ww-duration-input-wrap">
                             <input
-                                type="number"
+                                type="text"
+                                inputmode="numeric"
+                                pattern="\d+"
                                 id="ww-duration-{{ $key }}"
                                 name="phase_durations[{{ $key }}]"
                                 data-duration-input="{{ $key }}"
-                                min="1"
-                                step="1"
                                 required
                                 value="{{ $val }}"
-                                class="ww-number-input"
+                                class="ww-number-input ww-duration-input"
                             >
-                            <span class="ww-duration-readable" data-duration-preview="{{ $key }}">
-                                {{ intdiv($val, 60) }}m {{ $val % 60 }}s
-                            </span>
+                            <span class="ww-duration-unit">sec</span>
+                        </div>
+                        <div class="ww-duration-readable" data-duration-preview="{{ $key }}">
+                            @php
+                                $mins = intdiv($val, 60);
+                                $secs = $val % 60;
+                            @endphp
+                            @if($mins > 0 && $secs > 0)
+                                = {{ $mins }} min {{ $secs }} sec
+                            @elseif($mins > 0)
+                                = {{ $mins }} min
+                            @else
+                                = {{ $secs }} sec
+                            @endif
                         </div>
                         <p class="ww-field-help">{{ $meta['hint'] }}</p>
                     </div>
@@ -269,9 +276,27 @@
                 Cancel
             </a>
             <button type="submit" class="button button-primary ww-action-btn" id="btn-ww-create-room-next">
-                Next: Create Room &rarr;
+                Next: Create Room
             </button>
         </div>
     </form>
+
+    {{-- Confirmation Modal Before Generating Room Code --}}
+    <div class="ww-confirm-modal-backdrop" id="ww-create-confirm-modal" hidden role="dialog" aria-modal="true" aria-labelledby="ww-confirm-modal-title">
+        <div class="ww-confirm-modal">
+            <span class="ww-badge">Final Check</span>
+            <h2 id="ww-confirm-modal-title">Confirm Room Configuration?</h2>
+            <p class="ww-field-help">Please double-check your player capacity, roles, and timers before creating the 6-digit room code.</p>
+            <div class="ww-confirm-summary" id="ww-confirm-summary"></div>
+            <div class="ww-confirm-actions">
+                <button type="button" class="button button-ghost ww-action-btn ww-action-btn--outline" id="btn-ww-confirm-cancel">
+                    Review Again
+                </button>
+                <button type="button" class="button button-primary ww-action-btn" id="btn-ww-confirm-submit">
+                    Confirm &amp; Create Room
+                </button>
+            </div>
+        </div>
+    </div>
 </div>
 @endsection

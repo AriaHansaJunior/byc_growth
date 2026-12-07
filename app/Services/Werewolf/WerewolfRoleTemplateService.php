@@ -30,6 +30,7 @@ class WerewolfRoleTemplateService
         'witch',
         'hunter',
         'cupid',
+        'mayor',
         'alpha_wolf',
     ];
 
@@ -221,12 +222,7 @@ class WerewolfRoleTemplateService
             $normalizedRoles[$roleKey] = $count;
         }
 
-        // 4. Seer must be strictly greater than Doctor
-        if (($normalizedRoles['seer'] ?? 0) <= ($normalizedRoles['doctor'] ?? 0)) {
-            $errors['roles.seer'][] = 'Seer count must be greater than Doctor count.';
-        }
-
-        // 5. Exact role allocation check
+        // 4. Exact role allocation check
         $totalAllocated = array_sum($normalizedRoles);
         if ($playerCapacity !== null && $playerCapacity >= self::MIN_PLAYERS && $totalAllocated !== $playerCapacity) {
             $errors['role_allocation'][] = "Allocated roles ({$totalAllocated}) must match total players ({$playerCapacity}) exactly.";

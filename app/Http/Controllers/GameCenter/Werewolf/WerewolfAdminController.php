@@ -16,6 +16,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class WerewolfAdminController extends Controller
@@ -66,7 +68,7 @@ class WerewolfAdminController extends Controller
      */
     public function createRoom(): View
     {
-        $defaultPlayers = 12;
+        $defaultPlayers = 7;
         $template = $this->templateService->generateTemplate($defaultPlayers);
 
         return view('admin.game-center.werewolf.create-room', [
@@ -236,6 +238,44 @@ class WerewolfAdminController extends Controller
         $updated = $this->moderatorService->proceedToVoting($room, $admin);
 
         return $this->moderatorActionResponse($request, $updated, 'Proceeded to Day Voting.');
+    }
+
+    /**
+     * Delete an unstarted waiting lobby so the Admin can discard a misconfigured room before Start Game.
+     *
+     * @throws ValidationException
+     */
+    public function destroyLobby(Request $request, WerewolfRoom $room): JsonResponse|RedirectResponse
+    {
+        $deletedCode = DB::transaction(function () use ($room) {
+            /** @var WerewolfRoom $locked */
+            $locked = WerewolfRoom::where('id', $room->id)->lockForUpdate()->firstOrFail();
+
+            if ($locked->status !== WerewolfRoom::STATUS_WAITING || $locked->started_at !== null) {
+                throw ValidationException::withMessages([
+                    'room' => ['Only waiting lobbies that have not started can be deleted.'],
+                ]);
+            }
+
+            $code = $locked->room_code;
+            $locked->delete();
+
+            return $code;
+        });
+
+        $message = "Lobby {$deletedCode} has been deleted.";
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => $message,
+                'redirect' => route('werewolf.admin.index'),
+            ]);
+        }
+
+        return redirect()
+            ->route('werewolf.admin.index')
+            ->with('status', $message);
     }
 
     private function moderatorActionResponse(Request $request, WerewolfRoom $room, string $message): JsonResponse|RedirectResponse

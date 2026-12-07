@@ -212,7 +212,7 @@ erDiagram
 ## 9. Game History Retention Design
 
 - Completed games remain in `werewolf_rooms` (`status = 'completed'`, `completed_at` timestamp, `winning_faction`) alongside their relational child records—avoiding duplicated snapshot tables.
-- When 5-game retention enforcement is activated in **S12**, deleting the oldest `WerewolfRoom` beyond the 5 most recent completed rooms automatically cascades and removes all associated participants, role assignments, actions, event logs, and lover pairs.
+- When 5-game retention enforcement runs in **S13** (`WerewolfRoomCleanupService` / `werewolf:cleanup-rooms`), completed games are evaluated per owner (`created_by_user_id`), retaining each owner's 5 most recent completed rooms (`completed_at DESC, id DESC`) plus any game completed within the last 30 days. Older completed rooms beyond both thresholds automatically cascade (`cascadeOnDelete`) to remove all associated participants, role assignments, actions, event logs, and lover pairs. Waiting rooms with 48h of no human activity are marked `expired`, then permanently deleted after a 7-day grace period. Active and unresolved rooms are never touched.
 
 ---
 

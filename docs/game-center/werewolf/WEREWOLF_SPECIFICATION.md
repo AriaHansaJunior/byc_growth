@@ -3,7 +3,7 @@
 
 **Document Version:** 1.0 (Session S0 Baseline)  
 **Target Platform:** BYC Growth 2.0 (Laravel 10 / PHP 8.1+ / Blade / Vanilla ES Modules / MySQL)  
-**Status:** S0–S12 Reconciled Specification — OQ Master Register Audited  
+**Status:** S0–S13 Reconciled Specification — All 18 Open Questions Resolved  
 **Primary Baseline Reference:** `BYC_GROWTH_2.0_RULES.md`
 
 ---
@@ -150,10 +150,10 @@ stateDiagram-v2
 6. Sum of all allocated role counts **must equal** configured total player count (`sum(roles) === total_players`).
 7. **Initial Faction Balance**: Total Good faction count **must exceed** total Evil faction count at game start (`good_count > evil_count`).
 8. **Per-Role Maximums**:
-   - **Maximum 1 per game (Temporary Rule)**: `Witch`, `Hunter`, `Cupid`, `Alpha Wolf`.
-   - **Multiple allowed**: `Werewolf`, `Villager`, `Seer`, `Doctor`, `Sorcerer`, `Minion`, and `Mayor` *(unless restricted in Open Questions)*.
+   - **Maximum 1 per game**: `Witch`, `Hunter`, `Cupid`, `Mayor`, `Alpha Wolf` (`OQ-16` Resolved).
+   - **Multiple allowed**: `Werewolf`, `Villager`, `Seer`, `Doctor`, `Sorcerer`, and `Minion`.
 9. **Recommended Distribution Guidance**:
-   - System auto-recommends a distribution from the player count, factoring an approximate **1.5 : 1 Seer-to-Doctor ratio** (exact formula pending user approval in Section 24).
+   - System auto-recommends a distribution from the player count using the S4 formula (`OQ-01` Resolved) with at least a **3:1 Good-to-Evil ratio** (`OQ-02` Resolved) and an approximate **1.5 : 1 Seer-to-Doctor ratio**.
    - Admin can manually adjust counts as long as all mandatory validations pass.
 
 ---
@@ -169,7 +169,7 @@ stateDiagram-v2
 | **Witch** | Optional | Good | Not a Werewolf | 1 | Has **1 Heal potion** (same-night protection against the Werewolf attack; cannot heal self, cannot revive already eliminated players, cannot reverse Day-vote elimination) and **1 Death potion** (poison any other living player). Cannot use both in the same night. If eliminated by Day voting and Death potion remains unused, may use Death potion before final elimination (Heal potion cannot be used). | 60s window for Day-vote Death potion; auto-skips on timeout and proceeds with Witch elimination. |
 | **Hunter** | Optional | Good | Not a Werewolf | 1 | When eliminated for **any reason** (Werewolf, Day vote, Witch poison, Lovers chain, etc.), may retaliate and kill 1 other player before win condition is checked. If target is a Lover, partner also dies. | 60s window; auto-skips retaliation on timeout (see OQ-12). |
 | **Cupid** | Optional | **Good** *(permanent)* | Not a Werewolf | 1 | Acts once before Night 1 (default 2-min window). Selects **2 different other players** as Lovers (cannot select self; any faction mix). Cupid is not part of the Lovers pair and wins with Good. Lovers receive private notification of partner's nickname only (not role/faction). If 1 Lover dies for any reason, the other dies too. | Randomly pairs 2 eligible living players, excluding Cupid. |
-| **Mayor** | Optional | Good | Not a Werewolf | Multiple* *(verify OQ-16)* | Hidden identity grants **2 votes** during Day voting. May manually reveal identity **once** during `day_discussion` or `day_voting` to increase vote weight to **3 votes**. Alpha-converted Mayor loses privilege (`1` vote). Never auto-exposed in public UI. | N/A (OQ-11 Resolved). |
+| **Mayor** | Optional | Good | Not a Werewolf | 1 | Hidden identity grants **2 votes** during Day voting. May manually reveal identity **once** during `day_discussion` or `day_voting` to increase vote weight to **3 votes**. Alpha-converted Mayor loses privilege (`1` vote). Never auto-exposed in public UI. | N/A (`OQ-11`, `OQ-16` Resolved). |
 | **Alpha Wolf** | Optional | Evil | Werewolf | 1 | Once per game during Werewolf turn (60s window), may **convert** the chosen Werewolf victim instead of killing them. Converted player stays alive, keeps original role record, joins Evil faction & Werewolf decisions; Werewolves get notified; converted player gets private infection notice + transformation UI; Good faction gets no conversion notice (night narration announces nobody died). Seer result changes to `Werewolf` only *after* conversion. | No decision within 60s = conversion skipped (normal kill proceeds). |
 | **Sorcerer** | Optional | Evil | Not a Werewolf | Multiple | Evil faction, unknown to Werewolves, does not join Werewolf victim selection, and can be killed by Werewolves. Acts **after Seer** each night; chooses 1 player to guess if they are Seer (if correct, learns Seer identity). Cannot inspect same player twice. | Random eligible uninspected living player. |
 | **Minion** | Optional | **Good** *(for counting)* | Not a Werewolf | Multiple | Immediately after role reveal, privately receives nicknames of all Werewolves (Werewolves do **not** know Minion). Does not join Werewolf victim selection. May defend Werewolves offline; system must **never** display text instructing Minion to help Werewolves. Counts as Good, can be eliminated normally, and **loses if Werewolves win** (see OQ-09). | N/A |
@@ -432,22 +432,22 @@ The table below is the single authoritative Open Questions (OQ) register across 
 
 | OQ ID | Original Question | Session | Current Implementation Behavior | Latest Approved Decision | Final Resolution | Status | Relevant Files & Tests |
 |---|---|---|---|---|---|---|---|
-| **OQ-01** | Exact automatic role distribution formula ($N=7$ to $100+$) | S0 / S4 | `WerewolfRoomConfigurationService` builds balanced templates (~20–25% Evil, 1.5:1 Seer:Doctor) | None beyond S4 defaults | Remains open for formal formula sign-off | **Open** | `WerewolfRoomConfigurationService.php`, `WerewolfRoomConfigurationTest.php` |
-| **OQ-02** | Default Good-to-Evil ratio in recommended templates | S0 / S4 | Enforces `good_count > evil_count`; recommended templates use ~3:1–3.5:1 | None beyond `good_count > evil_count` | Remains open for formal ratio sign-off | **Open** | `WerewolfRoomConfigurationService.php`, `WerewolfRoomConfigurationTest.php` |
-| **OQ-03** | Multiple-role night voting: majority vs unanimity | S0 / S8 / S9 | Simple plurality/majority; exact ties trigger revote | None | Remains open for explicit plurality vs unanimity sign-off | **Open** | `WerewolfPackService.php`, `WerewolfSpecialRoleService.php`, `WerewolfPackAndAlphaTest.php` |
-| **OQ-04** | Repeated ties during group role selection & Day voting | S0 / S8 / S10 | Ties trigger revote; Day voting timeout uses non-voter abstention (`OQ-14`); Night fallback uses random eligible target | Partial (`OQ-14` resolved Day timeout abstention) | Max revote cap / tie-break policy remains open | **Open** | `WerewolfDayVotingService.php`, `WerewolfPackService.php`, `WerewolfDayVotingTest.php` |
+| **OQ-01** | Exact automatic role distribution formula ($N=7$ to $100+$) | S0 / S4 | `WerewolfRoleTemplateService` builds balanced templates (~20–25% Evil, 1.5:1 Seer:Doctor) | Explicitly approved | Maintain S4 automatic role distribution formula | **Resolved** | `WerewolfRoleTemplateService.php`, `WerewolfRoomConfigurationTest.php` |
+| **OQ-02** | Default Good-to-Evil ratio in recommended templates | S0 / S4 | Enforces `good_count > evil_count`; recommended templates maintain >= 3:1 Good:Evil; custom config editable | Explicitly approved | Default templates maintain >= 3:1 Good:Evil ratio; Admin retains custom override | **Resolved** | `WerewolfRoleTemplateService.php`, `WerewolfRoomConfigurationTest.php` |
+| **OQ-03** | Multiple-role night voting: majority vs unanimity | S0 / S8 / S9 | Simple plurality/majority; exact ties trigger revote | Explicitly approved | Plurality wins (highest vote count); ties trigger revote | **Resolved** | `WerewolfPackService.php`, `WerewolfSpecialRoleService.php`, `WerewolfPackAndAlphaTest.php` |
+| **OQ-04** | Repeated ties during group role selection & Day voting | S0 / S8 / S10 | Ties trigger revote until a single highest vote-getter emerges (no random tie-break) | Explicitly approved | Revote continues until one highest vote-getter emerges; no random tie-break | **Resolved** | `WerewolfDayVotingService.php`, `WerewolfPackService.php`, `WerewolfDayVotingTest.php` |
 | **OQ-05** | Witch Day-vote elimination potion exception | S0 / S9 / S11 | Unused Death Potion usable during 60s Day-vote window (`OQ-12`); Heal blocked | Explicitly approved | Heal is same-night only; unused Death Potion usable once before Day-vote elimination | **Resolved** | `WerewolfSpecialRoleService.php`, `WerewolfEliminationService.php`, `WerewolfEliminationTest.php` |
-| **OQ-06** | Doctor protection interaction with Witch poison | S0 / S9 / S11 | Witch poison bypasses Doctor protection in `computeNightActionSummary()` | None | Remains open for explicit user sign-off | **Open** | `WerewolfSpecialRoleService.php`, `WerewolfSpecialRolesTest.php` |
+| **OQ-06** | Doctor protection interaction with Witch poison | S0 / S9 / S11 | Witch poison bypasses Doctor protection in `computeNightActionSummary()` | Explicitly approved | Doctor protects only against Werewolf attacks; Witch Poison kills Doctor-protected targets | **Resolved** | `WerewolfSpecialRoleService.php`, `WerewolfSpecialRolesTest.php` |
 | **OQ-07** | Alpha-converted player's original role ability | S0 / S8 / S9 / S11 | Converted player loses original special-role ability and Mayor weight (`1` vote), joins pack, keeps `original_role`/`original_faction` history | Explicitly approved | Alpha-converted players lose original special-role abilities and act as Werewolves | **Resolved** | `WerewolfPackService.php`, `WerewolfSpecialRoleService.php`, `WerewolfDayVotingService.php`, `WerewolfPackAndAlphaTest.php`, `WerewolfSpecialRolesTest.php` |
-| **OQ-08** | Public faction count behavior after secret Alpha conversion | S0 / S8 / S11 | Live player `play/state` hides faction counts during active play; room `settings` syncs on resolution | None | Exact public faction counter display policy remains open | **Open** | `WerewolfModeratorService.php`, `WerewolfEliminationService.php` |
-| **OQ-09** | Exact Sorcerer and Minion victory behavior | S0 / S12 | Sorcerer counts as `evil` for parity (not a killing threat); Minion counts as `good` for balance | None (beyond S12 Sorcerer non-threat) | Exact Sorcerer-only Good win & Minion win-screen alignment remain open | **Open** | `WerewolfVictoryService.php`, `WerewolfVictoryTest.php` |
+| **OQ-08** | Public faction count behavior after secret Alpha conversion | S0 / S8 / S11 | Live player `play/state` hides Good/Evil/Lovers counts during active play | Explicitly approved | Good, Evil, and Lovers counts remain hidden during active play to protect secret Alpha conversion | **Resolved** | `WerewolfModeratorService.php`, `WerewolfVictoryTest.php` |
+| **OQ-09** | Exact Sorcerer and Minion victory behavior | S0 / S12 | Sorcerer counts as `evil` (wins with Evil, not a killing threat); Minion counts as `good` (wins with Good, loses when Evil wins) | Explicitly approved | Sorcerer wins with Evil; Minion counts Good, wins with Good, loses when Evil wins | **Resolved** | `WerewolfVictoryService.php`, `WerewolfVictoryTest.php` |
 | **OQ-10** | Cupid timeout behavior | S0 / S9 | 120s window before Night 1; random 2 non-Cupid living players paired on timeout | Explicitly approved | 120s timeout randomly pairs 2 distinct eligible non-Cupid players | **Resolved** | `WerewolfSpecialRoleService.php`, `WerewolfSpecialRolesTest.php` |
 | **OQ-11** | Mayor claim interaction & vote weight | S0 / S10 | Private one-time reveal in `day_discussion` / `day_voting`; hidden=2, revealed=3, Alpha-converted=1 | Explicitly approved | Manual one-time reveal in `day_discussion`/`day_voting` (2->3 votes; 1 if converted) | **Resolved** | `WerewolfDayVotingService.php`, `WerewolfDayVotingTest.php` |
 | **OQ-12** | Simultaneous Hunter, Lovers, Witch effects & timeouts | S0 / S11 | Night protection checked before death; Hunter & Witch Day-vote Potion each have 60s auto-skip; polling does not bump `state_version` | Explicitly approved | 60s timeout + auto-skip for Hunter & Witch Day-vote Potion; protection evaluated before death | **Resolved** | `WerewolfEliminationService.php`, `WerewolfEliminationTest.php` |
 | **OQ-13** | Whether self-voting is allowed | S0 / S10 | Server-side validation rejects self-voting (`422`) | Explicitly approved | Self-voting disallowed during Day voting | **Resolved** | `WerewolfDayVotingService.php`, `WerewolfDayVotingTest.php` |
 | **OQ-14** | Timeout & disconnected player behavior during Day voting | S0 / S10 | Non-voters/disconnected abstain on timeout; 0 votes = `no_elimination_abstain`; ties revote cleanly | Explicitly approved | Non-voters abstain on timeout; 0 votes = no elimination; ties revote | **Resolved** | `WerewolfDayVotingService.php`, `WerewolfDayVotingTest.php` |
-| **OQ-15** | Maximum duration & room cleanup / 5-game retention | S0 / S13 / S14 | Not yet enforced | Deferred to S13/S14 | Deferred for room cleanup & 5-game retention implementation | **Deferred** | `DATA_MODEL.md` |
-| **OQ-16** | Mayor maximum count & exhausted Seer/Sorcerer target pool | S0 / S4 / S9 | Multiple Mayors allowed; exhausted Seer/Sorcerer pools handled safely | None | Mayor max=1 cap awaits explicit user approval | **Open** | `WerewolfRoomConfigurationService.php`, `WerewolfSpecialRoleService.php` |
+| **OQ-15** | Maximum duration & room cleanup / 5-game retention | S0 / S13 | `WerewolfRoomCleanupService` + `werewolf:cleanup-rooms` (daily 03:00 `withoutOverlapping()`, `--dry-run` & `--chunk=50`) | Explicitly approved | 48h human-inactivity waiting TTL -> `expired`, 7d grace -> delete; per-owner (`created_by_user_id`) latest 5 + 30d history age retained; active rooms protected | **Resolved** | `WerewolfRoomCleanupService.php`, `CleanupWerewolfRooms.php`, `Kernel.php`, `WerewolfRoomLifecycleTest.php` |
+| **OQ-16** | Mayor maximum count & exhausted Seer/Sorcerer target pool | S0 / S4 / S9 | `mayor` enforced in `SINGLE_MAX_ROLES` (max 1 per room); exhausted inspection pools handled safely | Explicitly approved | Maximum 1 Mayor per room | **Resolved** | `WerewolfRoleTemplateService.php`, `WerewolfRoomConfigurationTest.php` |
 | **OQ-17** | S12 win calculation with Third Faction Evil-role Lovers | S8 / S12 | `WerewolfVictoryService` separates victory faction counts from `isActiveKillingThreat()` | Explicitly approved | Third Faction active killers block Good victory without adding to Evil count | **Resolved** | `WerewolfVictoryService.php`, `WerewolfVictoryTest.php` |
 | **OQ-18** | Witch Heal interaction with Alpha Wolf conversion | S9 / S11 / S12 | `computeNightActionSummary()` prevents death while preserving `is_alpha_converted = true` & `current_faction = 'evil'` | Explicitly approved (**Option B**) | Witch Heal prevents death but does NOT cancel Alpha Wolf conversion | **Resolved** | `WerewolfSpecialRoleService.php`, `WerewolfPackService.php`, `WerewolfSpecialRolesTest.php` |
 
@@ -455,27 +455,29 @@ The table below is the single authoritative Open Questions (OQ) register across 
 
 ### Detailed OQ Notes
 
-#### OQ-01 to OQ-04, OQ-06, OQ-08, OQ-09, OQ-16 (Open)
-- **OQ-01 / OQ-02**: Exact automatic distribution formula and Good-to-Evil ratio in recommended templates (current implementation uses tiered ~20–25% Evil and 1.5:1 Seer:Doctor).
-- **OQ-03 / OQ-04**: Multiple-role night voting (plurality vs unanimity) and max revote cap on repeated ties.
-- **OQ-06**: Whether Doctor protection blocks Witch poison on the same night (current implementation: Witch poison bypasses Doctor protection).
-- **OQ-08**: Public faction count display policy after secret Alpha conversion (current implementation keeps faction counts hidden from live player `play/state` during active play).
-- **OQ-09**: Exact Sorcerer-only Good victory rule and Minion win-screen alignment.
-- **OQ-16**: Whether `Mayor` should be capped at 1 per game.
-
-#### OQ-05, OQ-07, OQ-10, OQ-11, OQ-12, OQ-13, OQ-14, OQ-17, OQ-18 (Resolved)
+#### OQ-01 to OQ-14, OQ-16 to OQ-18 (All Resolved)
+- **OQ-01 / OQ-02**: Maintain S4 automatic role distribution formula and at least a **3:1 Good-to-Evil ratio** on recommended templates; Admin retains custom configuration override.
+- **OQ-03 / OQ-04**: Plurality wins (highest vote count); exact ties trigger revotes until one highest vote-getter emerges, with no random tie-break.
 - **OQ-05**: Witch Heal is same-night protection only; if Witch is eliminated by Day voting and Death Potion is unused, Witch may use Death Potion during a 60s window before final elimination.
+- **OQ-06**: Doctor protects only against Werewolf attacks; Witch Poison still eliminates a Doctor-protected target.
 - **OQ-07**: Alpha-converted players keep `original_role` and `original_faction` history, switch `current_faction` to `evil`, join Werewolf decisions, and lose original special-role abilities (including Mayor voting weight, dropping to `1`).
+- **OQ-08**: Live Good, Evil, and Lovers counts are hidden from players during active play to protect secret Alpha conversion.
+- **OQ-09**: Sorcerer wins with Evil; Minion counts as Good (`good_count`), wins with Good, and loses when Evil wins.
 - **OQ-10**: Cupid acts before Night 1 (120s window); timeout randomly pairs 2 distinct eligible non-Cupid players.
 - **OQ-11**: Mayor has 2 votes hidden, 3 votes after one-time manual reveal during `day_discussion` or `day_voting`, and 1 vote if Alpha-converted.
 - **OQ-12**: Hunter Retaliation and Witch Day-vote Death Potion each have a 60s window with automatic skip on timeout; Night protection is evaluated before marking death; repeated polling without state change does not bump `state_version`.
 - **OQ-13**: Self-voting is disallowed and rejected server-side.
 - **OQ-14**: On Day voting timeout, non-voters/disconnected players abstain (`no_elimination_abstain` if 0 votes cast; ties trigger fresh revote).
+- **OQ-16**: Maximum **1 Mayor** per room (`SINGLE_MAX_ROLES`).
 - **OQ-17**: Third Faction (`lovers`) active killing threats (`werewolf`, `alpha_wolf`, `is_alpha_converted`, or non-converted `witch` with unused Death Potion) block premature Good victory without counting toward Evil parity.
 - **OQ-18 (Authoritative Project Rule — Option B)**: **Witch Heal prevents death but does not cancel Alpha Wolf Conversion.** When a player is simultaneously targeted by Werewolves, selected for Alpha Wolf conversion, and protected by Witch Heal, the target survives (`participation_status = 'alive'`), remains converted (`is_alpha_converted = true`, `current_faction = 'evil'`), joins the Werewolf hunting group, keeps `original_role` and `original_faction` history, and loses original special-role abilities. *(Project-specific approved rule; not claimed as universal across external Werewolf variants.)*
 
-#### OQ-15 (Deferred)
-- **OQ-15**: Maximum timer caps, abandoned room TTL cleanup, and 5-game retention enforcement (deferred to S13/S14).
+#### OQ-15 (Resolved in S13)
+- **Waiting-Room Expiration (`48h TTL`)**: Unstarted `waiting` rooms (`started_at === null`, `current_phase === 'lobby'`) with no human activity (`room.created_at`, `room.updated_at`, `participants.created_at`) for **48 hours** are marked `status = 'expired'` and logged via `room_expired`. Automatic polling and heartbeats (`last_activity_at`) are excluded so idle browser tabs do not keep abandoned rooms alive.
+- **Expired-Room Grace Period (`7 days`)**: Rooms in `status = 'expired'` (`started_at === null`) are retained for **7 days** as a recovery window, then permanently deleted via `cascadeOnDelete`.
+- **Active-Room Protection**: Active (`status = 'active'`), paused, disconnected-player, or unresolved rooms (pending Witch/Hunter/Lovers/Night/Day resolution, or inactive moderator) are never expired or deleted automatically.
+- **Completed-Game Retention (Per-Owner Latest 5 + 30-Day Age Floor)**: Scoped per `created_by_user_id`. Retains the **5 most recent completed games** per owner (`status = 'completed'`, `completed_at !== null`, `winning_faction !== null`, ordered by `completed_at DESC, id DESC`) **and** all completed games finished within the last **30 days**. Only completed games outside the owner's latest 5 **and** older than 30 days are pruned via chunked `DB::transaction` + `lockForUpdate()`.
+- **Scheduled Execution & Dry-Run**: `php artisan werewolf:cleanup-rooms` supports `--dry-run` (zero DB mutations) and `--chunk=50`, scheduled **daily at 03:00** with `withoutOverlapping()` in `app/Console/Kernel.php`. Individual deletion failures are logged without aborting remaining candidates.
 
 ---
 

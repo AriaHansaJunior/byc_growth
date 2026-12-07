@@ -171,7 +171,13 @@ export function initWerewolfRoomConfigurator() {
             }
             const mins = Math.floor(seconds / 60);
             const secs = seconds % 60;
-            preview.textContent = `${mins}m ${secs}s`;
+            if (mins > 0 && secs > 0) {
+                preview.textContent = `= ${mins} min ${secs} sec`;
+            } else if (mins > 0) {
+                preview.textContent = `= ${mins} min`;
+            } else {
+                preview.textContent = `= ${secs} sec`;
+            }
         });
     }
 
@@ -216,12 +222,6 @@ export function initWerewolfRoomConfigurator() {
             roleCounts[roleKey] = effectiveCount;
             totalAllocated += effectiveCount;
         });
-
-        const seerCount = roleCounts.seer || 0;
-        const doctorCount = roleCounts.doctor || 0;
-        if (seerCount <= doctorCount) {
-            errors.push(`Seer (${seerCount}) must be strictly greater than Doctor (${doctorCount}).`);
-        }
 
         let goodCount = 0;
         goodRoles.forEach((roleKey) => {
@@ -292,6 +292,32 @@ export function initWerewolfRoomConfigurator() {
             nextBtn.disabled = false;
         }
     }
+
+    function enforceDigitsOnly(input) {
+        input.setAttribute('inputmode', 'numeric');
+        input.addEventListener('keydown', (event) => {
+            if (event.ctrlKey || event.metaKey || event.altKey) {
+                return;
+            }
+            const allowedKeys = ['Backspace', 'Delete', 'Tab', 'Escape', 'Enter', 'ArrowLeft', 'ArrowRight', 'Home', 'End'];
+            if (allowedKeys.includes(event.key)) {
+                return;
+            }
+            if (!/^\d$/.test(event.key)) {
+                event.preventDefault();
+            }
+        });
+        input.addEventListener('input', () => {
+            const cleaned = input.value.replace(/\D+/g, '');
+            if (input.value !== cleaned) {
+                input.value = cleaned;
+            }
+        });
+    }
+
+    enforceDigitsOnly(capacityInput);
+    roleInputs.forEach((input) => enforceDigitsOnly(input));
+    durationInputs.forEach((input) => enforceDigitsOnly(input));
 
     capacityInput.addEventListener('input', () => {
         const count = parsePositiveInt(capacityInput.value);
@@ -370,6 +396,86 @@ export function initWerewolfRoomConfigurator() {
     if (optionalToggles.some((t) => t.checked)) {
         autoTemplateActive = false;
     }
+
+    const confirmModal = document.getElementById('ww-create-confirm-modal');
+    const confirmSummary = document.getElementById('ww-confirm-summary');
+    const confirmCancelBtn = document.getElementById('btn-ww-confirm-cancel');
+    const confirmSubmitBtn = document.getElementById('btn-ww-confirm-submit');
+    let confirmedCreate = false;
+
+    function formatRoleLabel(roleKey) {
+        return String(roleKey || '')
+            .split('_')
+            .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+            .join(' ');
+    }
+
+    function openConfirmModal() {
+        if (!confirmModal || !confirmSummary) {
+            confirmedCreate = true;
+            form.submit();
+            return;
+        }
+
+        const capacity = parsePositiveInt(capacityInput.value) || 0;
+        const activeRoleLines = [];
+        roleInputs.forEach((input) => {
+            const roleKey = input.getAttribute('data-role-input');
+            const isMandatory = input.getAttribute('data-mandatory') === '1';
+            const toggle = isMandatory ? null : getOptionalToggle(roleKey);
+            const isEnabled = isMandatory || (toggle && toggle.checked);
+            const count = isEnabled ? (parseNonNegativeInt(input.value) || 0) : 0;
+            if (count > 0) {
+                activeRoleLines.push(`${formatRoleLabel(roleKey)}: <strong>&times;${count}</strong>`);
+            }
+        });
+
+        const durationLines = [];
+        durationInputs.forEach((input) => {
+            const key = input.getAttribute('data-duration-input');
+            const secs = parsePositiveInt(input.value) || 0;
+            durationLines.push(`${key.replace(/_/g, ' ')}: <strong>${secs}s</strong>`);
+        });
+
+        confirmSummary.innerHTML = `
+            <div class="ww-confirm-row"><span>Total Players</span><strong>${capacity}</strong></div>
+            <div class="ww-confirm-row"><span>Factions</span><strong>${goodCountEl.textContent} / ${evilCountEl.textContent}</strong></div>
+            <div class="ww-confirm-block"><span>Roles:</span> ${activeRoleLines.join(' &bull; ')}</div>
+            <div class="ww-confirm-block"><span>Timers:</span> ${durationLines.join(' &bull; ')}</div>
+        `;
+        confirmModal.hidden = false;
+    }
+
+    if (confirmCancelBtn && confirmModal) {
+        confirmCancelBtn.addEventListener('click', () => {
+            confirmModal.hidden = true;
+        });
+        confirmModal.addEventListener('click', (e) => {
+            if (e.target === confirmModal) {
+                confirmModal.hidden = true;
+            }
+        });
+    }
+
+    if (confirmSubmitBtn) {
+        confirmSubmitBtn.addEventListener('click', () => {
+            confirmedCreate = true;
+            confirmSubmitBtn.disabled = true;
+            form.submit();
+        });
+    }
+
+    form.addEventListener('submit', (event) => {
+        evaluateAndRender();
+        if (nextBtn.disabled) {
+            event.preventDefault();
+            return;
+        }
+        if (!confirmedCreate) {
+            event.preventDefault();
+            openConfirmModal();
+        }
+    });
 
     evaluateAndRender();
 }

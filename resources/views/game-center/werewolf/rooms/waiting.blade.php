@@ -4,12 +4,6 @@
 
 @section('content')
 <div class="ww-page ww-theme">
-    <div class="ww-top-nav">
-        <a href="{{ route('werewolf.member.index') }}" class="button button-ghost ww-back-btn">
-            &larr; Back to Werewolf
-        </a>
-    </div>
-
     <section
         class="ww-waiting-card"
         id="ww-waiting-room-shell"

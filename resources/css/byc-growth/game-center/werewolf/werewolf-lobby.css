@@ -337,9 +337,34 @@
   gap: 10px;
 }
 
+.ww-modal-cancel-btn {
+  background: #f3efe4;
+  border: 1px solid #cfc8b5;
+  color: #172718;
+  font: 700 14px/1 "Manrope", sans-serif;
+  padding: 10px 16px;
+  border-radius: 10px;
+}
+
+.ww-modal-cancel-btn:hover,
+.ww-modal-cancel-btn:focus-visible {
+  background: #e5decb;
+  color: #162417;
+}
+
 .ww-kick-confirm-btn {
   background: #b73229;
-  border-color: #b73229;
+  border: 1px solid #b73229;
+  color: #ffffff;
+  font: 700 14px/1 "Manrope", sans-serif;
+  padding: 10px 16px;
+  border-radius: 10px;
+}
+
+.ww-kick-confirm-btn:hover,
+.ww-kick-confirm-btn:focus-visible {
+  background: #91241c;
+  border-color: #91241c;
   color: #ffffff;
 }
 

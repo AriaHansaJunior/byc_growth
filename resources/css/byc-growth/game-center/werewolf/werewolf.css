@@ -66,6 +66,14 @@
   box-sizing: border-box;
 }
 
+.admin-container .ww-page,
+.admin-main .ww-page,
+.admin-shell .ww-page {
+  max-width: 100%;
+  margin: 0;
+  padding: 0 0 32px;
+}
+
 .ww-top-nav {
   margin-bottom: 18px;
 }
@@ -133,7 +141,7 @@
 
 .ww-lead {
   margin: 0 0 24px;
-  max-width: 64ch;
+  max-width: 100%;
   font-size: 15.5px;
   line-height: 1.65;
   color: var(--ww-parchment-muted);
@@ -171,6 +179,7 @@
   margin-bottom: 22px;
 }
 
+.ww-page .button.button-primary.ww-action-btn,
 .ww-action-btn {
   display: inline-flex;
   align-items: center;
@@ -183,26 +192,34 @@
   color: #162417;
   background: var(--ww-accent);
   border: 1px solid rgba(186, 210, 89, 0.9);
-  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
+.ww-page .button.button-primary.ww-action-btn:hover,
+.ww-page .button.button-primary.ww-action-btn:focus-visible,
 .ww-action-btn:hover,
 .ww-action-btn:focus-visible {
   transform: translateY(-2px);
-  background: #cbe26d;
+  background: #183022;
+  color: #f4f7ee;
+  border-color: rgba(186, 210, 89, 0.75);
   box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28);
 }
 
+.ww-page .button.button-secondary.ww-action-btn--outline,
 .ww-action-btn--outline {
   color: var(--ww-parchment);
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.22);
 }
 
+.ww-page .button.button-secondary.ww-action-btn--outline:hover,
+.ww-page .button.button-secondary.ww-action-btn--outline:focus-visible,
 .ww-action-btn--outline:hover,
 .ww-action-btn--outline:focus-visible {
-  background: rgba(255, 255, 255, 0.16);
-  color: #ffffff;
+  background: #f3efe4;
+  color: #162417;
+  border-color: #d8d1bf;
 }
 
 .ww-subnav {
@@ -214,6 +231,7 @@
   margin-bottom: 18px;
 }
 
+.ww-page .button.ww-nav-action,
 .ww-nav-action {
   display: inline-flex;
   align-items: center;
@@ -222,15 +240,18 @@
   border-radius: 999px;
   font: 700 12.5px/1 "Manrope", sans-serif;
   text-decoration: none;
-  color: var(--ww-accent);
-  background: rgba(186, 210, 89, 0.12);
-  border: 1px solid rgba(186, 210, 89, 0.35);
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  color: #162417;
+  background: var(--ww-accent);
+  border: 1px solid rgba(186, 210, 89, 0.9);
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
+.ww-page .button.ww-nav-action:hover,
+.ww-page .button.ww-nav-action:focus-visible,
 .ww-nav-action:hover,
 .ww-nav-action:focus-visible {
-  background: rgba(186, 210, 89, 0.22);
+  background: #183022;
+  color: #f4f7ee;
   transform: translateY(-1px);
 }
 
@@ -305,20 +326,57 @@
 }
 
 /* 12-Step How to Play Grid */
-.ww-steps-grid {
+.ww-steps-flowchart {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-bottom: 28px;
+}
+
+.ww-flow-step {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 44px minmax(0, 1fr);
   gap: 16px;
-  margin-bottom: 26px;
+  align-items: stretch;
+}
+
+.ww-flow-marker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ww-flow-line {
+  flex: 1;
+  width: 2px;
+  min-height: 22px;
+  margin: 6px 0;
+  background: linear-gradient(180deg, #233b23 0%, rgba(186, 210, 89, 0.75) 100%);
+  position: relative;
+}
+
+.ww-flow-line::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid rgba(130, 160, 48, 0.9);
+}
+
+.ww-flow-step:not(:last-child) .ww-step-card {
+  margin-bottom: 18px;
 }
 
 .ww-step-card {
   background: rgba(255, 255, 255, 0.96);
   color: #1c2b1c;
   border-radius: 18px;
-  padding: 20px 22px;
+  padding: 20px 24px;
   border: 1px solid rgba(40, 62, 36, 0.16);
-  box-shadow: 0 12px 26px rgba(13, 24, 14, 0.1);
+  box-shadow: 0 12px 26px rgba(13, 24, 14, 0.08);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -450,6 +508,20 @@
   margin-bottom: 14px;
 }
 
+.ww-section-heading .ww-badge,
+.ww-join-card .ww-badge,
+.ww-config-panel .ww-badge {
+  background: rgba(164, 192, 62, 0.22);
+  color: #1c301c;
+  border-color: rgba(45, 76, 39, 0.35);
+}
+
+.ww-section-heading .ww-badge--maroon {
+  background: rgba(145, 58, 72, 0.14);
+  color: #6b1d2b;
+  border-color: rgba(145, 58, 72, 0.35);
+}
+
 .ww-section-heading h2 {
   margin: 0;
   font: 800 22px/1.2 "Manrope", sans-serif;
@@ -474,6 +546,13 @@
   cursor: pointer;
   outline: none;
   border-radius: 20px;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ww-flip-card * {
+  -webkit-tap-highlight-color: transparent;
 }
 
 .ww-flip-card:focus-visible .ww-flip-face {
@@ -552,9 +631,11 @@
   color: var(--ww-parchment-muted);
 }
 
-.ww-flip-back .ww-category-pill {
+.ww-flip-back .ww-category-pill,
+.ww-role-config-card .ww-category-pill {
   background: #edf2e6;
-  color: #354932;
+  color: #2b3f29;
+  border: 1px solid rgba(45, 76, 39, 0.22);
 }
 
 .ww-faction-pill.is-good {
@@ -569,16 +650,24 @@
   border: 1px solid rgba(232, 110, 99, 0.45);
 }
 
-.ww-flip-back .ww-faction-pill.is-good {
+.ww-flip-back .ww-faction-pill.is-good,
+.ww-role-config-card .ww-faction-pill.is-good,
+.ww-config-panel .ww-faction-pill.is-good,
+.ww-summary-card .ww-faction-pill.is-good,
+.ww-summary-row .ww-faction-pill.is-good {
   background: #eaf3d2;
-  color: #2c4a1b;
-  border-color: #b7d269;
+  color: #254116;
+  border: 1px solid #9ab94f;
 }
 
-.ww-flip-back .ww-faction-pill.is-evil {
+.ww-flip-back .ww-faction-pill.is-evil,
+.ww-role-config-card .ww-faction-pill.is-evil,
+.ww-config-panel .ww-faction-pill.is-evil,
+.ww-summary-card .ww-faction-pill.is-evil,
+.ww-summary-row .ww-faction-pill.is-evil {
   background: #fbe4e2;
-  color: #822620;
-  border-color: #e6a49e;
+  color: #7b201a;
+  border: 1px solid #df8d86;
 }
 
 .ww-card-art {

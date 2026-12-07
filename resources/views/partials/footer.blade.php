@@ -18,13 +18,8 @@
             <div class="footer-columns">
                 <div class="footer-col">
                     <span class="footer-col-heading">Contact Person</span>
-                    <p class="footer-contact-title">Fellowship & Youth Coordinator</p>
+                    <p class="footer-contact-title">Fellowship Coordinator</p>
                     <ul class="footer-contact-list">
-                        <li>
-                            <a href="mailto:bycgrowthbethany1@gmail.com" class="footer-link">
-                                bycgrowthbethany1@gmail.com
-                            </a>
-                        </li>
                         <li>
                             <a href="https://wa.me/6283857509420" target="_blank" rel="noopener noreferrer" class="footer-link">
                                 +62 838-5750-9420 (WhatsApp)
@@ -33,6 +28,11 @@
                         <li>
                             <a href="https://www.instagram.com/bycgrowth?xtok=MXNzemZubG9xZHpkYw==" target="_blank" rel="noopener noreferrer" class="footer-link">
                                 @bycgrowth (Instagram)
+                            </a>
+                        </li>
+                        <li>
+                            <a href="mailto:bycgrowthbethany1@gmail.com" class="footer-link">
+                                bycgrowthbethany1@gmail.com
                             </a>
                         </li>
                     </ul>
