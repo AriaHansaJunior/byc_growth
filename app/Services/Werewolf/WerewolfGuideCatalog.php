@@ -220,7 +220,7 @@ class WerewolfGuideCatalog
                 'points' => [
                     'Admin acts as the non-playing Automated Moderator.',
                     'Two competing factions: Good (Villagers & allies) vs Evil (Werewolves, Alpha Wolf, Sorcerer).',
-                    'Minimum 7 players per room; no BYC account login required.',
+                    'Minimum 5 players per room; no BYC account login required.',
                 ],
             ],
             [

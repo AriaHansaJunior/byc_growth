@@ -22,6 +22,15 @@ function parseNonNegativeInt(value) {
 }
 
 function calculateRecommendedTemplate(playerCount) {
+    if (playerCount === 5) {
+        return {
+            werewolf: 1,
+            villager: 2,
+            seer: 1,
+            doctor: 1,
+        };
+    }
+
     let werewolf = Math.floor(playerCount / 4);
     const doctor = Math.max(1, Math.floor(playerCount / 12));
     let seer = Math.ceil(doctor * 1.5);
@@ -132,7 +141,7 @@ export function initWerewolfRoomConfigurator() {
     }
 
     function applyTemplate(playerCount) {
-        if (playerCount === null || playerCount < 7) {
+        if (playerCount === null || playerCount < 5) {
             return;
         }
         const tpl = calculateRecommendedTemplate(playerCount);
@@ -185,8 +194,8 @@ export function initWerewolfRoomConfigurator() {
         const errors = [];
         const playerCapacity = parsePositiveInt(capacityInput.value);
 
-        if (playerCapacity === null || playerCapacity < 7) {
-            errors.push('Total players must be a whole number of at least 7.');
+        if (playerCapacity === null || playerCapacity < 5) {
+            errors.push('Total players must be a whole number of at least 5.');
         }
 
         const roleCounts = {};
@@ -256,7 +265,7 @@ export function initWerewolfRoomConfigurator() {
         });
 
         allocationText.textContent = `Allocated: ${totalAllocated} / ${displayCapacity} players`;
-        if (playerCapacity !== null && playerCapacity >= 7) {
+        if (playerCapacity !== null && playerCapacity >= 5) {
             const remaining = playerCapacity - totalAllocated;
             if (remaining === 0) {
                 slotsRemainingEl.textContent = 'Exact match — ready';
@@ -272,7 +281,7 @@ export function initWerewolfRoomConfigurator() {
                 allocationPill.classList.remove('is-valid');
             }
         } else {
-            slotsRemainingEl.textContent = 'Enter at least 7 players';
+            slotsRemainingEl.textContent = 'Enter at least 5 players';
             allocationPill.classList.add('is-invalid');
             allocationPill.classList.remove('is-valid');
         }
@@ -321,7 +330,7 @@ export function initWerewolfRoomConfigurator() {
 
     capacityInput.addEventListener('input', () => {
         const count = parsePositiveInt(capacityInput.value);
-        if (autoTemplateActive && count !== null && count >= 7) {
+        if (autoTemplateActive && count !== null && count >= 5) {
             applyTemplate(count);
         }
         evaluateAndRender();
@@ -331,7 +340,7 @@ export function initWerewolfRoomConfigurator() {
         applyTemplateBtn.addEventListener('click', () => {
             autoTemplateActive = true;
             const count = parsePositiveInt(capacityInput.value);
-            if (count !== null && count >= 7) {
+            if (count !== null && count >= 5) {
                 applyTemplate(count);
             }
             evaluateAndRender();

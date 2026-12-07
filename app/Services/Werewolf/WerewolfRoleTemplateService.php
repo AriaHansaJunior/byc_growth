@@ -7,7 +7,7 @@ use InvalidArgumentException;
 
 class WerewolfRoleTemplateService
 {
-    public const MIN_PLAYERS = 7;
+    public const MIN_PLAYERS = 5;
 
     public const MANDATORY_ROLES = [
         'werewolf',
@@ -101,6 +101,13 @@ class WerewolfRoleTemplateService
             $reduceWerewolf = min($deficit, max(0, $werewolfCount - 1));
             $werewolfCount -= $reduceWerewolf;
             $villagerCount = $playerCount - $werewolfCount - $doctorCount - $seerCount;
+        }
+
+        if ($playerCount === 5) {
+            $werewolfCount = 1;
+            $doctorCount = 1;
+            $seerCount = 1;
+            $villagerCount = 2;
         }
 
         $roles = [

@@ -68,7 +68,7 @@ class WerewolfAdminController extends Controller
      */
     public function createRoom(): View
     {
-        $defaultPlayers = 7;
+        $defaultPlayers = 5;
         $template = $this->templateService->generateTemplate($defaultPlayers);
 
         return view('admin.game-center.werewolf.create-room', [

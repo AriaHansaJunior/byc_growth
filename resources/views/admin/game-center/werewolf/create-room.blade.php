@@ -61,7 +61,7 @@
 
             <div class="ww-player-row">
                 <div class="ww-field-group">
-                    <label for="ww-player-capacity" class="ww-field-label">Player Capacity (Minimum 7)</label>
+                    <label for="ww-player-capacity" class="ww-field-label">Player Capacity (Minimum 5)</label>
                     <input
                         type="number"
                         id="ww-player-capacity"
@@ -73,7 +73,7 @@
                         class="ww-number-input ww-number-input--lg"
                     >
                     <p class="ww-field-help">
-                        Admin acts as the non-playing Automated Moderator and is not counted. Supports 7 to 100+ players.
+                        Admin acts as the non-playing Automated Moderator and is not counted. Supports 5 to 100+ players.
                     </p>
                 </div>
 
@@ -104,7 +104,7 @@
                     <span class="ww-badge">2. Role Settings</span>
                     <h2>Mandatory &amp; Optional Roles</h2>
                 </div>
-                <span class="ww-panel-note">Seer must exceed Doctor &bull; Good must exceed Evil</span>
+                <span class="ww-panel-note">Recommended: Seer ~1.5x Doctor &bull; Required: Good &gt; Evil</span>
             </div>
 
             {{-- Mandatory Roles --}}
