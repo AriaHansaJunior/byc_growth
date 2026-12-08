@@ -374,6 +374,7 @@ function initAdminLobby() {
     const statusUrl = root.dataset.lobbyStatusUrl;
     const pollMs = Math.max(2, Number.parseInt(root.dataset.pollSeconds || '3', 10)) * 1000;
     const kickTemplate = root.dataset.kickUrlTemplate || '';
+    const addBotsUrl = root.dataset.addBotsUrl || '';
 
     const statusBadge = document.getElementById('ww-lobby-status-badge');
     const phaseBadge = document.getElementById('ww-lobby-phase-badge');
@@ -386,6 +387,7 @@ function initAdminLobby() {
     const startBox = document.getElementById('ww-start-game-box');
     const startBtn = document.getElementById('btn-ww-start-game');
     const startHint = document.getElementById('ww-start-game-hint');
+    const startError = document.getElementById('ww-start-game-error');
     const startForm = document.getElementById('ww-start-game-form');
     const monitoringBox = document.getElementById('ww-role-monitoring-box');
     const modPanelTitle = document.getElementById('ww-moderator-panel-title');
@@ -477,6 +479,10 @@ function initAdminLobby() {
             }
         } else {
             if (startBox) startBox.hidden = true;
+            if (startError) {
+                startError.hidden = true;
+                startError.textContent = '';
+            }
             if (monitoringBox) monitoringBox.hidden = false;
             if (modPanelTitle) modPanelTitle.textContent = 'Role Reveal Progress';
             if (roleMonitoring && confirmProgressEl && waitingListEl) {
@@ -566,6 +572,7 @@ function initAdminLobby() {
                     <td data-label="#">${escapeHtml(row.number)}</td>
                     <td data-label="Nickname">
                         <strong>${escapeHtml(row.nickname)}</strong>
+                        ${row.is_bot ? '<span class="ww-mini-tag" style="background: rgba(56, 189, 248, 0.16); color: #0369a1; border: 1px solid rgba(56, 189, 248, 0.4);">BOT</span>' : ''}
                         ${isEliminated ? '<span class="ww-mini-tag is-eliminated">Eliminated</span>' : ''}
                     </td>
                     <td data-label="Connection">
@@ -663,9 +670,53 @@ function initAdminLobby() {
     }
 
     if (startForm && startBtn) {
-        startForm.addEventListener('submit', () => {
+        startForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (startBtn.disabled) {
+                return;
+            }
             startBtn.disabled = true;
+            const prevLabel = startBtn.textContent;
             startBtn.textContent = 'Starting...';
+            if (startError) {
+                startError.hidden = true;
+                startError.textContent = '';
+            }
+            try {
+                const res = await fetch(startForm.action, {
+                    method: 'POST',
+                    headers: {
+                        Accept: 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': getCsrfToken(),
+                    },
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.success && data.snapshot) {
+                    renderSnapshot(data.snapshot);
+                    return;
+                }
+                const firstErr = data.errors ? Object.values(data.errors)[0]?.[0] : null;
+                const msg = firstErr || data.message || 'Unable to start game. Please check room capacity and roles.';
+                if (startError) {
+                    startError.hidden = false;
+                    startError.textContent = msg;
+                } else if (startHint) {
+                    startHint.textContent = msg;
+                }
+                startBtn.disabled = false;
+                startBtn.textContent = prevLabel;
+            } catch {
+                const msg = 'Network error while starting game. Please retry.';
+                if (startError) {
+                    startError.hidden = false;
+                    startError.textContent = msg;
+                } else if (startHint) {
+                    startHint.textContent = msg;
+                }
+                startBtn.disabled = false;
+                startBtn.textContent = prevLabel;
+            }
         });
     }
 
@@ -687,6 +738,47 @@ function initAdminLobby() {
         } finally {
             if (button) button.disabled = false;
         }
+    }
+
+    const addBotsBtn = document.getElementById('btn-ww-add-bots');
+    const addBotCountInput = document.getElementById('ww-add-bot-count');
+    const addBotFeedback = document.getElementById('ww-add-bot-feedback');
+    if (addBotsBtn && addBotsUrl) {
+        addBotsBtn.addEventListener('click', async () => {
+            const botCount = Math.max(1, Math.min(15, Number.parseInt(addBotCountInput?.value || '1', 10) || 1));
+            addBotsBtn.disabled = true;
+            const prevLabel = addBotsBtn.textContent;
+            addBotsBtn.textContent = 'Adding...';
+            try {
+                const res = await fetch(addBotsUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': getCsrfToken(),
+                    },
+                    body: JSON.stringify({ bot_count: botCount }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.success && data.snapshot) {
+                    renderSnapshot(data.snapshot);
+                    if (addBotFeedback) {
+                        addBotFeedback.textContent = data.message || `Added ${botCount} bot(s).`;
+                    }
+                } else if (addBotFeedback) {
+                    const firstErr = data.errors ? Object.values(data.errors)[0]?.[0] : null;
+                    addBotFeedback.textContent = firstErr || data.message || 'Unable to add bots.';
+                }
+            } catch {
+                if (addBotFeedback) {
+                    addBotFeedback.textContent = 'Network error while adding bots.';
+                }
+            } finally {
+                addBotsBtn.disabled = false;
+                addBotsBtn.textContent = prevLabel;
+            }
+        });
     }
 
     if (modPauseBtn) {

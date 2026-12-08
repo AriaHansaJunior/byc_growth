@@ -4,6 +4,7 @@ namespace App\Repositories\Undercover;
 
 use App\Models\Undercover\UndercoverEventLog;
 use App\Models\Undercover\UndercoverGame;
+use App\Models\Undercover\UndercoverRoom;
 
 class UndercoverGameRepository
 {
@@ -17,6 +18,8 @@ class UndercoverGameRepository
         return UndercoverGame::query()
             ->where('room_id', $roomId)
             ->whereNotNull('word_pair_id')
+            ->where('status', '!=', 'cancelled')
+            ->where('civilian_word_snapshot', '!=', '')
             ->pluck('word_pair_id')
             ->unique()
             ->values()
@@ -25,6 +28,16 @@ class UndercoverGameRepository
 
     public function logEvent(array $attributes): UndercoverEventLog
     {
-        return UndercoverEventLog::query()->create($attributes);
+        $log = UndercoverEventLog::query()->create($attributes);
+
+        $eventType = $attributes['event_type'] ?? null;
+        if (!empty($attributes['room_id']) && !in_array($eventType, ['room_expired', 'room_closed'], true)) {
+            UndercoverRoom::query()
+                ->whereKey($attributes['room_id'])
+                ->whereNotIn('status', ['closed', 'expired'])
+                ->update(['last_activity_at' => $attributes['created_at'] ?? now()]);
+        }
+
+        return $log;
     }
 }

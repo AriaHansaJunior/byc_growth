@@ -20,7 +20,7 @@
             <a href="{{ route('members') }}" class="nav-item {{ request()->routeIs('members*') ? 'active' : '' }}">
                 Members
             </a>
-            <a href="{{ route('game.center') }}" class="nav-item {{ request()->routeIs('game.*') ? 'active' : '' }}">
+            <a href="{{ route('game.center') }}" class="nav-item {{ request()->routeIs('game.*', 'werewolf.member.*', 'undercover.member.*') ? 'active' : '' }}">
                 Game Center
             </a>
 
@@ -97,7 +97,7 @@
             <a href="{{ route('members') }}" class="mobile-nav-link {{ request()->routeIs('members*') ? 'active' : '' }}">
                 Members
             </a>
-            <a href="{{ route('game.center') }}" class="mobile-nav-link {{ request()->routeIs('game.*') ? 'active' : '' }}">
+            <a href="{{ route('game.center') }}" class="mobile-nav-link {{ request()->routeIs('game.*', 'werewolf.member.*', 'undercover.member.*') ? 'active' : '' }}">
                 Game Center
             </a>
         </nav>

@@ -30,6 +30,7 @@
     data-lobby-status-url="{{ route('werewolf.admin.rooms.lobby-status', $room) }}"
     data-poll-seconds="{{ $snapshot['poll_seconds'] }}"
     data-kick-url-template="{{ route('werewolf.admin.rooms.kick', ['room' => $room->id, 'participant' => '__PID__']) }}"
+    data-add-bots-url="{{ route('werewolf.admin.rooms.add-bots', $room) }}"
     data-pause-url="{{ route('werewolf.admin.rooms.pause', $room) }}"
     data-resume-url="{{ route('werewolf.admin.rooms.resume', $room) }}"
     data-skip-url="{{ route('werewolf.admin.rooms.skip', $room) }}"
@@ -133,6 +134,9 @@
                             <td data-label="#">{{ $row['number'] }}</td>
                             <td data-label="Nickname">
                                 <strong>{{ $row['nickname'] }}</strong>
+                                @if (!empty($row['is_bot']))
+                                    <span class="ww-mini-tag" style="background: rgba(56, 189, 248, 0.16); color: #0369a1; border: 1px solid rgba(56, 189, 248, 0.4);">BOT</span>
+                                @endif
                                 @if ($row['participation_status'] === 'eliminated')
                                     <span class="ww-mini-tag is-eliminated">Eliminated</span>
                                 @endif
@@ -263,6 +267,35 @@
                             Delete Lobby
                         </button>
                     </form>
+                </div>
+
+                <div
+                    id="ww-start-game-error"
+                    class="ww-config-errors"
+                    hidden
+                    role="alert"
+                    style="margin-top: 12px;"
+                ></div>
+
+                <div class="ww-bot-controls-box" style="margin-top: 14px; padding-top: 14px; border-top: 1px dashed rgba(25, 43, 26, 0.16);">
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+                        <label for="ww-add-bot-count" style="font-size: 13px; font-weight: 700; color: #192b1a;">Add Bot Players:</label>
+                        <input
+                            type="number"
+                            id="ww-add-bot-count"
+                            min="1"
+                            max="15"
+                            value="1"
+                            class="ww-number-input"
+                            style="width: 72px; padding: 7px 10px;"
+                        >
+                        <button type="button" class="button button-secondary ww-mod-btn" id="btn-ww-add-bots">
+                            + Add Bot
+                        </button>
+                    </div>
+                    <p class="ww-field-help" id="ww-add-bot-feedback" style="margin: 6px 0 0; font-size: 12.5px;">
+                        Bot melengkapi slot kosong atau otomatis menambah kapasitas (+Villager). Role spesial tetap diprioritaskan untuk manusia (manusia &gt; bot).
+                    </p>
                 </div>
             </div>
 

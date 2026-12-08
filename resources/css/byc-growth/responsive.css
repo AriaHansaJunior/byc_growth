@@ -434,6 +434,8 @@
     }
 
     .game-center-hero {
+      grid-template-columns: 1fr !important;
+      gap: 20px !important;
       padding: 24px 20px !important;
       border-radius: 20px !important;
       margin-bottom: 32px !important;
@@ -444,13 +446,16 @@
     }
 
     .game-center-art-frame img {
-      height: 200px !important;
+      width: 100% !important;
+      height: auto !important;
+      max-height: 220px !important;
+      object-fit: contain !important;
     }
 
     .game-center-grid {
       display: grid !important;
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-      gap: 20px !important;
+      grid-template-columns: 1fr !important;
+      gap: 16px !important;
     }
 
     .gc-card {
@@ -1254,8 +1259,10 @@
     }
 
     .game-center-art-frame img {
-      height: 220px !important;
-      object-fit: cover !important;
+      width: 100% !important;
+      height: auto !important;
+      max-height: 240px !important;
+      object-fit: contain !important;
       border-radius: 18px !important;
     }
 

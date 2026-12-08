@@ -18,11 +18,107 @@ function getDeviceToken() {
     }
 }
 
+function escapeHtml(text) {
+    return String(text ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
 function formatClock(totalSeconds) {
     const clamped = Math.max(0, Math.floor(totalSeconds));
     const mins = Math.floor(clamped / 60);
     const secs = clamped % 60;
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+const ACTION_THEME_CONFIG = {
+    werewolf_vote: {
+        theme: 'werewolf',
+        kicker: 'WEREWOLF HUNT • YOUR TURN',
+        headline: 'Choose a Victim to Devour',
+        submitLabel: (attempt) => `Confirm Hunt Target (Attempt #${attempt})`,
+    },
+    alpha_decision: {
+        theme: 'alpha',
+        kicker: 'ALPHA WOLF • SPECIAL POWER',
+        headline: 'Convert the Victim into a Werewolf?',
+    },
+    cupid_pair: {
+        theme: 'cupid',
+        kicker: 'CUPID • YOUR TURN',
+        headline: 'Bind Two Lovers Together',
+    },
+    doctor_protect: {
+        theme: 'doctor',
+        kicker: 'DOCTOR DUTY • YOUR TURN',
+        headline: 'Choose a Player to Protect',
+        submitLabel: (attempt) => `Confirm Protection (Attempt #${attempt})`,
+    },
+    seer_inspect: {
+        theme: 'seer',
+        kicker: 'SEER VISION • YOUR TURN',
+        headline: 'Inspect a Player’s True Nature',
+        submitLabel: (attempt) => `Reveal Identity (Attempt #${attempt})`,
+    },
+    sorcerer_inspect: {
+        theme: 'sorcerer',
+        kicker: 'SORCERER • YOUR TURN',
+        headline: 'Search for the Seer',
+        submitLabel: (attempt) => `Cast Divination (Attempt #${attempt})`,
+    },
+    witch_potions: {
+        theme: 'witch',
+        kicker: 'WITCH BREW • YOUR TURN',
+        headline: 'Use a Potion or Skip Tonight',
+    },
+    witch_day_poison: {
+        theme: 'witch',
+        kicker: 'WITCH LAST BREW • URGENT',
+        headline: 'Use Your Remaining Death Potion?',
+    },
+    hunter_retaliation: {
+        theme: 'hunter',
+        kicker: 'HUNTER LAST SHOT • URGENT',
+        headline: 'Take One Player Down With You',
+        submitLabel: () => 'Fire Final Shot',
+    },
+    day_vote: {
+        theme: 'day_vote',
+        kicker: 'DAY VOTING • YOUR TURN',
+        headline: 'Cast Your Elimination Vote',
+        submitLabel: (attempt) => `Submit Vote (Attempt #${attempt})`,
+    },
+};
+
+function getPhaseMood(phase) {
+    if (!phase) return 'neutral';
+    if (phase.startsWith('night') || phase === 'cupid') return 'night';
+    if (phase.startsWith('day')) return 'day';
+    return 'neutral';
+}
+
+function getPhaseEyebrow(phase, status) {
+    if (status === 'completed') return 'MATCH COMPLETED';
+    const map = {
+        role_reveal: 'ROLE REVEAL',
+        cupid: 'NIGHT • CUPID PHASE',
+        night_intro: 'NIGHT PHASE • CLOSE YOUR EYES',
+        night_werewolf: 'NIGHT PHASE • WEREWOLF TURN',
+        night_alpha_wolf: 'NIGHT PHASE • ALPHA WOLF',
+        night_witch: 'NIGHT PHASE • WITCH TURN',
+        night_doctor: 'NIGHT PHASE • DOCTOR TURN',
+        night_seer: 'NIGHT PHASE • SEER TURN',
+        night_sorcerer: 'NIGHT PHASE • SORCERER TURN',
+        night_resolution: 'NIGHT RESOLUTION',
+        daybreak: 'DAYBREAK • MORNING NEWS',
+        day_discussion: 'DAY PHASE • OPEN DISCUSSION',
+        day_voting: 'DAY PHASE • VOTING TIME',
+        day_resolution: 'DAY VOTING RESULT',
+    };
+    return map[phase] || 'LIVE MATCH';
 }
 
 export function initWerewolfPlayStage() {
@@ -44,10 +140,14 @@ export function initWerewolfPlayStage() {
     const mayorClaimUrl = shell.dataset.mayorClaimUrl;
     const hunterActionUrl = shell.dataset.hunterActionUrl;
     const witchDayPoisonUrl = shell.dataset.witchDayPoisonUrl;
-    const heartbeatMs = Math.max(3, Number.parseInt(shell.dataset.heartbeatSeconds || '10', 10)) * 1000;
+    const heartbeatMs = Math.max(5, Number.parseInt(shell.dataset.heartbeatSeconds || '12', 10)) * 1000;
 
     const roundBadge = document.getElementById('ww-play-round-badge');
     const connBadge = document.getElementById('ww-play-conn-badge');
+    const rolePeekBtn = document.getElementById('btn-ww-role-peek');
+    const rolePeekLabel = document.getElementById('ww-role-peek-label');
+    const phaseEyebrow = document.getElementById('ww-play-phase-eyebrow');
+    const countdownPill = document.getElementById('ww-play-countdown-pill');
     const timerLabel = document.getElementById('ww-play-timer-label');
     const countdownEl = document.getElementById('ww-play-countdown');
     const pausedBanner = document.getElementById('ww-play-paused-banner');
@@ -74,6 +174,8 @@ export function initWerewolfPlayStage() {
     const victoryMeta = document.getElementById('ww-play-victory-meta');
     const victoryParticipants = document.getElementById('ww-play-victory-participants');
     const privateBox = document.getElementById('ww-play-private-box');
+    const turnKicker = document.getElementById('ww-play-turn-kicker');
+    const turnHeadline = document.getElementById('ww-play-turn-headline');
     const privatePrompt = document.getElementById('ww-play-private-prompt');
     const actionControls = document.getElementById('ww-play-action-controls');
     const errorBox = document.getElementById('ww-play-error');
@@ -97,24 +199,36 @@ export function initWerewolfPlayStage() {
     let serverDeadlineMs = null;
     let isPaused = false;
     let pausedRemainingSeconds = 0;
+    let lastZeroSyncAt = 0;
+    let lastActionRenderKey = null;
+    let isRolePeeked = false;
+    let cachedSelfRole = null;
 
-    function updateCountdownDisplay() {
-        if (isPaused) {
-            timerLabel.textContent = 'Paused';
-            countdownEl.textContent = formatClock(pausedRemainingSeconds);
+    if (rolePeekBtn) {
+        rolePeekBtn.addEventListener('click', () => {
+            isRolePeeked = !isRolePeeked;
+            updateRolePeekDisplay();
+        });
+    }
+
+    function updateRolePeekDisplay() {
+        if (!rolePeekBtn || !rolePeekLabel || !cachedSelfRole || !cachedSelfRole.role_name) {
             return;
         }
-        timerLabel.textContent = 'Time Remaining';
-        if (serverDeadlineMs === null) {
-            countdownEl.textContent = '--:--';
-            return;
+        rolePeekBtn.hidden = false;
+        rolePeekBtn.setAttribute('aria-pressed', isRolePeeked ? 'true' : 'false');
+        const isEvil = cachedSelfRole.faction === 'Evil' || cachedSelfRole.is_alpha_converted;
+        rolePeekBtn.classList.toggle('is-revealed', isRolePeeked);
+        rolePeekBtn.classList.toggle('is-evil', isEvil);
+        if (isRolePeeked) {
+            const statusSuffix = cachedSelfRole.participation_status === 'eliminated' ? ' • Eliminated' : '';
+            rolePeekLabel.textContent = `${cachedSelfRole.role_name} (${isEvil ? 'Evil' : cachedSelfRole.faction || 'Good'})${statusSuffix}`;
+        } else {
+            rolePeekLabel.textContent = 'Tap to Peek Role';
         }
-        const diffSecs = Math.max(0, Math.ceil((serverDeadlineMs - Date.now()) / 1000));
-        countdownEl.textContent = formatClock(diffSecs);
+    }
 
-        // When client reaches 0s, trigger an immediate sync so the server advances & returns the next phase
-        if (diffSecs === 0 && !inFlightState && !document.hidden) {
-            if (mayorClaimBtn) {
+    if (mayorClaimBtn) {
         mayorClaimBtn.addEventListener('click', async () => {
             mayorClaimBtn.disabled = true;
             errorBox.hidden = true;
@@ -144,11 +258,101 @@ export function initWerewolfPlayStage() {
         });
     }
 
-    fetchState();
+    function updateCountdownDisplay() {
+        if (isPaused) {
+            timerLabel.textContent = 'Paused';
+            countdownEl.textContent = formatClock(pausedRemainingSeconds);
+            if (countdownPill) countdownPill.classList.remove('is-urgent');
+            return;
+        }
+        timerLabel.textContent = 'Time';
+        if (serverDeadlineMs === null) {
+            countdownEl.textContent = '--:--';
+            if (countdownPill) countdownPill.classList.remove('is-urgent');
+            return;
+        }
+        const diffSecs = Math.max(0, Math.ceil((serverDeadlineMs - Date.now()) / 1000));
+        countdownEl.textContent = formatClock(diffSecs);
+        if (countdownPill) {
+            countdownPill.classList.toggle('is-urgent', diffSecs > 0 && diffSecs <= 10);
+        }
+
+        // Trigger sync at 0s with 3-second cooldown so we NEVER spam the server every 500ms
+        const nowMs = Date.now();
+        if (diffSecs === 0 && !inFlightState && !document.hidden && nowMs - lastZeroSyncAt >= 3000) {
+            lastZeroSyncAt = nowMs;
+            fetchState();
         }
     }
 
-    function renderActionControls(privateTurn) {
+    function syncSelectedOptionClasses() {
+        if (!actionControls) return;
+        actionControls.querySelectorAll('.ww-target-option').forEach((label) => {
+            const input = label.querySelector('input');
+            label.classList.toggle('is-selected', Boolean(input && input.checked));
+        });
+    }
+
+    function buildActionRenderKey(room, privateTurn) {
+        const mode = privateTurn.action_mode || '';
+        const payload = privateTurn.action_payload || {};
+        const targets = Array.isArray(payload.eligible_targets)
+            ? payload.eligible_targets.map((t) => `${t.id}:${t.nickname}`).join(',')
+            : '';
+        const poisonTargets = Array.isArray(payload.poison_targets)
+            ? payload.poison_targets.map((t) => `${t.id}:${t.nickname}`).join(',')
+            : '';
+        const victimId = payload.pending_victim ? payload.pending_victim.id : '';
+        return [
+            room.current_phase || '',
+            room.current_round || 0,
+            mode,
+            payload.attempt || 1,
+            payload.has_voted ? '1' : '0',
+            payload.heal_potion_used ? '1' : '0',
+            payload.poison_potion_used ? '1' : '0',
+            victimId,
+            targets,
+            poisonTargets,
+        ].join('|');
+    }
+
+    function captureCurrentSelection() {
+        if (!actionControls) return null;
+        const checkedRadios = Array.from(actionControls.querySelectorAll('input[type="radio"]:checked')).map((el) => ({
+            name: el.name,
+            value: el.value,
+        }));
+        const checkedBoxes = Array.from(actionControls.querySelectorAll('input[type="checkbox"]:checked')).map((el) => ({
+            name: el.name,
+            value: el.value,
+        }));
+        const selectEl = actionControls.querySelector('#ww-witch-poison-target');
+        return {
+            radios: checkedRadios,
+            boxes: checkedBoxes,
+            witchPoisonValue: selectEl ? selectEl.value : '',
+        };
+    }
+
+    function restoreSelection(saved) {
+        if (!actionControls || !saved) return;
+        saved.radios.forEach(({ name, value }) => {
+            const el = actionControls.querySelector(`input[type="radio"][name="${name}"][value="${value}"]`);
+            if (el) el.checked = true;
+        });
+        saved.boxes.forEach(({ name, value }) => {
+            const el = actionControls.querySelector(`input[type="checkbox"][name="${name}"][value="${value}"]`);
+            if (el) el.checked = true;
+        });
+        if (saved.witchPoisonValue) {
+            const selectEl = actionControls.querySelector('#ww-witch-poison-target');
+            if (selectEl) selectEl.value = saved.witchPoisonValue;
+        }
+        syncSelectedOptionClasses();
+    }
+
+    function renderActionControls(room, privateTurn) {
         if (!actionControls) return;
         const mode = privateTurn.action_mode;
         const payload = privateTurn.action_payload || {};
@@ -156,10 +360,22 @@ export function initWerewolfPlayStage() {
         if (!mode) {
             actionControls.hidden = true;
             actionControls.innerHTML = '';
+            lastActionRenderKey = null;
             return;
         }
 
+        const renderKey = buildActionRenderKey(room, privateTurn);
+        if (renderKey === lastActionRenderKey) {
+            // Identical phase/targets/attempt — DO NOT wipe DOM so user's radio selection stays intact!
+            actionControls.hidden = false;
+            return;
+        }
+
+        const previousSelection = captureCurrentSelection();
+        lastActionRenderKey = renderKey;
         actionControls.hidden = false;
+
+        const themeCfg = ACTION_THEME_CONFIG[mode] || {};
 
         if (mode === 'werewolf_vote') {
             if (payload.has_voted) {
@@ -178,17 +394,24 @@ export function initWerewolfPlayStage() {
                     (t) => `
                     <label class="ww-target-option">
                         <input type="radio" name="ww_werewolf_target" value="${t.id}">
-                        <span>${t.nickname.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>
+                        <span>${escapeHtml(t.nickname)}</span>
                     </label>`
                 )
                 .join('');
 
+            const btnText = themeCfg.submitLabel ? themeCfg.submitLabel(payload.attempt || 1) : `Submit Target Vote (Attempt #${payload.attempt || 1})`;
+
             actionControls.innerHTML = `
                 <div class="ww-target-grid">${optionsHtml}</div>
                 <button type="button" class="button button-primary ww-action-btn" id="btn-ww-submit-wolf-vote" style="margin-top: 12px;">
-                    Submit Target Vote (Attempt #${payload.attempt || 1})
+                    ${escapeHtml(btnText)}
                 </button>
             `;
+
+            actionControls.querySelectorAll('input[name="ww_werewolf_target"]').forEach((input) => {
+                input.addEventListener('change', syncSelectedOptionClasses);
+            });
+            restoreSelection(previousSelection);
 
             const submitBtn = document.getElementById('btn-ww-submit-wolf-vote');
             submitBtn.addEventListener('click', async () => {
@@ -230,7 +453,7 @@ export function initWerewolfPlayStage() {
 
         if (mode === 'alpha_decision') {
             const victim = payload.pending_victim;
-            const victimName = victim ? victim.nickname.replace(/</g, '&lt;').replace(/>/g, '&gt;') : 'Unknown';
+            const victimName = victim ? escapeHtml(victim.nickname) : 'Unknown';
             actionControls.innerHTML = `
                 <div class="ww-alpha-victim-banner">Selected Victim: <strong>${victimName}</strong></div>
                 <div class="ww-alpha-btn-row">
@@ -285,7 +508,7 @@ export function initWerewolfPlayStage() {
                     (t) => `
                     <label class="ww-target-option">
                         <input type="checkbox" name="ww_cupid_lover" value="${t.id}">
-                        <span>${t.nickname.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>
+                        <span>${escapeHtml(t.nickname)}</span>
                     </label>`
                 )
                 .join('');
@@ -295,6 +518,11 @@ export function initWerewolfPlayStage() {
                     Bind Two Lovers
                 </button>
             `;
+            actionControls.querySelectorAll('input[name="ww_cupid_lover"]').forEach((input) => {
+                input.addEventListener('change', syncSelectedOptionClasses);
+            });
+            restoreSelection(previousSelection);
+
             const btn = document.getElementById('btn-ww-submit-cupid');
             btn.addEventListener('click', async () => {
                 const checked = Array.from(actionControls.querySelectorAll('input[name="ww_cupid_lover"]:checked'));
@@ -338,7 +566,7 @@ export function initWerewolfPlayStage() {
 
         if (mode === 'doctor_protect' || mode === 'seer_inspect' || mode === 'sorcerer_inspect' || mode === 'day_vote' || mode === 'hunter_retaliation') {
             if (payload.has_voted) {
-                actionControls.innerHTML = `<div class="ww-action-submitted">Your vote for Attempt #${payload.attempt || 1} has been submitted.</div>`;
+                actionControls.innerHTML = `<div class="ww-action-submitted">Your selection for Attempt #${payload.attempt || 1} has been locked in. Waiting for other players...</div>`;
                 return;
             }
             const urlMap = {
@@ -354,16 +582,23 @@ export function initWerewolfPlayStage() {
                     (t) => `
                     <label class="ww-target-option">
                         <input type="radio" name="ww_role_target" value="${t.id}">
-                        <span>${t.nickname.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>
+                        <span>${escapeHtml(t.nickname)}</span>
                     </label>`
                 )
                 .join('');
+            const btnText = themeCfg.submitLabel ? themeCfg.submitLabel(payload.attempt || 1) : `Submit Selection (Attempt #${payload.attempt || 1})`;
+
             actionControls.innerHTML = `
                 <div class="ww-target-grid">${optionsHtml}</div>
                 <button type="button" class="button button-primary ww-action-btn" id="btn-ww-submit-role-target" style="margin-top: 12px;">
-                    Submit Selection (Attempt #${payload.attempt || 1})
+                    ${escapeHtml(btnText)}
                 </button>
             `;
+            actionControls.querySelectorAll('input[name="ww_role_target"]').forEach((input) => {
+                input.addEventListener('change', syncSelectedOptionClasses);
+            });
+            restoreSelection(previousSelection);
+
             const btn = document.getElementById('btn-ww-submit-role-target');
             btn.addEventListener('click', async () => {
                 const selected = actionControls.querySelector('input[name="ww_role_target"]:checked');
@@ -408,20 +643,21 @@ export function initWerewolfPlayStage() {
             const victim = payload.pending_victim;
             const poisonTargets = Array.isArray(payload.poison_targets) ? payload.poison_targets : [];
             const poisonOptions = poisonTargets
-                .map((t) => `<option value="${t.id}">${t.nickname.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</option>`)
+                .map((t) => `<option value="${t.id}">${escapeHtml(t.nickname)}</option>`)
                 .join('');
 
             actionControls.innerHTML = `
                 <div class="ww-alpha-victim-banner">
                     Heal Potion: <strong>${healStatus}</strong> &bull; Death Potion: <strong>${poisonStatus}</strong>
-                    ${victim ? `<br>Tonight's victim: <strong>${victim.nickname.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</strong>` : ''}
+                    ${victim ? `<br>Tonight's victim: <strong>${escapeHtml(victim.nickname)}</strong>` : ''}
                 </div>
                 <div class="ww-alpha-btn-row">
                     ${victim && !payload.heal_potion_used ? '<button type="button" class="button button-primary ww-action-btn" id="btn-ww-witch-heal">Use Heal Potion</button>' : ''}
-                    ${!payload.poison_potion_used && poisonTargets.length > 0 ? `<select id="ww-witch-poison-target" class="ww-number-input" style="max-width: 200px;"><option value="">Select target to poison</option>${poisonOptions}</select><button type="button" class="button button-primary ww-action-btn" id="btn-ww-witch-poison">Use Death Potion</button>` : ''}
+                    ${!payload.poison_potion_used && poisonTargets.length > 0 ? `<select id="ww-witch-poison-target" class="ww-number-input" style="max-width: 220px;"><option value="">Select target to poison</option>${poisonOptions}</select><button type="button" class="button button-primary ww-action-btn" id="btn-ww-witch-poison">Use Death Potion</button>` : ''}
                     <button type="button" class="button button-secondary ww-action-btn ww-action-btn--outline" id="btn-ww-witch-skip">Skip Tonight</button>
                 </div>
             `;
+            restoreSelection(previousSelection);
 
             const sendWitch = async (choice, targetId = null) => {
                 errorBox.hidden = true;
@@ -476,7 +712,7 @@ export function initWerewolfPlayStage() {
                     (t) => `
                     <label class="ww-target-option">
                         <input type="radio" name="ww_witch_day_target" value="${t.id}">
-                        <span>${t.nickname.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>
+                        <span>${escapeHtml(t.nickname)}</span>
                     </label>`
                 )
                 .join('');
@@ -487,6 +723,10 @@ export function initWerewolfPlayStage() {
                     <button type="button" class="button button-secondary ww-action-btn ww-action-btn--outline" id="btn-ww-witch-day-skip">Skip</button>
                 </div>
             `;
+            actionControls.querySelectorAll('input[name="ww_witch_day_target"]').forEach((input) => {
+                input.addEventListener('change', syncSelectedOptionClasses);
+            });
+            restoreSelection(previousSelection);
 
             const sendDayWitch = async (skip, targetId = null) => {
                 errorBox.hidden = true;
@@ -537,6 +777,17 @@ export function initWerewolfPlayStage() {
         connBadge.textContent = 'Connected';
         errorBox.hidden = true;
 
+        if (data.self) {
+            cachedSelfRole = data.self;
+            updateRolePeekDisplay();
+        }
+
+        // Phase mood & role-specific spotlight theme
+        shell.dataset.phaseMood = getPhaseMood(room.current_phase);
+        if (phaseEyebrow) {
+            phaseEyebrow.textContent = getPhaseEyebrow(room.current_phase, room.status);
+        }
+
         if (convNotice && conversionBox) {
             conversionBox.hidden = false;
             conversionTitle.textContent = convNotice.title || '';
@@ -564,7 +815,7 @@ export function initWerewolfPlayStage() {
         if (announcementsBox && Array.isArray(data.public_announcements) && data.public_announcements.length > 0) {
             announcementsBox.hidden = false;
             announcementsBox.innerHTML = data.public_announcements
-                .map((a) => `<p>${String(a.message || '').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>`)
+                .map((a) => `<p>${escapeHtml(a.message || '')}</p>`)
                 .join('');
         } else if (announcementsBox) {
             announcementsBox.hidden = true;
@@ -572,7 +823,7 @@ export function initWerewolfPlayStage() {
         }
 
         if (mayorBox) {
-            mayorBox.hidden = !data.can_claim_mayor;
+            mayorBox.hidden = !Boolean(data.can_claim_mayor);
         }
 
         if (victoryBox && data.game_result) {
@@ -595,13 +846,12 @@ export function initWerewolfPlayStage() {
             if (victoryParticipants && Array.isArray(gr.participants)) {
                 victoryParticipants.innerHTML = gr.participants
                     .map((p) => {
-                        const safeName = String(p.nickname || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
                         const statusLabel = p.participation_status === 'alive' ? 'Alive' : 'Eliminated';
-                        return `<li>${safeName} — ${statusLabel}</li>`;
+                        return `<li>${escapeHtml(p.nickname || '')} — ${statusLabel}</li>`;
                     })
                     .join('');
             }
-            if (timerLabel) timerLabel.textContent = 'Match Completed';
+            if (timerLabel) timerLabel.textContent = 'Done';
             if (countdownEl) countdownEl.textContent = '00:00';
         } else if (victoryBox) {
             victoryBox.hidden = true;
@@ -611,10 +861,10 @@ export function initWerewolfPlayStage() {
             dayResultsBox.hidden = false;
             const dr = data.day_results;
             dayResultsSummary.textContent = dr.selected_candidate_nickname
-                ? `Selected for elimination (pending S11 resolution): ${dr.selected_candidate_nickname}`
+                ? `Selected for elimination: ${dr.selected_candidate_nickname}`
                 : 'No candidate selected (abstention).';
             dayResultsList.innerHTML = (dr.vote_totals || [])
-                .map((row) => `<li>${String(row.nickname || '').replace(/</g, '&lt;').replace(/>/g, '&gt;')}: ${row.votes} vote(s)</li>`)
+                .map((row) => `<li>${escapeHtml(row.nickname || '')}: ${row.votes} vote(s)</li>`)
                 .join('');
         } else if (dayResultsBox) {
             dayResultsBox.hidden = true;
@@ -637,19 +887,25 @@ export function initWerewolfPlayStage() {
         publicDesc.textContent = narration.description || '';
 
         if (privateTurn.is_active_for_me && privateTurn.prompt) {
+            const themeCfg = ACTION_THEME_CONFIG[privateTurn.action_mode] || {};
+            shell.dataset.activeTheme = themeCfg.theme || 'day_vote';
             privateBox.hidden = false;
+            if (turnKicker) turnKicker.textContent = themeCfg.kicker || 'YOUR TURN';
+            if (turnHeadline) turnHeadline.textContent = themeCfg.headline || 'Take Action';
             privatePrompt.textContent = privateTurn.prompt;
-            renderActionControls(privateTurn);
+            renderActionControls(room, privateTurn);
         } else {
+            delete shell.dataset.activeTheme;
             privateBox.hidden = true;
             privatePrompt.textContent = '';
+            lastActionRenderKey = null;
             if (actionControls) {
                 actionControls.hidden = true;
                 actionControls.innerHTML = '';
             }
         }
 
-        const nextPollMs = Math.max(2, Number.parseInt(room.poll_seconds || '4', 10)) * 1000;
+        const nextPollMs = Math.max(3, Number.parseInt(room.poll_seconds || '4', 10)) * 1000;
         if (nextPollMs !== currentPollMs) {
             currentPollMs = nextPollMs;
             restartPollTimer();
@@ -666,7 +922,7 @@ export function initWerewolfPlayStage() {
         try {
             const res = await fetch(stateUrl, {
                 headers: {
-                    'Accept': 'application/json',
+                    Accept: 'application/json',
                     'X-Werewolf-Device-Token': deviceToken,
                 },
             });
@@ -694,7 +950,7 @@ export function initWerewolfPlayStage() {
             await fetch(heartbeatUrl, {
                 method: 'POST',
                 headers: {
-                    'Accept': 'application/json',
+                    Accept: 'application/json',
                     'X-CSRF-TOKEN': getCsrfToken(),
                     'X-Werewolf-Device-Token': deviceToken,
                 },
@@ -740,72 +996,12 @@ export function initWerewolfPlayStage() {
             stopTimers();
         } else {
             sendHeartbeat();
-            if (mayorClaimBtn) {
-        mayorClaimBtn.addEventListener('click', async () => {
-            mayorClaimBtn.disabled = true;
-            errorBox.hidden = true;
-            try {
-                const res = await fetch(mayorClaimUrl, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        Accept: 'application/json',
-                        'X-CSRF-TOKEN': getCsrfToken(),
-                        'X-Werewolf-Device-Token': deviceToken,
-                    },
-                });
-                const data = await res.json().catch(() => ({}));
-                if (!res.ok || !data.success) {
-                    errorBox.hidden = false;
-                    errorBox.textContent = data.message || 'Unable to claim Mayor identity.';
-                    mayorClaimBtn.disabled = false;
-                    return;
-                }
-                applyState(data);
-            } catch {
-                errorBox.hidden = false;
-                errorBox.textContent = 'Network error while claiming Mayor identity.';
-                mayorClaimBtn.disabled = false;
-            }
-        });
-    }
-
-    fetchState();
+            fetchState();
             startTimers();
         }
     });
 
     window.addEventListener('pagehide', stopTimers);
-
-    if (mayorClaimBtn) {
-        mayorClaimBtn.addEventListener('click', async () => {
-            mayorClaimBtn.disabled = true;
-            errorBox.hidden = true;
-            try {
-                const res = await fetch(mayorClaimUrl, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        Accept: 'application/json',
-                        'X-CSRF-TOKEN': getCsrfToken(),
-                        'X-Werewolf-Device-Token': deviceToken,
-                    },
-                });
-                const data = await res.json().catch(() => ({}));
-                if (!res.ok || !data.success) {
-                    errorBox.hidden = false;
-                    errorBox.textContent = data.message || 'Unable to claim Mayor identity.';
-                    mayorClaimBtn.disabled = false;
-                    return;
-                }
-                applyState(data);
-            } catch {
-                errorBox.hidden = false;
-                errorBox.textContent = 'Network error while claiming Mayor identity.';
-                mayorClaimBtn.disabled = false;
-            }
-        });
-    }
 
     fetchState();
     sendHeartbeat();

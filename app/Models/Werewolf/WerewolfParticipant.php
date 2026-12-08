@@ -30,6 +30,7 @@ class WerewolfParticipant extends Model
         'nickname',
         'device_token_hash',
         'participant_type',
+        'is_bot',
         'connection_status',
         'participation_status',
         'current_faction',
@@ -55,6 +56,7 @@ class WerewolfParticipant extends Model
     ];
 
     protected $casts = [
+        'is_bot' => 'boolean',
         'is_alpha_converted' => 'boolean',
         'converted_at' => 'datetime',
         'joined_at' => 'datetime',
@@ -127,6 +129,7 @@ class WerewolfParticipant extends Model
             'id' => (int) $this->id,
             'nickname' => $this->nickname,
             'participant_type' => $this->participant_type,
+            'is_bot' => (bool) $this->is_bot,
             'connection_status' => $this->connection_status,
             'participation_status' => $this->participation_status,
             'current_faction' => $this->current_faction,

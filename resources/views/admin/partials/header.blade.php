@@ -23,7 +23,7 @@
             <a href="{{ route('admin.members') }}" class="admin-nav-item {{ request()->routeIs('admin.members*') ? 'active' : '' }}">Members</a>
         @endif
         @if($admin && $admin->hasPermission('games'))
-            <a href="{{ route('admin.games') }}" class="admin-nav-item {{ request()->routeIs('admin.games*') ? 'active' : '' }}">Games</a>
+            <a href="{{ route('admin.games') }}" class="admin-nav-item {{ request()->routeIs('admin.games*', 'werewolf.admin.*', 'undercover.admin.*') ? 'active' : '' }}">Games</a>
         @endif
         @if($admin && $admin->hasPermission('birthday_wishes'))
             <a href="{{ route('admin.birthday-wishes') }}" class="admin-nav-item {{ request()->routeIs('admin.birthday-wishes*') ? 'active' : '' }}">Birthday Wishes</a>

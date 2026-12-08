@@ -2,6 +2,17 @@
    UNDERCOVER — Responsive Guidelines
    ========================================================================== */
 
+.uc-page {
+    box-sizing: border-box;
+    overflow-x: clip;
+}
+
+@media (max-width: 1023px) {
+    .uc-role-grid--3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 @media (max-width: 767px) {
     .uc-container {
         padding: var(--uc-space-4) var(--uc-space-3);

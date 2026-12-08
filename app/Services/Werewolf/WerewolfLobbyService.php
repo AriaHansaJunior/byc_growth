@@ -11,8 +11,9 @@ use Illuminate\Validation\ValidationException;
 
 class WerewolfLobbyService
 {
-    public const HEARTBEAT_INTERVAL_SECONDS = 10;
-    public const DISCONNECT_TIMEOUT_SECONDS = 30;
+    public const HEARTBEAT_INTERVAL_SECONDS = 12;
+    public const DISCONNECT_TIMEOUT_SECONDS = 60;
+    public const ACTIVITY_TOUCH_THROTTLE_SECONDS = 10;
     public const MEMBER_WAITING_POLL_SECONDS = 5;
     public const ADMIN_LOBBY_POLL_SECONDS = 3;
     public const MAX_NICKNAME_LENGTH = 24;
@@ -210,7 +211,7 @@ class WerewolfLobbyService
     /**
      * Resolve an authenticated guest participant inside a room by raw device token.
      */
-    public function resolveParticipant(string $roomCode, ?string $rawDeviceToken): ?array
+    public function resolveParticipant(string $roomCode, ?string $rawDeviceToken, bool $touchActivity = true): ?array
     {
         if (preg_match('/^\d{6}$/', $roomCode) !== 1 || !is_string($rawDeviceToken) || trim($rawDeviceToken) === '') {
             return null;
@@ -226,6 +227,10 @@ class WerewolfLobbyService
             return null;
         }
 
+        if ($touchActivity) {
+            $this->touchParticipantActivity($room, $participant);
+        }
+
         return [
             'room' => $room,
             'participant' => $participant,
@@ -233,11 +238,48 @@ class WerewolfLobbyService
     }
 
     /**
+     * Lightweight throttled activity touch so active polling / voting never falsely disconnects a player.
+     */
+    public function touchParticipantActivity(WerewolfRoom $room, WerewolfParticipant $participant): void
+    {
+        $wasDisconnected = $participant->connection_status === WerewolfParticipant::CONN_DISCONNECTED;
+        $needsTouch = $wasDisconnected
+            || $participant->last_activity_at === null
+            || $participant->last_activity_at->diffInSeconds(now()) >= self::ACTIVITY_TOUCH_THROTTLE_SECONDS;
+
+        if (!$needsTouch) {
+            return;
+        }
+
+        $participant->connection_status = WerewolfParticipant::CONN_CONNECTED;
+        $participant->last_activity_at = now();
+        $participant->disconnected_at = null;
+        $participant->save();
+
+        if ($wasDisconnected) {
+            $room->state_version = ((int) $room->state_version) + 1;
+            $room->save();
+
+            $this->eventLogger->log(
+                $room,
+                'participant_reconnected',
+                $room->current_phase ?? 'lobby',
+                (int) $room->current_round,
+                WerewolfEventLog::VISIBILITY_ADMIN_ONLY,
+                $participant,
+                null,
+                null,
+                ['nickname' => $participant->nickname]
+            );
+        }
+    }
+
+    /**
      * Record a lightweight heartbeat for a participant and transition disconnected -> connected when returning.
      */
     public function recordHeartbeat(string $roomCode, string $rawDeviceToken): ?array
     {
-        $resolved = $this->resolveParticipant($roomCode, $rawDeviceToken);
+        $resolved = $this->resolveParticipant($roomCode, $rawDeviceToken, false);
         if ($resolved === null) {
             return null;
         }
@@ -306,6 +348,7 @@ class WerewolfLobbyService
         $cutoff = now()->subSeconds(self::DISCONNECT_TIMEOUT_SECONDS);
 
         $staleParticipants = WerewolfParticipant::where('room_id', $room->id)
+            ->where('is_bot', false)
             ->where('connection_status', WerewolfParticipant::CONN_CONNECTED)
             ->where(function ($query) use ($cutoff) {
                 $query->where('last_activity_at', '<', $cutoff)
@@ -367,7 +410,7 @@ class WerewolfLobbyService
         }
 
         $recentNotices = WerewolfEventLog::where('room_id', $room->id)
-            ->whereIn('event_type', ['participant_disconnected', 'participant_reconnected', 'participant_kicked', 'moderator_forced_elimination'])
+            ->whereIn('event_type', ['participant_disconnected', 'participant_reconnected', 'participant_kicked', 'bots_added', 'moderator_forced_elimination'])
             ->orderByDesc('occurred_at')
             ->orderByDesc('id')
             ->limit(6)
@@ -378,6 +421,7 @@ class WerewolfLobbyService
                     'participant_disconnected' => "{$nick} is disconnected. Waiting for reconnection...",
                     'participant_reconnected' => "{$nick} reconnected.",
                     'participant_kicked' => "{$nick} was removed from the waiting lobby.",
+                    'bots_added' => 'Added ' . (int) ($log->metadata['added_count'] ?? 1) . ' bot player(s) to the lobby.',
                     'moderator_forced_elimination' => "{$nick} was eliminated by the moderator.",
                     default => $log->event_type,
                 };
@@ -429,6 +473,7 @@ class WerewolfLobbyService
                 'available_slots' => max(0, (int) $room->player_capacity - $playerCount),
                 'spectators_count' => $spectatorCount,
                 'can_start' => $room->status === WerewolfRoom::STATUS_WAITING && $playerCount === (int) $room->player_capacity,
+                'role_distribution' => $room->role_distribution ?? [],
                 'state_version' => (int) $room->state_version,
             ],
             'moderator' => $room->status === WerewolfRoom::STATUS_ACTIVE

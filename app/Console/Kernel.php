@@ -15,6 +15,10 @@ class Kernel extends ConsoleKernel
         $schedule->command('werewolf:cleanup-rooms')
             ->dailyAt('03:00')
             ->withoutOverlapping();
+
+        $schedule->command('undercover:cleanup-rooms')
+            ->everyFiveMinutes()
+            ->withoutOverlapping();
     }
 
     /**

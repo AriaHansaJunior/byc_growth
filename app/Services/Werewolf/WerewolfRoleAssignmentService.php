@@ -67,28 +67,84 @@ class WerewolfRoleAssignmentService
                 ]);
             }
 
-            // Expand role distribution into a flat list
-            $rolePool = [];
+            // Separate humans and bots to enforce strict humans > bots on every special role
+            $humans = $players->where('is_bot', false)->values()->all();
+            $bots = $players->where('is_bot', true)->values()->all();
+            $humans = $this->secureShuffle($humans);
+            $bots = $this->secureShuffle($bots);
+
+            /** @var WerewolfBotService $botService */
+            $botService = app(WerewolfBotService::class);
+            $minHumansRequired = $botService->minimumHumansRequired($validated['role_distribution']);
+            if (count($humans) < $minHumansRequired) {
+                throw ValidationException::withMessages([
+                    'room' => [
+                        "At least {$minHumansRequired} human player(s) are required for the configured special roles (currently " . count($humans) . ' human(s)). Add more humans or reduce special roles.',
+                    ],
+                ]);
+            }
+
+            // 1. Build mandatory-human special role slots + bot-eligible remaining pool
+            $mandatoryHumanRoles = [];
+            $botEligibleRoles = [];
             foreach ($validated['role_distribution'] as $roleKey => $count) {
-                for ($i = 0; $i < (int) $count; $i++) {
-                    $rolePool[] = $roleKey;
+                $slotCount = (int) $count;
+                if ($slotCount <= 0) {
+                    continue;
+                }
+                if ($roleKey === 'villager') {
+                    for ($i = 0; $i < $slotCount; $i++) {
+                        $botEligibleRoles[] = 'villager';
+                    }
+                    continue;
+                }
+
+                $maxBots = $botService->maxBotsAllowedForRole($roleKey, $slotCount);
+                $minHumans = $slotCount - $maxBots;
+                for ($i = 0; $i < $minHumans; $i++) {
+                    $mandatoryHumanRoles[] = $roleKey;
+                }
+                for ($i = 0; $i < $maxBots; $i++) {
+                    $botEligibleRoles[] = $roleKey;
                 }
             }
 
-            // Cryptographically secure Fisher-Yates shuffle
-            $rolePool = $this->secureShuffle($rolePool);
+            $mandatoryHumanRoles = $this->secureShuffle($mandatoryHumanRoles);
+            $botEligibleRoles = $this->secureShuffle($botEligibleRoles);
 
-            $playersList = $players->values()->all();
-            foreach ($playersList as $index => $player) {
+            // 2. Assign mandatory human special roles to randomly shuffled humans
+            $assignmentsMap = [];
+            $humanIdx = 0;
+            foreach ($mandatoryHumanRoles as $roleKey) {
+                $assignmentsMap[] = ['player' => $humans[$humanIdx], 'role' => $roleKey];
+                $humanIdx++;
+            }
+
+            // 3. Mix remaining humans + all bots randomly over the bot-eligible pool (villagers + allowed extra special slots)
+            $remainingParticipants = array_merge(array_slice($humans, $humanIdx), $bots);
+            $remainingParticipants = $this->secureShuffle($remainingParticipants);
+
+            foreach ($remainingParticipants as $index => $player) {
+                $assignmentsMap[] = ['player' => $player, 'role' => $botEligibleRoles[$index]];
+            }
+
+            foreach ($assignmentsMap as $entry) {
                 /** @var WerewolfParticipant $player */
-                $roleKey = $rolePool[$index];
+                $player = $entry['player'];
+                $roleKey = $entry['role'];
                 $faction = in_array($roleKey, WerewolfRoleTemplateService::EVIL_FACTION_ROLES, true)
                     ? 'evil'
                     : 'good';
 
                 $roleState = $this->buildInitialRoleState($roleKey);
 
-                $this->participantRepository->assignRole($player, $roleKey, $faction, $roleState);
+                $assignment = $this->participantRepository->assignRole($player, $roleKey, $faction, $roleState);
+
+                // Auto-confirm bot role cards so bots never stall Role Reveal
+                if ($player->is_bot) {
+                    $assignment->revealed_confirmed_at = now();
+                    $assignment->save();
+                }
 
                 $player->current_faction = $faction;
                 $player->save();
@@ -101,6 +157,9 @@ class WerewolfRoleAssignmentService
             $lockedRoom->joined_players_count = $players->count();
             $lockedRoom->state_version = ((int) $lockedRoom->state_version) + 1;
             $lockedRoom->save();
+
+            // If every player already confirmed (e.g. edge case), advance automatically
+            $this->tryCompleteRoleRevealPhase($lockedRoom);
 
             $this->eventLogger->log(
                 $lockedRoom,

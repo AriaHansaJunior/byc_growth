@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\Werewolf\WerewolfParticipant;
 use App\Models\Werewolf\WerewolfRoom;
+use App\Services\Werewolf\WerewolfBotService;
 use App\Services\Werewolf\WerewolfGuideCatalog;
 use App\Services\Werewolf\WerewolfLobbyService;
 use App\Services\Werewolf\WerewolfModeratorService;
@@ -28,7 +29,8 @@ class WerewolfAdminController extends Controller
         protected WerewolfRoomCreationService $roomCreationService,
         protected WerewolfLobbyService $lobbyService,
         protected WerewolfRoleAssignmentService $roleAssignmentService,
-        protected WerewolfModeratorService $moderatorService
+        protected WerewolfModeratorService $moderatorService,
+        protected WerewolfBotService $botService
     ) {
     }
 
@@ -169,6 +171,30 @@ class WerewolfAdminController extends Controller
         return redirect()
             ->route('werewolf.admin.rooms.lobby', $room)
             ->with('status', $result['message']);
+    }
+
+    /**
+     * Add one or more Bot players to a waiting Werewolf room.
+     */
+    public function addBots(Request $request, WerewolfRoom $room): JsonResponse|RedirectResponse
+    {
+        $count = (int) $request->input('bot_count', 1);
+        $result = $this->botService->addBots($room, $count);
+        $message = $result['expanded_by'] > 0
+            ? "Added {$count} bot(s) and expanded capacity by {$result['expanded_by']} (+{$result['expanded_by']} Villager)."
+            : "Added {$count} bot(s) to the lobby.";
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => $message,
+                'snapshot' => $this->lobbyService->getAdminLobbySnapshot($result['room']),
+            ]);
+        }
+
+        return redirect()
+            ->route('werewolf.admin.rooms.lobby', $result['room'])
+            ->with('status', $message);
     }
 
     /**

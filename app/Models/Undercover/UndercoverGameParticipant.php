@@ -20,12 +20,14 @@ class UndercoverGameParticipant extends Model
         'elimination_cause',
         'elimination_round',
         'is_ghost_voter',
+        'card_confirmed_at',
     ];
 
     protected $casts = [
         'eliminated_at' => 'datetime',
         'elimination_round' => 'integer',
         'is_ghost_voter' => 'boolean',
+        'card_confirmed_at' => 'datetime',
     ];
 
     public function game(): BelongsTo

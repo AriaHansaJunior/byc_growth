@@ -14,6 +14,8 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\BirthdayController;
 use App\Http\Controllers\GameCenter\Undercover\UndercoverAdminController;
 use App\Http\Controllers\GameCenter\Undercover\UndercoverMemberController;
+use App\Http\Controllers\GameCenter\Undercover\UndercoverRoomController;
+use App\Http\Controllers\GameCenter\Undercover\UndercoverWordPairController;
 use App\Http\Controllers\GameCenter\Werewolf\WerewolfAdminController;
 use App\Http\Controllers\GameCenter\Werewolf\WerewolfMemberController;
 use App\Http\Controllers\GameController;
@@ -62,6 +64,54 @@ Route::middleware('deny.admin')->group(function () {
     // Undercover Isolated Member / Guest Module
     Route::get('/game-center/undercover', [UndercoverMemberController::class, 'index'])->name('undercover.member.index');
     Route::get('/game-center/undercover/roles', [UndercoverMemberController::class, 'roles'])->name('undercover.member.roles');
+    Route::post('/game-center/undercover/join', [UndercoverMemberController::class, 'join'])
+        ->middleware('throttle:undercover-join')
+        ->name('undercover.member.join');
+    Route::get('/game-center/undercover/rooms/{roomCode}/lobby', [UndercoverMemberController::class, 'lobby'])
+        ->where('roomCode', '[0-9]{6}')
+        ->name('undercover.member.lobby');
+    Route::get('/game-center/undercover/rooms/{roomCode}/lobby/state', [UndercoverMemberController::class, 'lobbyState'])
+        ->where('roomCode', '[0-9]{6}')
+        ->middleware('throttle:undercover-token')
+        ->name('undercover.member.lobby-state');
+    Route::post('/game-center/undercover/rooms/{roomCode}/heartbeat', [UndercoverMemberController::class, 'heartbeat'])
+        ->where('roomCode', '[0-9]{6}')
+        ->middleware('throttle:undercover-token')
+        ->name('undercover.member.heartbeat');
+    Route::post('/game-center/undercover/rooms/{roomCode}/leave', [UndercoverMemberController::class, 'leave'])
+        ->where('roomCode', '[0-9]{6}')
+        ->middleware('throttle:undercover-token')
+        ->name('undercover.member.leave');
+    Route::get('/game-center/undercover/rooms/{roomCode}/card', [UndercoverMemberController::class, 'card'])
+        ->where('roomCode', '[0-9]{6}')
+        ->name('undercover.member.card');
+    Route::get('/game-center/undercover/rooms/{roomCode}/my-card', [UndercoverMemberController::class, 'myCard'])
+        ->where('roomCode', '[0-9]{6}')
+        ->middleware('throttle:undercover-token')
+        ->name('undercover.member.my-card');
+    Route::post('/game-center/undercover/rooms/{roomCode}/my-card/confirm', [UndercoverMemberController::class, 'confirmMyCard'])
+        ->where('roomCode', '[0-9]{6}')
+        ->middleware('throttle:undercover-token')
+        ->name('undercover.member.my-card.confirm');
+    Route::get('/game-center/undercover/rooms/{roomCode}/play', [UndercoverMemberController::class, 'play'])
+        ->where('roomCode', '[0-9]{6}')
+        ->name('undercover.member.play');
+    Route::get('/game-center/undercover/rooms/{roomCode}/play/state', [UndercoverMemberController::class, 'playState'])
+        ->where('roomCode', '[0-9]{6}')
+        ->middleware('throttle:undercover-token')
+        ->name('undercover.member.play-state');
+    Route::post('/game-center/undercover/rooms/{roomCode}/vote', [UndercoverMemberController::class, 'submitVote'])
+        ->where('roomCode', '[0-9]{6}')
+        ->middleware('throttle:undercover-token')
+        ->name('undercover.member.vote');
+    Route::post('/game-center/undercover/rooms/{roomCode}/revenger/retaliate', [UndercoverMemberController::class, 'submitRevengerTarget'])
+        ->where('roomCode', '[0-9]{6}')
+        ->middleware('throttle:undercover-token')
+        ->name('undercover.member.revenger.retaliate');
+    Route::post('/game-center/undercover/rooms/{roomCode}/mr-white/guess', [UndercoverMemberController::class, 'submitMrWhiteGuess'])
+        ->where('roomCode', '[0-9]{6}')
+        ->middleware('throttle:undercover-token')
+        ->name('undercover.member.mr-white.guess');
 
     // Werewolf Isolated Member / Guest Module
     Route::get('/game-center/werewolf', [WerewolfMemberController::class, 'index'])->name('werewolf.member.index');
@@ -303,6 +353,8 @@ Route::middleware(['auth:admin', 'admin'])->group(function () {
         Route::delete('/admin/games/werewolf/rooms/{room}', [WerewolfAdminController::class, 'destroyLobby'])->name('werewolf.admin.rooms.destroy');
         Route::get('/admin/games/werewolf/rooms/{room}/lobby/status', [WerewolfAdminController::class, 'lobbyStatus'])->name('werewolf.admin.rooms.lobby-status');
         Route::post('/admin/games/werewolf/rooms/{room}/participants/{participant}/kick', [WerewolfAdminController::class, 'kickParticipant'])->name('werewolf.admin.rooms.kick');
+        Route::post('/admin/games/werewolf/rooms/{room}/bots', [WerewolfAdminController::class, 'addBots'])->name('werewolf.admin.rooms.add-bots');
+        Route::get('/admin/games/werewolf/rooms/{room}/start', fn (\App\Models\Werewolf\WerewolfRoom $room) => redirect()->route('werewolf.admin.rooms.lobby', $room));
         Route::post('/admin/games/werewolf/rooms/{room}/start', [WerewolfAdminController::class, 'startGame'])->name('werewolf.admin.rooms.start');
         Route::post('/admin/games/werewolf/rooms/{room}/pause', [WerewolfAdminController::class, 'pauseGame'])->name('werewolf.admin.rooms.pause');
         Route::post('/admin/games/werewolf/rooms/{room}/resume', [WerewolfAdminController::class, 'resumeGame'])->name('werewolf.admin.rooms.resume');
@@ -313,5 +365,30 @@ Route::middleware(['auth:admin', 'admin'])->group(function () {
     // Undercover Isolated Admin Host Module
     Route::middleware('admin.permission:games')->group(function () {
         Route::get('/admin/games/undercover', [UndercoverAdminController::class, 'index'])->name('undercover.admin.index');
+        Route::get('/admin/games/undercover/word-pairs', [UndercoverWordPairController::class, 'index'])->name('undercover.admin.word-pairs.index');
+        Route::post('/admin/games/undercover/word-pairs', [UndercoverWordPairController::class, 'store'])->name('undercover.admin.word-pairs.store');
+        Route::put('/admin/games/undercover/word-pairs/{wordPair}', [UndercoverWordPairController::class, 'update'])->name('undercover.admin.word-pairs.update');
+        Route::patch('/admin/games/undercover/word-pairs/{wordPair}/toggle', [UndercoverWordPairController::class, 'toggleStatus'])->name('undercover.admin.word-pairs.toggle');
+        Route::get('/admin/games/undercover/rooms/create', [UndercoverRoomController::class, 'create'])->name('undercover.admin.rooms.create');
+        Route::post('/admin/games/undercover/rooms/preview-random-word', [UndercoverRoomController::class, 'previewRandomWordPair'])->name('undercover.admin.rooms.preview-random-word');
+        Route::post('/admin/games/undercover/rooms', [UndercoverRoomController::class, 'store'])->name('undercover.admin.rooms.store');
+        Route::get('/admin/games/undercover/rooms/{room}/created', [UndercoverRoomController::class, 'created'])->name('undercover.admin.rooms.created');
+        Route::get('/admin/games/undercover/rooms/{room}/lobby', [UndercoverRoomController::class, 'lobby'])->name('undercover.admin.rooms.lobby');
+        Route::get('/admin/games/undercover/rooms/{room}/lobby/status', [UndercoverRoomController::class, 'lobbyStatus'])->name('undercover.admin.rooms.lobby-status');
+        Route::post('/admin/games/undercover/rooms/{room}/players/{player}/kick', [UndercoverRoomController::class, 'kickPlayer'])->name('undercover.admin.rooms.kick');
+        Route::post('/admin/games/undercover/rooms/{room}/bots', [UndercoverRoomController::class, 'addBots'])->name('undercover.admin.rooms.add-bots');
+        Route::get('/admin/games/undercover/rooms/{room}/start', fn (\App\Models\Undercover\UndercoverRoom $room) => redirect()->route('undercover.admin.rooms.lobby', $room));
+        Route::post('/admin/games/undercover/rooms/{room}/start', [UndercoverRoomController::class, 'startGame'])->name('undercover.admin.rooms.start');
+        Route::post('/admin/games/undercover/rooms/{room}/rounds/start', [UndercoverRoomController::class, 'startRound'])->name('undercover.admin.rooms.rounds.start');
+        Route::post('/admin/games/undercover/rooms/{room}/rounds/complete-turn', [UndercoverRoomController::class, 'completeClueTurn'])->name('undercover.admin.rooms.rounds.complete-turn');
+        Route::post('/admin/games/undercover/rooms/{room}/rounds/end-clue', [UndercoverRoomController::class, 'endCluePhase'])->name('undercover.admin.rooms.rounds.end-clue');
+        Route::post('/admin/games/undercover/rooms/{room}/rounds/start-discussion', [UndercoverRoomController::class, 'startDiscussion'])->name('undercover.admin.rooms.rounds.start-discussion');
+        Route::post('/admin/games/undercover/rooms/{room}/rounds/end-discussion', [UndercoverRoomController::class, 'endDiscussion'])->name('undercover.admin.rooms.rounds.end-discussion');
+        Route::post('/admin/games/undercover/rooms/{room}/voting/start', [UndercoverRoomController::class, 'startVoting'])->name('undercover.admin.rooms.voting.start');
+        Route::post('/admin/games/undercover/rooms/{room}/voting/close', [UndercoverRoomController::class, 'closeVoting'])->name('undercover.admin.rooms.voting.close');
+        Route::post('/admin/games/undercover/rooms/{room}/eliminations/resolve', [UndercoverRoomController::class, 'resolveElimination'])->name('undercover.admin.rooms.eliminations.resolve');
+        Route::post('/admin/games/undercover/rooms/{room}/victory/evaluate', [UndercoverRoomController::class, 'evaluateVictory'])->name('undercover.admin.rooms.victory.evaluate');
+        Route::post('/admin/games/undercover/rooms/{room}/scoring/finalize', [UndercoverRoomController::class, 'finalizeScoring'])->name('undercover.admin.rooms.scoring.finalize');
+        Route::post('/admin/games/undercover/rooms/{room}/close', [UndercoverRoomController::class, 'closeRoom'])->name('undercover.admin.rooms.close');
     });
 });

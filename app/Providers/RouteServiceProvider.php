@@ -49,6 +49,14 @@ class RouteServiceProvider extends ServiceProvider
             return Limit::perMinute(20)->by($request->ip());
         });
 
+        RateLimiter::for('undercover-join', function (Request $request) {
+            return Limit::perMinute(20)->by($request->ip());
+        });
+
+        RateLimiter::for('undercover-token', function (Request $request) {
+            return Limit::perMinute(120)->by($request->ip());
+        });
+
         RateLimiter::for('werewolf-token', function (Request $request) {
             $token = (string) $request->header('X-Werewolf-Device-Token', '');
             return Limit::perMinute(90)->by($token . '|' . $request->ip());

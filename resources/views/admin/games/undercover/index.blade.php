@@ -36,25 +36,25 @@
         {{-- Planned Host Entry Points (Coming in S4 & S5) --}}
         <section class="uc-role-grid--3">
             <article class="uc-panel">
-                <span class="uc-badge uc-badge--amber">Coming in S5</span>
+                <span class="uc-badge uc-badge--amber">S5 Ready</span>
                 <h3 class="uc-card-title" style="margin-top: 0.75rem;">Create Room &amp; Setup</h3>
                 <p class="uc-body-text" style="margin: 0.4rem 0 1rem;">
-                    Create a multi-game room with a 6-digit code, role distribution, and special modifiers.
+                    Create a multi-game room with a 6-digit code, role distribution, special modifiers, and Word Pair snapshot.
                 </p>
-                <button type="button" class="uc-btn uc-btn--primary" disabled aria-disabled="true">
-                    Create Room (Coming Soon)
-                </button>
+                <a href="{{ route('undercover.admin.rooms.create') }}" class="uc-btn uc-btn--primary" id="btn-uc-admin-create-room">
+                    Create Room
+                </a>
             </article>
 
             <article class="uc-panel">
-                <span class="uc-badge uc-badge--teal">Coming in S4</span>
+                <span class="uc-badge uc-badge--teal">S4 Ready</span>
                 <h3 class="uc-card-title" style="margin-top: 0.75rem;">Word Pair Management</h3>
                 <p class="uc-body-text" style="margin: 0.4rem 0 1rem;">
-                    Browse built-in word pairs by difficulty or create custom Civilian &amp; Undercover pairs.
+                    Browse built-in Indonesian word pairs by difficulty or create and manage custom Civilian &amp; Undercover pairs.
                 </p>
-                <button type="button" class="uc-btn uc-btn--secondary" disabled aria-disabled="true">
-                    Manage Word Pairs (Coming Soon)
-                </button>
+                <a href="{{ route('undercover.admin.word-pairs.index') }}" class="uc-btn uc-btn--teal" id="btn-uc-admin-word-pairs">
+                    Manage Word Pairs
+                </a>
             </article>
 
             <article class="uc-panel">

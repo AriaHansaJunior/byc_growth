@@ -4,9 +4,13 @@
 
 @section('content')
 <div class="ww-page ww-theme">
-    <div class="ww-top-nav" style="justify-content: flex-end;">
+    <div class="ww-top-nav ww-play-top-bar">
+        <button type="button" class="ww-role-peek-btn" id="btn-ww-role-peek" hidden aria-pressed="false">
+            <span class="ww-role-peek-dot" aria-hidden="true"></span>
+            <span id="ww-role-peek-label">Tap to Peek Role</span>
+        </button>
         <a href="{{ route('werewolf.member.role-reveal', ['roomCode' => $roomCode]) }}" class="button button-ghost ww-nav-action">
-            View My Role Card
+            Role Card
         </a>
     </div>
 
@@ -29,88 +33,96 @@
         data-witch-day-poison-url="{{ route('werewolf.member.actions.witch-day-poison', ['roomCode' => $roomCode]) }}"
         data-heartbeat-seconds="{{ $heartbeatIntervalSeconds }}"
     >
-        <div class="ww-hero-badge-row" style="justify-content: center;">
+        {{-- Compact Status Strip --}}
+        <div class="ww-hero-badge-row ww-play-meta-strip">
             <span class="ww-badge">Room {{ $roomCode }}</span>
             <span class="ww-badge ww-badge--maroon" id="ww-play-round-badge">Round 1</span>
             <span class="ww-conn-pill is-connecting" id="ww-play-conn-badge">Connecting...</span>
         </div>
 
-        <div class="ww-countdown-ring">
-            <span class="ww-countdown-label" id="ww-play-timer-label">Time Remaining</span>
-            <strong class="ww-countdown-value" id="ww-play-countdown">--:--</strong>
-        </div>
-
-        {{-- Paused Banner --}}
-        <div class="ww-paused-banner" id="ww-play-paused-banner" hidden role="status">
-            <strong>Game Paused by Moderator</strong>
-            <span>Please wait quietly until the host resumes the match.</span>
-        </div>
-
-        {{-- Public General Narration (Identical across all devices) --}}
-        <div class="ww-narration-box" id="ww-play-public-box">
+        {{-- Phase Spotlight + Timer Header --}}
+        <div class="ww-stage-header-card" id="ww-play-public-box">
+            <div class="ww-stage-phase-row">
+                <span class="ww-phase-eyebrow" id="ww-play-phase-eyebrow">SYNCING PHASE</span>
+                <div class="ww-countdown-pill" id="ww-play-countdown-pill">
+                    <span class="ww-countdown-label" id="ww-play-timer-label">Time</span>
+                    <strong class="ww-countdown-value" id="ww-play-countdown">--:--</strong>
+                </div>
+            </div>
             <h1 class="ww-narration-title" id="ww-play-public-title">Synchronizing...</h1>
             <p class="ww-narration-desc" id="ww-play-public-desc">
                 Connecting to the moderator engine...
             </p>
         </div>
 
-        {{-- Public Announcements (e.g. Mayor Claim) --}}
-        <div class="ww-conversion-notice" id="ww-play-announcements" hidden role="status"></div>
-
-        {{-- Game Completion / Winner Banner (Public-safe, no private role/Lovers leaks) --}}
-        <div class="ww-private-turn-box" id="ww-play-victory-box" hidden role="region" aria-label="Match Result">
-            <span class="ww-badge ww-badge--maroon" id="ww-play-victory-badge">Match Completed</span>
-            <h2 id="ww-play-victory-title" style="margin: 8px 0 6px; color: #f4f7ee;"></h2>
-            <p id="ww-play-victory-desc" style="margin: 0 0 12px;"></p>
-            <div id="ww-play-victory-meta" style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 10px;"></div>
-            <ul id="ww-play-victory-participants" style="margin: 0; padding-left: 18px; color: #f4f7ee;"></ul>
+        {{-- Paused Banner (Strictly hidden unless paused) --}}
+        <div class="ww-paused-banner" id="ww-play-paused-banner" hidden role="status">
+            <strong>Game Paused by Moderator</strong>
+            <span>Please wait quietly until the host resumes the match.</span>
         </div>
 
-        {{-- Mayor Private Claim Box (Shown ONLY to unclaimed living Mayor during Day) --}}
-        <div class="ww-private-turn-box" id="ww-play-mayor-box" hidden>
-            <span class="ww-badge">Mayor Privilege</span>
-            <p>Your hidden vote counts as 2. You may reveal your Mayor title once to raise your vote weight to 3.</p>
-            <button type="button" class="button button-primary ww-action-btn" id="btn-ww-mayor-claim">
-                Reveal Mayor Identity (3 Votes)
-            </button>
-        </div>
+        {{-- Inline Error Box --}}
+        <div id="ww-play-error" class="ww-config-errors" hidden role="alert"></div>
 
-        {{-- Daytime Voting Results Summary (Sorted highest to lowest, no voter identities) --}}
-        <div class="ww-private-turn-box" id="ww-play-day-results" hidden>
-            <span class="ww-badge">Voting Result</span>
-            <p id="ww-play-day-results-summary"></p>
-            <ul id="ww-play-day-results-list" style="margin: 0; padding-left: 18px; color: #f4f7ee;"></ul>
-        </div>
-
-        {{-- Private Conversion Notification (Only shown to converted player or pack members) --}}
-        <div class="ww-conversion-notice" id="ww-play-conversion-notice" hidden role="status">
-            <strong id="ww-play-conversion-title"></strong>
-            <p id="ww-play-conversion-msg"></p>
-        </div>
-
-        {{-- Private Lover Notification (Partner nickname only) --}}
-        <div class="ww-conversion-notice" id="ww-play-lover-notice" hidden role="status">
-            <strong>Lovers Bond</strong>
-            <p id="ww-play-lover-msg"></p>
-        </div>
-
-        {{-- Private Seer / Sorcerer Result Banner --}}
-        <div class="ww-conversion-notice" id="ww-play-inspection-notice" hidden role="status">
-            <strong id="ww-play-inspection-title"></strong>
-            <p id="ww-play-inspection-msg"></p>
-        </div>
-
-        {{-- Private Active-Role Box (Populated ONLY when current turn belongs to this device's role) --}}
-        <div class="ww-private-turn-box" id="ww-play-private-box" hidden>
-            <span class="ww-badge">Your Turn</span>
-            <p id="ww-play-private-prompt"></p>
+        {{-- PRIORITY TOP SLOT: Active Role Action / Voting Panel (Immediately visible on mobile without scrolling!) --}}
+        <div class="ww-private-turn-box ww-active-turn-spotlight" id="ww-play-private-box" hidden>
+            <div class="ww-turn-header">
+                <span class="ww-turn-kicker" id="ww-play-turn-kicker">YOUR TURN</span>
+                <span class="ww-turn-pulse-dot" aria-hidden="true"></span>
+            </div>
+            <h2 class="ww-turn-headline" id="ww-play-turn-headline">Take Action</h2>
+            <p class="ww-turn-prompt" id="ww-play-private-prompt"></p>
             <div id="ww-play-action-controls" class="ww-action-controls" hidden></div>
             <small class="ww-private-turn-note" id="ww-play-private-note">
                 Keep your screen private from other players.
             </small>
         </div>
 
-        <div id="ww-play-error" class="ww-config-errors" hidden role="alert"></div>
+        {{-- Game Completion / Winner Banner (Strictly hidden until match ends) --}}
+        <div class="ww-private-turn-box ww-victory-box" id="ww-play-victory-box" hidden role="region" aria-label="Match Result">
+            <span class="ww-badge ww-badge--maroon" id="ww-play-victory-badge">Match Completed</span>
+            <h2 id="ww-play-victory-title" class="ww-victory-title"></h2>
+            <p id="ww-play-victory-desc" class="ww-victory-desc"></p>
+            <div id="ww-play-victory-meta" class="ww-victory-meta"></div>
+            <ul id="ww-play-victory-participants" class="ww-victory-list"></ul>
+        </div>
+
+        {{-- Mayor Private Claim Box (Strictly hidden unless this player is unclaimed living Mayor during Day) --}}
+        <div class="ww-private-turn-box ww-mayor-box" id="ww-play-mayor-box" hidden>
+            <span class="ww-badge">Mayor Privilege</span>
+            <p>Your hidden vote counts as 2. Reveal your Mayor title once to permanently raise your vote weight to 3.</p>
+            <button type="button" class="button button-primary ww-action-btn" id="btn-ww-mayor-claim">
+                Reveal Mayor Identity (3 Votes)
+            </button>
+        </div>
+
+        {{-- Private Seer / Sorcerer Result Banner --}}
+        <div class="ww-conversion-notice ww-notice--inspection" id="ww-play-inspection-notice" hidden role="status">
+            <strong id="ww-play-inspection-title"></strong>
+            <p id="ww-play-inspection-msg"></p>
+        </div>
+
+        {{-- Private Conversion Notification --}}
+        <div class="ww-conversion-notice" id="ww-play-conversion-notice" hidden role="status">
+            <strong id="ww-play-conversion-title"></strong>
+            <p id="ww-play-conversion-msg"></p>
+        </div>
+
+        {{-- Private Lover Notification --}}
+        <div class="ww-conversion-notice ww-notice--lovers" id="ww-play-lover-notice" hidden role="status">
+            <strong>Lovers Bond</strong>
+            <p id="ww-play-lover-msg"></p>
+        </div>
+
+        {{-- Public Announcements (Elimination / Mayor Claim) --}}
+        <div class="ww-conversion-notice ww-notice--public" id="ww-play-announcements" hidden role="status"></div>
+
+        {{-- Daytime Voting Results Summary --}}
+        <div class="ww-private-turn-box ww-results-box" id="ww-play-day-results" hidden>
+            <span class="ww-badge">Voting Result</span>
+            <p id="ww-play-day-results-summary"></p>
+            <ul id="ww-play-day-results-list" class="ww-victory-list"></ul>
+        </div>
     </section>
 </div>
 @endsection

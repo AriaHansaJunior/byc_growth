@@ -16,6 +16,7 @@ class UndercoverRoomPlayer extends Model
         'room_id',
         'user_id',
         'nickname',
+        'is_bot',
         'device_token_hash',
         'participation_status',
         'joined_at',
@@ -28,6 +29,7 @@ class UndercoverRoomPlayer extends Model
     ];
 
     protected $casts = [
+        'is_bot' => 'boolean',
         'joined_at' => 'datetime',
         'last_activity_at' => 'datetime',
         'left_at' => 'datetime',

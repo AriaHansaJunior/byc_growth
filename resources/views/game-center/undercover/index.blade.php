@@ -3,7 +3,7 @@
 @section('title', 'UNDERCOVER — BYC Growth Game Center')
 
 @section('content')
-<div class="uc-page uc-theme" style="max-width: 980px; margin: 0 auto; padding: 18px 0 40px;">
+<div class="uc-page uc-theme" style="max-width: 980px; margin: 0 auto; padding: 18px 16px 40px;">
     <div style="display: flex; flex-direction: column; gap: 22px;">
         {{-- Hero Card (Clean, concise, adapted from Werewolf layout) --}}
         <section class="uc-hero-banner">
@@ -31,36 +31,96 @@
             </div>
         </section>
 
-        {{-- Room Join Entry Point (Placeholder until S6) --}}
+        {{-- Room Join Entry Point --}}
         <section class="uc-panel" aria-label="Join Undercover Room">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.15rem;">
-                <div>
-                    <span class="uc-eyebrow">ENTER ROOM</span>
-                    <h2 class="uc-section-title" style="margin-top: 0.25rem;">Join an Undercover Room</h2>
-                    <p class="uc-body-text" style="margin-top: 0.25rem;">
-                        Enter the 6-digit code shared by your Host and choose your room nickname.
-                    </p>
-                </div>
-                <span class="uc-badge uc-badge--amber">Room Joining Coming Soon</span>
+            <div style="margin-bottom: 1.15rem;">
+                <span class="uc-eyebrow">ENTER ROOM</span>
+                <h2 class="uc-section-title" style="margin-top: 0.25rem;">Join an Undercover Room</h2>
+                <p class="uc-body-text" style="margin-top: 0.25rem;">
+                    Enter the 6-digit code shared by your Host and choose your room nickname.
+                </p>
             </div>
 
-            <div style="display: grid; grid-template-columns: minmax(170px, 240px) 1fr; gap: 0.9rem;">
-                <div>
-                    <label for="uc-preview-room-code" class="uc-caption" style="display: block; font-weight: 700; margin-bottom: 0.35rem;">6-Digit Room Code</label>
-                    <input id="uc-preview-room-code" type="text" maxlength="6" placeholder="000000" disabled class="uc-input" style="font-family: var(--uc-font-mono); letter-spacing: 0.18em; text-align: center;">
+            <form id="uc-join-room-form" action="{{ route('undercover.member.join') }}" method="POST" novalidate>
+                @csrf
+                <div class="uc-join-grid">
+                    <div>
+                        <label for="uc-join-room-code" class="uc-caption" style="display: block; font-weight: 700; margin-bottom: 0.35rem;">6-Digit Room Code</label>
+                        <input id="uc-join-room-code" name="room_code" type="text" inputmode="numeric" autocomplete="off" maxlength="6" pattern="\d{6}" placeholder="000000" required class="uc-input" style="font-family: var(--uc-font-mono); letter-spacing: 0.18em; text-align: center;">
+                    </div>
+                    <div>
+                        <label for="uc-join-nickname" class="uc-caption" style="display: block; font-weight: 700; margin-bottom: 0.35rem;">Your Nickname (Max 24 chars)</label>
+                        <input id="uc-join-nickname" name="nickname" type="text" maxlength="24" autocomplete="nickname" placeholder="Enter your nickname" required class="uc-input">
+                    </div>
                 </div>
-                <div>
-                    <label for="uc-preview-nickname" class="uc-caption" style="display: block; font-weight: 700; margin-bottom: 0.35rem;">Your Nickname (Max 24 chars)</label>
-                    <input id="uc-preview-nickname" type="text" maxlength="24" placeholder="Enter your nickname" disabled class="uc-input">
-                </div>
-            </div>
 
-            <div style="margin-top: 1rem;">
-                <button type="button" class="uc-btn uc-btn--primary" disabled aria-disabled="true">
-                    Join Room (Coming Soon)
-                </button>
-            </div>
+                <div id="uc-join-error" hidden role="alert" style="margin-top: 0.9rem; padding: 0.75rem 1rem; border-radius: 10px; background: var(--uc-rose-soft); border: 1px solid var(--uc-rose-border); color: #6E232B; font-size: 0.88rem;"></div>
+
+                <div style="margin-top: 1rem;">
+                    <button type="submit" id="btn-uc-join-room" class="uc-btn uc-btn--teal">
+                        Join Room
+                    </button>
+                </div>
+            </form>
         </section>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('uc-join-room-form');
+    const codeInput = document.getElementById('uc-join-room-code');
+    const nickInput = document.getElementById('uc-join-nickname');
+    const errorBox = document.getElementById('uc-join-error');
+    const submitBtn = document.getElementById('btn-uc-join-room');
+
+    form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        errorBox.hidden = true;
+        errorBox.textContent = '';
+
+        const roomCode = codeInput.value.trim();
+        const nickname = nickInput.value.trim();
+        const existingToken = roomCode ? localStorage.getItem('uc_device_token_' + roomCode) : null;
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Joining...';
+
+        try {
+            const headers = {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+            };
+            if (existingToken) {
+                headers['X-Undercover-Token'] = existingToken;
+            }
+
+            const res = await fetch(form.action, {
+                method: 'POST',
+                headers: headers,
+                body: JSON.stringify({ room_code: roomCode, nickname: nickname })
+            });
+
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                const firstErr = data.errors ? Object.values(data.errors).flat()[0] : (data.message || 'Gagal bergabung ke Room.');
+                errorBox.textContent = firstErr;
+                errorBox.hidden = false;
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Join Room';
+                return;
+            }
+
+            localStorage.setItem('uc_device_token_' + data.room_code, data.device_token);
+            window.location.href = data.redirect_url;
+        } catch (err) {
+            errorBox.textContent = 'Terjadi gangguan koneksi. Silakan coba lagi.';
+            errorBox.hidden = false;
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Join Room';
+        }
+    });
+});
+</script>
 @endsection

@@ -132,13 +132,14 @@
 /* Inputs & Join Grid */
 .uc-join-grid {
     display: grid;
-    grid-template-columns: minmax(180px, 1fr) minmax(220px, 1.3fr) auto;
-    gap: 0.85rem;
+    grid-template-columns: minmax(170px, 240px) minmax(0, 1fr);
+    gap: 0.9rem;
     align-items: end;
 }
 
 .uc-input {
     width: 100%;
+    box-sizing: border-box;
     height: 44px;
     padding: 0 0.9rem;
     border-radius: var(--uc-radius-md);

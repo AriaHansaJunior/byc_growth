@@ -24,7 +24,7 @@ All Undercover tables use the `undercover_` prefix on local MySQL (`byc_growth`,
 | 4 | `undercover_word_pairs` | `UndercoverWordPair` | Built-in (`built_in`) & Host (`custom`) Indonesian word pairs (`easy`/`medium`/`hard`) |
 | 5 | `undercover_games` | `UndercoverGame` | Individual Game inside a Room, immutable word & configuration snapshots |
 | 6 | `undercover_game_role_configs` | `UndercoverGameRoleConfig` | Normalized per-Game base role and special modifier quantities |
-| 7 | `undercover_game_participants` | `UndercoverGameParticipant` | Per-Game snapshot of participating Room players, alive/eliminated state, `is_ghost_voter` |
+| 7 | `undercover_game_participants` | `UndercoverGameParticipant` | Per-Game snapshot of participating Room players, alive/eliminated state, `is_ghost_voter`, `card_confirmed_at` (added in S7 migration `000018`) |
 | 8 | `undercover_role_assignments` | `UndercoverRoleAssignment` | Secret base role, optional single `special_role` modifier, and `assigned_word` |
 | 9 | `undercover_lovers` | `UndercoverLover` | Single Lovers pair per Game linking two distinct participants |
 | 10 | `undercover_rounds` | `UndercoverRound` | Round number, phase, `speaking_order` snapshot, `voting_attempt` |

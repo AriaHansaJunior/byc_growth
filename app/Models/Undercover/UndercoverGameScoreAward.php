@@ -19,6 +19,7 @@ class UndercoverGameScoreAward extends Model
         'joy_fool_bonus',
         'total_points',
         'result_type',
+        'award_classification',
         'awarded_at',
         'created_at',
     ];
