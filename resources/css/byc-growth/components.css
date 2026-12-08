@@ -505,8 +505,41 @@ nav[role="navigation"] {
   justify-content: space-between !important;
   gap: 14px !important;
   flex-wrap: wrap !important;
-  padding: 18px 0 !important;
+  padding: 12px 0 !important;
   font-family: 'DM Sans', 'Manrope', -apple-system, sans-serif !important;
+}
+
+nav[role="navigation"] > div:first-child {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  gap: 12px !important;
+}
+
+nav[role="navigation"] > div:last-child {
+  display: none !important;
+}
+
+@media (min-width: 640px) {
+  nav[role="navigation"] > div:first-child {
+    display: none !important;
+  }
+
+  nav[role="navigation"] > div:last-child {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    flex-wrap: wrap !important;
+    gap: 12px !important;
+  }
+}
+
+nav[role="navigation"] svg {
+  width: 16px !important;
+  height: 16px !important;
+  display: block !important;
 }
 
 nav[role="navigation"] p,
@@ -522,7 +555,7 @@ nav[role="navigation"] .font-medium {
   font-weight: 800 !important;
 }
 
-nav[role="navigation"] .relative.inline-flex,
+nav[role="navigation"] .relative.inline-flex.shadow-sm,
 .pagination {
   display: inline-flex !important;
   align-items: center !important;
@@ -562,6 +595,7 @@ nav[role="navigation"] a:hover,
 }
 
 nav[role="navigation"] span[aria-current="page"] > span,
+nav[role="navigation"] span[aria-current="page"] > span.relative,
 nav[role="navigation"] .z-10,
 .pagination li.active span {
   background: var(--forest, #224229) !important;

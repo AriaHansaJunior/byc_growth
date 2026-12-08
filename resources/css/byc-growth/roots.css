@@ -12,6 +12,7 @@
 .mobile-nav-link,
 .nav-login-btn,
 .final-return-btn,
+.uc-btn,
 [data-roots],
 .activity-card,
 .gc-card,
@@ -189,6 +190,7 @@
 .mobile-nav-link:active:not(.active) .root-tendril-main,
 .nav-login-btn:hover:not(.active) .root-tendril-main,
 .final-return-btn:hover:not(.active) .root-tendril-main,
+.uc-btn:hover:not(.active):not(:disabled) .root-tendril-main,
 [data-roots]:hover:not(.active):not(:disabled) .root-tendril-main {
   stroke: #3d6a45;
   stroke-dashoffset: 0;
@@ -203,6 +205,7 @@
 .mobile-nav-link:active:not(.active) .root-tendril-sub,
 .nav-login-btn:hover:not(.active) .root-tendril-sub,
 .final-return-btn:hover:not(.active) .root-tendril-sub,
+.uc-btn:hover:not(.active):not(:disabled) .root-tendril-sub,
 [data-roots]:hover:not(.active):not(:disabled) .root-tendril-sub {
   stroke: #528359;
   stroke-dashoffset: 0;
@@ -217,21 +220,28 @@
 .mobile-nav-link:active:not(.active) .root-leaf-bud,
 .nav-login-btn:hover:not(.active) .root-leaf-bud,
 .final-return-btn:hover:not(.active) .root-leaf-bud,
+.uc-btn:hover:not(.active):not(:disabled) .root-leaf-bud,
 [data-roots]:hover:not(.active):not(:disabled) .root-leaf-bud {
   transform: scale(1);
   opacity: 1;
   fill: #88aa38;
 }
 
-/* Primary Dark Green Buttons: Lime/Gold Sprouts */
+/* Primary Dark Green / Teal / Navy Buttons: Lime/Gold Sprouts */
 .button-primary:hover:not(.active):not(:disabled) .root-tendril-main,
-.button-primary:hover:not(.active):not(:disabled) .root-tendril-sub {
+.button-primary:hover:not(.active):not(:disabled) .root-tendril-sub,
+.uc-btn--primary:hover:not(.active):not(:disabled) .root-tendril-main,
+.uc-btn--primary:hover:not(.active):not(:disabled) .root-tendril-sub,
+.uc-btn--teal:hover:not(.active):not(:disabled) .root-tendril-main,
+.uc-btn--teal:hover:not(.active):not(:disabled) .root-tendril-sub {
   stroke: #bad259 !important;
   stroke-dashoffset: 0;
   opacity: 1;
 }
 
-.button-primary:hover:not(.active):not(:disabled) .root-leaf-bud {
+.button-primary:hover:not(.active):not(:disabled) .root-leaf-bud,
+.uc-btn--primary:hover:not(.active):not(:disabled) .root-leaf-bud,
+.uc-btn--teal:hover:not(.active):not(:disabled) .root-leaf-bud {
   transform: scale(1);
   opacity: 1;
   fill: #e8f598 !important;
@@ -252,6 +262,8 @@
 .nav-login-btn:not(:hover):not(.active) .root-tendril-sub,
 .final-return-btn:not(:hover):not(.active) .root-tendril-main,
 .final-return-btn:not(:hover):not(.active) .root-tendril-sub,
+.uc-btn:not(:hover):not(.active) .root-tendril-main,
+.uc-btn:not(:hover):not(.active) .root-tendril-sub,
 [data-roots]:not(:hover):not(.active) .root-tendril-main,
 [data-roots]:not(:hover):not(.active) .root-tendril-sub {
   stroke-dashoffset: 45;

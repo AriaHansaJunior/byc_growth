@@ -519,3 +519,113 @@
     background: var(--uc-amber);
     color: var(--uc-navy-deep);
 }
+
+/* Ensure [hidden] is never overridden by inline flex/grid styles inside .uc-page */
+.uc-page [hidden] {
+    display: none !important;
+}
+
+/* Word Pair Selection (Manual Picker + Random Pool) */
+.uc-random-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.85rem;
+    align-items: end;
+}
+
+.uc-word-picker {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.uc-word-picker__filters {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr;
+    gap: 0.85rem;
+    align-items: end;
+}
+
+.uc-word-picker__search-wrap {
+    position: relative;
+}
+
+.uc-word-picker__dropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    max-height: 230px;
+    overflow-y: auto;
+    padding: 0.45rem;
+    border: 1.5px solid var(--uc-teal);
+    border-radius: var(--uc-radius-md);
+    background: var(--uc-surface-card);
+    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14);
+}
+
+.uc-word-picker__empty {
+    padding: 0.75rem 0.85rem;
+    font-size: 0.85rem;
+    color: var(--uc-slate);
+    text-align: center;
+}
+
+.uc-word-picker__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--uc-radius-sm);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--uc-navy-midnight);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.uc-word-picker__item:hover {
+    background: var(--uc-ivory);
+    border-color: var(--uc-border);
+}
+
+.uc-word-picker__item.is-selected {
+    border-color: var(--uc-teal);
+    background: var(--uc-teal-soft);
+}
+
+.uc-word-picker__item-words {
+    font-family: var(--uc-font-display);
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--uc-navy-midnight);
+    line-height: 1.25;
+}
+
+.uc-word-picker__item-meta {
+    font-size: 0.75rem;
+    color: var(--uc-slate);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+    .uc-random-grid,
+    .uc-word-picker__filters {
+        grid-template-columns: 1fr;
+    }
+
+    .uc-word-picker__item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.2rem;
+    }
+}

@@ -14,6 +14,7 @@ export function initRootGrow() {
         '.mobile-nav-link',
         '.nav-login-btn',
         '.final-return-btn',
+        '.uc-btn',
         '[data-roots]'
     ];
 

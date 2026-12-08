@@ -5,11 +5,9 @@
 @section('page-header')
 <div class="admin-page-header">
     <div class="admin-header-title">
-        <span class="eyebrow">UNDERCOVER Host • S5 Setup</span>
+        <span class="eyebrow">UNDERCOVER Host</span>
         <h1>Create Room &amp; Game Configuration</h1>
-        <p>
-            Konfigurasi jumlah pemain, komposisi Base Role, Special Role Modifiers, dan Word Pair untuk Game #1.
-        </p>
+        <p>Configure player count, base roles, special modifiers, and the word pair for Game #1.</p>
     </div>
 </div>
 @endsection
@@ -21,20 +19,18 @@
 
         {{-- Brand Header --}}
         <section class="uc-hero-banner">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-                <div>
-                    <span class="uc-eyebrow">BYC GROWTH PRESENTS • UNDERCOVER</span>
-                    <h2 class="uc-section-title" style="margin-top: 0.25rem;">Setup Room Baru (Non-Player Host)</h2>
-                    <p class="uc-body-text" style="margin-top: 0.35rem;">
-                        Host tidak dihitung sebagai pemain dan tidak menerima kartu kata.
-                    </p>
-                </div>
+            <div>
+                <span class="uc-eyebrow">BYC GROWTH • UNDERCOVER</span>
+                <h2 class="uc-section-title" style="margin-top: 0.25rem;">New Room Setup</h2>
+                <p class="uc-body-text" style="margin-top: 0.35rem;">
+                    The Host moderates the game and does not count toward player capacity.
+                </p>
             </div>
         </section>
 
         @if ($errors->any())
             <div class="uc-panel" style="border-color: var(--uc-rose); background: var(--uc-rose-soft); color: #6E232B;" role="alert">
-                <strong>Konfigurasi tidak valid:</strong>
+                <strong>Invalid configuration:</strong>
                 <ul style="margin: 0.4rem 0 0 1.2rem;">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -48,12 +44,12 @@
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
                 <div>
                     <span class="uc-eyebrow">1 • BASE ROLES</span>
-                    <h3 class="uc-section-title" style="margin-top: 0.2rem;">Jumlah Pemain &amp; Base Role</h3>
+                    <h3 class="uc-section-title" style="margin-top: 0.2rem;">Player Count &amp; Base Roles</h3>
                 </div>
                 <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
                     <span id="uc-base-status-badge" class="uc-badge uc-badge--teal">Valid</span>
                     <button type="button" id="btn-uc-apply-recommended" class="uc-btn uc-btn--secondary" style="min-height: 36px; padding: 0.35rem 0.85rem; font-size: 0.82rem;">
-                        Gunakan Rekomendasi
+                        Use Recommended
                     </button>
                 </div>
             </div>
@@ -77,7 +73,7 @@
                 </div>
             </div>
             <p class="uc-caption" style="margin-top: 0.65rem;">
-                Rekomendasi bersifat saran saja. Admin bebas menyesuaikan komposisi selama Civilian + Undercover + Mr. White = Total Players.
+                Recommendations are optional. Ensure Civilian + Undercover + Mr. White equals Total Players.
             </p>
         </section>
 
@@ -88,7 +84,7 @@
                     <span class="uc-eyebrow" style="color: var(--uc-indigo);">2 • SPECIAL MODIFIERS (MAX 1 PER PLAYER)</span>
                     <h3 class="uc-section-title" style="margin-top: 0.2rem;">Special Role Modifiers</h3>
                 </div>
-                <span id="uc-modifier-slots-badge" class="uc-badge uc-badge--indigo">Slot: 0 / 6 (Sisa: 6)</span>
+                <span id="uc-modifier-slots-badge" class="uc-badge uc-badge--indigo">Slots: 0 / 6 (Remaining: 6)</span>
             </div>
 
             <div class="uc-modifier-grid">
@@ -104,20 +100,20 @@
                 </div>
                 <div class="uc-role-card uc-role-card--lovers">
                     <span class="uc-card-title">Lovers (1 Pair)</span>
-                    <span class="uc-caption">Memakai 2 slot pemain</span>
+                    <span class="uc-caption">Uses 2 player slots</span>
                     <label style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.4rem; cursor: pointer; font-weight: 600;">
                         <input id="uc-mod-lovers" name="lovers_enabled" type="checkbox" value="1" @checked(old('lovers_enabled')) style="width: 18px; height: 18px;">
-                        <span>Aktifkan Lovers</span>
+                        <span>Enable Lovers</span>
                     </label>
                 </div>
                 <div class="uc-role-card uc-role-card--revenger">
                     <label for="uc-mod-revenger" class="uc-card-title">Revenger</label>
-                    <span class="uc-caption">Semua Base Role</span>
+                    <span class="uc-caption">Any Base Role</span>
                     <input id="uc-mod-revenger" name="revenger" type="number" min="0" value="{{ old('revenger', 0) }}" class="uc-input">
                 </div>
                 <div class="uc-role-card uc-role-card--ghost">
                     <label for="uc-mod-ghost" class="uc-card-title">Ghost</label>
-                    <span class="uc-caption">Semua Base Role</span>
+                    <span class="uc-caption">Any Base Role</span>
                     <input id="uc-mod-ghost" name="ghost" type="number" min="0" value="{{ old('ghost', 0) }}" class="uc-input">
                 </div>
             </div>
@@ -125,10 +121,10 @@
             <div id="uc-client-validation-box" hidden style="margin-top: 0.85rem; padding: 0.75rem 1rem; border-radius: 10px; background: var(--uc-rose-soft); border: 1px solid var(--uc-rose-border); color: #6E232B; font-size: 0.88rem;"></div>
         </section>
 
-        {{-- 3. Word Pair Selection (S4 Integration) --}}
+        {{-- 3. Word Pair Selection --}}
         <section class="uc-panel">
-            <span class="uc-eyebrow">3 • WORD PAIR (S4 INTEGRATION)</span>
-            <h3 class="uc-section-title" style="margin: 0.2rem 0 0.85rem;">Pemilihan Pasangan Kata</h3>
+            <span class="uc-eyebrow">3 • WORD PAIR</span>
+            <h3 class="uc-section-title" style="margin: 0.2rem 0 0.85rem;">Word Pair Selection</h3>
 
             <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;">
                 <label style="display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer; font-weight: 700;">
@@ -142,29 +138,73 @@
             </div>
 
             {{-- Manual Panel --}}
-            <div id="uc-manual-word-panel">
-                <label for="uc-word-pair-id" class="uc-caption" style="display: block; font-weight: 700; margin-bottom: 0.35rem;">Pilih Pasangan Kata Aktif</label>
-                <select id="uc-word-pair-id" name="word_pair_id" class="uc-input">
-                    @foreach ($activeWordPairs as $pair)
-                        <option value="{{ $pair->id }}"
-                            data-civ="{{ $pair->civilian_word }}"
-                            data-uc="{{ $pair->undercover_word }}"
-                            data-cat="{{ $pair->category }}"
-                            data-diff="{{ ucfirst($pair->difficulty) }}"
-                            @selected((int) old('word_pair_id') === $pair->id)>
-                            {{ $pair->civilian_word }} vs {{ $pair->undercover_word }} — {{ $pair->category }} ({{ ucfirst($pair->difficulty) }} • {{ $pair->source_type === 'custom' ? 'Custom' : 'Built-in' }})
-                        </option>
-                    @endforeach
-                </select>
+            @php
+                $selectedPairId = (int) old('word_pair_id', $activeWordPairs->first()?->id ?? 0);
+            @endphp
+            <div id="uc-manual-word-panel" @if(old('word_selection_mode', 'manual') !== 'manual') hidden @endif>
+                <input type="hidden" id="uc-word-pair-id" name="word_pair_id" value="{{ $selectedPairId }}">
+                <div class="uc-word-picker" id="uc-word-picker">
+                    <div class="uc-word-picker__filters">
+                        <div class="uc-word-picker__search-wrap">
+                            <label for="uc-manual-search" class="uc-caption" style="display: block; font-weight: 700; margin-bottom: 0.3rem;">Search Word Pair</label>
+                            <input
+                                type="text"
+                                id="uc-manual-search"
+                                class="uc-input"
+                                autocomplete="off"
+                                placeholder="Type word or category to search..."
+                                aria-label="Search word pair"
+                                aria-expanded="false"
+                                aria-controls="uc-manual-picker-list"
+                            >
+                            <div class="uc-word-picker__dropdown" id="uc-manual-picker-list" role="listbox" aria-label="Search Results" hidden>
+                                @foreach ($activeWordPairs as $pair)
+                                    <button
+                                        type="button"
+                                        class="uc-word-picker__item {{ $selectedPairId === $pair->id ? 'is-selected' : '' }}"
+                                        data-id="{{ $pair->id }}"
+                                        data-civ="{{ $pair->civilian_word }}"
+                                        data-uc="{{ $pair->undercover_word }}"
+                                        data-cat="{{ $pair->category }}"
+                                        data-diff="{{ strtolower($pair->difficulty) }}"
+                                        data-diff-label="{{ ucfirst($pair->difficulty) }}"
+                                    >
+                                        <span class="uc-word-picker__item-words">{{ $pair->civilian_word }} vs {{ $pair->undercover_word }}</span>
+                                        <span class="uc-word-picker__item-meta">{{ $pair->category }} &bull; {{ ucfirst($pair->difficulty) }}</span>
+                                    </button>
+                                @endforeach
+                                <div class="uc-word-picker__empty" id="uc-manual-picker-empty" hidden>No matching word pairs found.</div>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="uc-manual-filter-cat" class="uc-caption" style="display: block; font-weight: 700; margin-bottom: 0.3rem;">Category</label>
+                            <select id="uc-manual-filter-cat" class="uc-input" aria-label="Filter category">
+                                <option value="">All Categories</option>
+                                @foreach ($categories as $cat)
+                                    <option value="{{ $cat }}">{{ $cat }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label for="uc-manual-filter-diff" class="uc-caption" style="display: block; font-weight: 700; margin-bottom: 0.3rem;">Difficulty</label>
+                            <select id="uc-manual-filter-diff" class="uc-input" aria-label="Filter difficulty">
+                                <option value="">All Difficulties</option>
+                                <option value="easy">Easy</option>
+                                <option value="medium">Medium</option>
+                                <option value="hard">Hard</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             {{-- Random Panel --}}
-            <div id="uc-random-word-panel" hidden style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.85rem; align-items: end;">
+            <div id="uc-random-word-panel" class="uc-random-grid" @if(old('word_selection_mode', 'manual') === 'manual') hidden @endif>
                 <input type="hidden" name="previewed_word_pair_id" id="uc-previewed-word-pair-id" value="{{ old('previewed_word_pair_id') }}">
                 <div>
-                    <label for="uc-random-category" class="uc-caption" style="display: block; font-weight: 700; margin-bottom: 0.3rem;">Filter Kategori</label>
+                    <label for="uc-random-category" class="uc-caption" style="display: block; font-weight: 700; margin-bottom: 0.3rem;">Filter Category</label>
                     <select id="uc-random-category" name="word_category" class="uc-input">
-                        <option value="">Semua Kategori</option>
+                        <option value="">All Categories</option>
                         @foreach ($categories as $cat)
                             <option value="{{ $cat }}" @selected(old('word_category') === $cat)>{{ $cat }}</option>
                         @endforeach
@@ -173,7 +213,7 @@
                 <div>
                     <label for="uc-random-difficulty" class="uc-caption" style="display: block; font-weight: 700; margin-bottom: 0.3rem;">Filter Difficulty</label>
                     <select id="uc-random-difficulty" name="word_difficulty" class="uc-input">
-                        <option value="">Semua Difficulty</option>
+                        <option value="">All Difficulties</option>
                         <option value="easy" @selected(old('word_difficulty') === 'easy')>Easy</option>
                         <option value="medium" @selected(old('word_difficulty') === 'medium')>Medium</option>
                         <option value="hard" @selected(old('word_difficulty') === 'hard')>Hard</option>
@@ -201,9 +241,9 @@
 
         {{-- Submit --}}
         <div style="display: flex; justify-content: flex-end; gap: 0.75rem; flex-wrap: wrap;">
-            <a href="{{ route('undercover.admin.index') }}" class="uc-btn uc-btn--secondary">Batal</a>
+            <a href="{{ route('undercover.admin.index') }}" class="uc-btn uc-btn--secondary">Cancel</a>
             <button type="submit" id="btn-uc-submit-create-room" class="uc-btn uc-btn--teal">
-                Buat Room &amp; Simpan Konfigurasi
+                Create Room &amp; Save
             </button>
         </div>
     </form>
@@ -237,19 +277,19 @@ document.addEventListener('DOMContentLoaded', function () {
         const ghost = parseInt(ghostInput.value || 0, 10);
 
         const errors = [];
-        if (total < 3) errors.push('Total pemain minimal 3.');
-        if (civ < 2) errors.push('Civilian minimal 2.');
-        if (uc < 1) errors.push('Undercover minimal 1.');
-        if (mw < 0) errors.push('Mr. White tidak boleh negatif.');
-        if (civ + uc + mw !== total) errors.push(`Total role (${civ + uc + mw}) harus sama dengan Total Players (${total}).`);
+        if (total < 3) errors.push('Minimum total players is 3.');
+        if (civ < 2) errors.push('Minimum Civilian count is 2.');
+        if (uc < 1) errors.push('Minimum Undercover count is 1.');
+        if (mw < 0) errors.push('Mr. White cannot be negative.');
+        if (civ + uc + mw !== total) errors.push(`Role sum (${civ + uc + mw}) must equal Total Players (${total}).`);
 
         const usedSlots = jf + mm + lovers + rev + ghost;
         const remaining = total - usedSlots;
-        slotBadge.textContent = `Slot: ${usedSlots} / ${total} (Sisa: ${remaining})`;
+        slotBadge.textContent = `Slots: ${usedSlots} / ${total} (Remaining: ${remaining})`;
 
-        if (jf > civ) errors.push('Joy Fool tidak boleh melebihi Civilian.');
-        if (jf + mm > civ + uc) errors.push('Gabungan Joy Fool + Mr. Meme tidak boleh melebihi Civilian + Undercover.');
-        if (usedSlots > total) errors.push(`Total slot modifier (${usedSlots}) melebihi Total Players (${total}).`);
+        if (jf > civ) errors.push('Joy Fool cannot exceed Civilian count.');
+        if (jf + mm > civ + uc) errors.push('Joy Fool + Mr. Meme cannot exceed Civilian + Undercover.');
+        if (usedSlots > total) errors.push(`Total modifier slots (${usedSlots}) exceed Total Players (${total}).`);
 
         if (errors.length === 0) {
             baseBadge.textContent = `Valid (${total}/${total})`;
@@ -258,7 +298,7 @@ document.addEventListener('DOMContentLoaded', function () {
             errorBox.textContent = '';
             submitBtn.disabled = false;
         } else {
-            baseBadge.textContent = 'Perlu Penyesuaian';
+            baseBadge.textContent = 'Needs Adjustment';
             baseBadge.className = 'uc-badge uc-badge--rose';
             errorBox.hidden = false;
             errorBox.textContent = errors.join(' ');
@@ -270,7 +310,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const n = parseInt(totalInput.value || 6, 10);
         if (n < 3 || n > 12) {
             errorBox.hidden = false;
-            errorBox.textContent = 'Tabel rekomendasi S0 tersedia untuk 3–12 pemain. Untuk 13+ pemain, silakan atur komposisi secara manual.';
+            errorBox.textContent = 'Recommended presets are available for 3–12 players. For 13+ players, please configure roles manually.';
             return;
         }
         let recUc = 1, recMw = 0;
@@ -292,7 +332,11 @@ document.addEventListener('DOMContentLoaded', function () {
     // Word Pair mode switching & preview
     const manualPanel = document.getElementById('uc-manual-word-panel');
     const randomPanel = document.getElementById('uc-random-word-panel');
-    const pairSelect = document.getElementById('uc-word-pair-id');
+    const pairIdInput = document.getElementById('uc-word-pair-id');
+    const pickerList = document.getElementById('uc-manual-picker-list');
+    const manualSearch = document.getElementById('uc-manual-search');
+    const manualFilterCat = document.getElementById('uc-manual-filter-cat');
+    const manualFilterDiff = document.getElementById('uc-manual-filter-diff');
     const previewCiv = document.getElementById('uc-preview-civ');
     const previewUc = document.getElementById('uc-preview-uc');
     const previewMeta = document.getElementById('uc-preview-meta');
@@ -309,31 +353,103 @@ document.addEventListener('DOMContentLoaded', function () {
     randomDiffSelect.addEventListener('change', clearRandomPreview);
 
     function updateManualPreview() {
-        const opt = pairSelect.options[pairSelect.selectedIndex];
-        if (!opt) return;
-        previewCiv.textContent = opt.dataset.civ || '-';
-        previewUc.textContent = opt.dataset.uc || '-';
-        previewMeta.textContent = `Manual • ${opt.dataset.cat} (${opt.dataset.diff})`;
+        const selectedId = pairIdInput.value;
+        const selectedBtn = pickerList?.querySelector(`.uc-word-picker__item[data-id="${selectedId}"]`)
+            || pickerList?.querySelector('.uc-word-picker__item');
+        if (!selectedBtn) return;
+        pairIdInput.value = selectedBtn.dataset.id;
+        pickerList.querySelectorAll('.uc-word-picker__item').forEach((btn) => {
+            btn.classList.toggle('is-selected', btn === selectedBtn);
+        });
+        previewCiv.textContent = selectedBtn.dataset.civ || '-';
+        previewUc.textContent = selectedBtn.dataset.uc || '-';
+        previewMeta.textContent = `Manual • ${selectedBtn.dataset.cat} (${selectedBtn.dataset.diffLabel})`;
         previewNotice.textContent = '';
+    }
+
+    function filterManualPicker() {
+        if (!pickerList) return;
+        const q = (manualSearch?.value || '').trim().toLowerCase();
+        const cat = manualFilterCat?.value || '';
+        const diff = manualFilterDiff?.value || '';
+        let visibleCount = 0;
+        pickerList.querySelectorAll('.uc-word-picker__item').forEach((btn) => {
+            const hay = `${btn.dataset.civ} ${btn.dataset.uc} ${btn.dataset.cat}`.toLowerCase();
+            const okQ = !q || hay.includes(q);
+            const okCat = !cat || btn.dataset.cat === cat;
+            const okDiff = !diff || btn.dataset.diff === diff;
+            const show = okQ && okCat && okDiff;
+            btn.hidden = !show;
+            if (show) visibleCount++;
+        });
+        const emptyEl = document.getElementById('uc-manual-picker-empty');
+        if (emptyEl) emptyEl.hidden = visibleCount > 0;
+    }
+
+    function openPickerDropdown() {
+        if (!pickerList) return;
+        filterManualPicker();
+        pickerList.hidden = false;
+        if (manualSearch) manualSearch.setAttribute('aria-expanded', 'true');
+    }
+
+    function closePickerDropdown() {
+        if (!pickerList) return;
+        pickerList.hidden = true;
+        if (manualSearch) manualSearch.setAttribute('aria-expanded', 'false');
+    }
+
+    if (pickerList) {
+        pickerList.addEventListener('click', function (e) {
+            const btn = e.target.closest('.uc-word-picker__item');
+            if (!btn) return;
+            pairIdInput.value = btn.dataset.id;
+            updateManualPreview();
+            if (manualSearch) {
+                manualSearch.value = `${btn.dataset.civ} vs ${btn.dataset.uc}`;
+            }
+            closePickerDropdown();
+        });
+    }
+    if (manualSearch) {
+        manualSearch.addEventListener('focus', () => {
+            manualSearch.select();
+            openPickerDropdown();
+        });
+        manualSearch.addEventListener('input', openPickerDropdown);
+    }
+    if (manualFilterCat) {
+        manualFilterCat.addEventListener('change', openPickerDropdown);
+    }
+    if (manualFilterDiff) {
+        manualFilterDiff.addEventListener('change', openPickerDropdown);
+    }
+    document.addEventListener('click', function (e) {
+        const picker = document.getElementById('uc-word-picker');
+        if (picker && !picker.contains(e.target)) {
+            closePickerDropdown();
+        }
+    });
+
+    function applyWordMode(mode) {
+        const isManual = mode === 'manual';
+        manualPanel.hidden = !isManual;
+        randomPanel.hidden = isManual;
+        if (isManual) {
+            updateManualPreview();
+        } else {
+            previewCiv.textContent = 'Randomly selected on creation';
+            previewUc.textContent = 'Matches category & difficulty filter';
+            previewMeta.textContent = 'Random Selection';
+            previewNotice.textContent = '';
+        }
     }
 
     document.querySelectorAll('input[name="word_selection_mode"]').forEach(radio => {
         radio.addEventListener('change', function () {
-            const isManual = this.value === 'manual';
-            manualPanel.hidden = !isManual;
-            randomPanel.hidden = isManual;
-            if (isManual) {
-                updateManualPreview();
-            } else {
-                previewCiv.textContent = 'Dipilih acak saat Room dibuat';
-                previewUc.textContent = 'Sesuai filter kategori & difficulty';
-                previewMeta.textContent = 'Random Selection';
-                previewNotice.textContent = '';
-            }
+            applyWordMode(this.value);
         });
     });
-
-    pairSelect.addEventListener('change', updateManualPreview);
 
     document.getElementById('btn-uc-preview-random').addEventListener('click', async function () {
         const res = await fetch("{{ route('undercover.admin.rooms.preview-random-word') }}", {
@@ -354,18 +470,19 @@ document.addEventListener('DOMContentLoaded', function () {
             previewCiv.textContent = data.word_pair.civilian_word;
             previewUc.textContent = data.word_pair.undercover_word;
             previewMeta.textContent = `Random Preview • ${data.word_pair.category} (${data.word_pair.difficulty})`;
-            previewNotice.textContent = data.notice || 'Kandidat aktif ditemukan (akan dipakai saat disimpan).';
+            previewNotice.textContent = data.notice || 'Active candidate found (will be used on save).';
         } else {
             previewedIdInput.value = '';
             previewCiv.textContent = '-';
             previewUc.textContent = '-';
-            previewMeta.textContent = 'Filter Kosong';
-            previewNotice.textContent = data.message || 'Tidak ada pasangan kata aktif.';
+            previewMeta.textContent = 'No Match';
+            previewNotice.textContent = data.message || 'No active word pairs found.';
         }
     });
 
     validateLive();
-    updateManualPreview();
+    const checkedMode = document.querySelector('input[name="word_selection_mode"]:checked')?.value || 'manual';
+    applyWordMode(checkedMode);
 });
 </script>
 @endsection
