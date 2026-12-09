@@ -63,14 +63,45 @@ export function initThemedSelects() {
             });
         }
 
-        function updateMenuDirection(anchorEl) {
+        function portalMenu(anchorEl) {
             const rect = anchorEl.getBoundingClientRect();
-            const spaceBelow = window.innerHeight - rect.bottom - 16;
-            const spaceAbove = rect.top - 16;
-            if (spaceBelow < 200 && spaceAbove > spaceBelow) {
+            const spaceBelow = window.innerHeight - rect.bottom - 12;
+            const spaceAbove = rect.top - 12;
+            const openUp = spaceBelow < 200 && spaceAbove > spaceBelow;
+
+            document.body.appendChild(menu);
+            menu.classList.add('is-portal-open');
+            menu.style.position = 'fixed';
+            menu.style.zIndex = '99999';
+            menu.style.minWidth = `${rect.width}px`;
+            menu.style.maxWidth = `${Math.min(Math.max(rect.width, 340), window.innerWidth - 16)}px`;
+            menu.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - Math.max(rect.width, 220) - 8))}px`;
+
+            if (openUp) {
                 wrap.classList.add('opens-up');
+                menu.style.top = 'auto';
+                menu.style.bottom = `${window.innerHeight - rect.top + 4}px`;
+                menu.style.maxHeight = `${Math.max(120, Math.min(240, spaceAbove))}px`;
             } else {
                 wrap.classList.remove('opens-up');
+                menu.style.bottom = 'auto';
+                menu.style.top = `${rect.bottom + 4}px`;
+                menu.style.maxHeight = `${Math.max(120, Math.min(240, spaceBelow))}px`;
+            }
+        }
+
+        function unportalMenu() {
+            menu.classList.remove('is-portal-open');
+            menu.style.position = '';
+            menu.style.zIndex = '';
+            menu.style.minWidth = '';
+            menu.style.maxWidth = '';
+            menu.style.left = '';
+            menu.style.top = '';
+            menu.style.bottom = '';
+            menu.style.maxHeight = '';
+            if (menu.parentNode !== wrap) {
+                wrap.appendChild(menu);
             }
         }
 
@@ -299,7 +330,6 @@ export function initThemedSelects() {
             function open() {
                 if (wrap.classList.contains('is-open')) return;
                 closeOtherOpenDropdowns();
-                updateMenuDirection(control);
 
                 const selectedOpt = getSelectedOption();
                 // Show all options on open and let user type right away without having to clear the previous name
@@ -312,6 +342,7 @@ export function initThemedSelects() {
 
                 renderOptions('');
                 wrap.classList.add('is-open');
+                portalMenu(control);
                 searchInput.setAttribute('aria-expanded', 'true');
                 updateClearButtonVisibility();
 
@@ -325,6 +356,7 @@ export function initThemedSelects() {
             function close() {
                 if (!wrap.classList.contains('is-open')) return;
                 wrap.classList.remove('is-open');
+                unportalMenu();
                 searchInput.setAttribute('aria-expanded', 'false');
                 syncDisplayFromSelect();
             }
@@ -550,14 +582,14 @@ export function initThemedSelects() {
 
         function open() {
             closeOtherOpenDropdowns();
-            updateMenuDirection(trigger);
-
             wrap.classList.add('is-open');
+            portalMenu(trigger);
             trigger.setAttribute('aria-expanded', 'true');
         }
 
         function close() {
             wrap.classList.remove('is-open');
+            unportalMenu();
             trigger.setAttribute('aria-expanded', 'false');
         }
 
@@ -597,7 +629,7 @@ export function initThemedSelects() {
     if (!window._bycThemedSelectDocClickBound) {
         window._bycThemedSelectDocClickBound = true;
         document.addEventListener('click', (e) => {
-            if (!e.target.closest('.byc-custom-select-wrap')) {
+            if (!e.target.closest('.byc-custom-select-wrap') && !e.target.closest('.byc-custom-select-menu.is-portal-open')) {
                 document.querySelectorAll('.byc-custom-select-wrap.is-open').forEach(w => {
                     if (typeof w._bycClose === 'function') {
                         w._bycClose();
@@ -608,6 +640,12 @@ export function initThemedSelects() {
                     }
                 });
             }
+        });
+
+        window.addEventListener('resize', () => {
+            document.querySelectorAll('.byc-custom-select-wrap.is-open').forEach(w => {
+                if (typeof w._bycClose === 'function') w._bycClose();
+            });
         });
 
         document.addEventListener('keydown', (e) => {

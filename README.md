@@ -1,66 +1,90 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
-
 <p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+  <a href="https://laravel.com" target="_blank">
+    <img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="320" alt="Laravel Logo">
+  </a>
 </p>
 
-## About Laravel
+<p align="center">
+  <img src="https://img.shields.io/badge/BYC%20GROWTH-Bethany%20Youth%20Community-224229?style=for-the-badge" alt="BYC GROWTH">
+  <img src="https://img.shields.io/badge/Built%20with-Laravel%2010-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel 10">
+  <img src="https://img.shields.io/badge/PHP-8.1%2B-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP 8.1+">
+  <img src="https://img.shields.io/badge/Vite-Frontend%20Build-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite">
+</p>
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+# 🌱 BYC GROWTH — Interactive Community & Game Center Platform
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+> **BYC GROWTH** (*Bethany Youth Community*) adalah platform web komunitas yang menggabungkan **profil & aktivitas persekutuan**, **direktori anggota & ucapan ulang tahun**, serta **Interactive Game Center** multi-perangkat secara *real-time*.
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## ✨ Sorotan Utama
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+- **Community Hub** — Halaman utama, profil komunitas, jadwal & dokumentasi kegiatan, serta direktori anggota.
+- **Birthday Wishes** — Fitur kirim dan baca ucapan ulang tahun antar anggota beserta pengingat perayaan.
+- **Interactive Game Center** — Arena permainan interaktif untuk acara kebersamaan:
+  - **4 game aktif** (*Guess Me!*, *BYC Growth 100*, *Werewolf*, dan *Undercover*).
+  - Mendukung permainan **multi-device** lewat kode room 6 digit tanpa wajib login akun untuk peserta.
+  - Dilengkapi **Bot Players** di *Werewolf* & *Undercover* untuk melengkapi jumlah pemain atau memperluas kapasitas room.
+- **Admin & Master Data Portal** — Panel administrator terpisah untuk mengelola seluruh data master aplikasi (konten beranda, kegiatan, anggota, ucapan ulang tahun, kas komunitas, akun/peran, serta *hosting* sesi game).
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 2000 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-## Laravel Sponsors
+## 🧩 Fitur Aplikasi
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+### 1. Community & Fellowship
 
-### Premium Partners
+| Modul | Deskripsi |
+| :--- | :--- |
+| 🏠 **Home & About** | Pengenalan komunitas **Bethany Youth Community**, visi pertumbuhan bersama, serta sorotan konten terbaru. |
+| 📅 **Activities** | Daftar acara dan kegiatan komunitas lengkap dengan tanggal pelaksanaan serta deskripsi agenda. |
+| 👥 **Members & Profile** | Direktori anggota komunitas, pengelolaan profil pribadi, serta penandaan anggota yang berulang tahun. |
+| 🎂 **Birthday Wishes** | Pengiriman dan penerimaan surat/ucapan ulang tahun antar anggota dengan notifikasi perayaan. |
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
-- **[Lendio](https://lendio.com)**
+---
 
-## Contributing
+### 2. Interactive Game Center
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+> [!TIP]
+> Seluruh game dirancang untuk dimainkan bersama saat *gathering* atau *fellowship* — baik melalui proyektor/layar utama maupun langsung dari HP masing-masing peserta.
 
-## Code of Conduct
+#### 🔎 Game 01 — **Guess Me!**
+Permainan tebak kata berbasis petunjuk visual dan slot huruf dengan sistem skor **Red Team vs Blue Team** per ronde.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+#### 💯 Game 02 — **BYC Growth 100**
+Kuis survei bergaya *Family Feud* di mana tim menebak jawaban populer untuk mengumpulkan hingga **100 poin** per ronde.
 
-## Security Vulnerabilities
+#### 🐺 Game 03 — **Werewolf** *(Multi-Device)*
+Game deduksi sosial lengkap dengan moderator otomatis di perangkat Host dan tampilan panggung per-role di perangkat pemain:
+- **Core Roles:** *Werewolf*, *Villager*, *Seer*, *Doctor*.
+- **Optional Roles:** *Witch*, *Hunter*, *Cupid*, *Mayor*, *Alpha Wolf*, *Sorcerer*, *Minion*.
+- **Highlight UI & Stabilitas:** Tema layar khusus saat giliran role aktif, tombol *Tap to Peek Role*, serta sinkronisasi fase *Day/Night* otomatis.
+- **Bot Players:** Dapat ditambahkan oleh Host untuk mengisi slot kosong atau menambah kapasitas (*manusia selalu diprioritaskan pada role spesial*).
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+#### 🕵️ Game 04 — **Undercover** *(Multi-Device)*
+Game deduksi kata Bahasa Indonesia yang dimainkan lintas perangkat menggunakan kode room 6 digit:
+- **Base Roles:** *Civilian*, *Undercover*, dan *Mr. White* (beserta kesempatan tebakan terakhir jika tereliminasi).
+- **Special Modifiers:** *Joy Fool*, *Revenger*, *Lovers* (termasuk *Cross-Faction Lovers — Last 2 Standing*), *Ghost*, dan *Mr. Meme*.
+- **Multi-Game Scoring & Leaderboard:** Akumulasi poin antar game dalam satu room secara persisten.
+- **Word Pair Catalog & Bot Players:** Katalog pasangan kata bawaan & kustom, serta dukungan Bot untuk melengkapi peserta.
 
-## License
+---
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 3. Admin & Master Data Management
+
+Tersedia portal **Admin** khusus dengan kontrol akses berbasis peran (*role-based permissions*) untuk mengatur seluruh **data master** aplikasi — meliputi konten *homepage*, data *activities*, *members*, *birthday wishes*, *cash management*, pengaturan *roles/accounts*, hingga pengelolaan katalog & *room host* pada *Game Center*.
+
+---
+
+## 🛠️ Tech Stack
+
+- **Backend:** PHP 8.1+ & **Laravel 10**
+- **Database:** MySQL
+- **Frontend:** Blade Templates, Vanilla JavaScript (ES Modules), Custom CSS Design System, **Vite**
+
+---
+
+## 📄 License
+
+Platform ini dibangun menggunakan framework Laravel. The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
