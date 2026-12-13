@@ -1,13 +1,13 @@
-import { postJson, postFormData, deleteJson } from './api';
-import { showGameAlert } from './dialog';
-import { compressImageFile } from './image-compress';
+import { postJson, postFormData, deleteJson } from '../../../components/api';
+import { showGameAlert } from '../../../components/dialog';
+import { compressImageFile } from '../../../components/image-compress';
 import {
     animateScoreAward,
     updateScoreboard,
     setupRoundPointAssignment,
     updateTeamCardsVisualState,
     initTeamConfigModal,
-} from './universal-game';
+} from '../../../components/universal-game';
 
 export function initGuessMe() {
     if (!window.BYC_GAME1) return;

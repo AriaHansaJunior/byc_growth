@@ -120,7 +120,7 @@
                         <div class="ww-role-config-card ww-role-config-card--mandatory {{ $isEvil ? 'is-evil' : 'is-good' }}" data-role-card="{{ $roleKey }}">
                             <div class="ww-role-config-top">
                                 <div class="ww-role-mini-art">
-                                    @include('game-center.werewolf.partials.role-illustration', ['roleKey' => $roleKey])
+                                    @include('games.game-center.werewolf.partials.role-illustration', ['roleKey' => $roleKey])
                                 </div>
                                 <div class="ww-role-config-meta">
                                     <div class="ww-role-badges-inline">
@@ -165,7 +165,7 @@
                         <div class="ww-role-config-card ww-role-config-card--optional {{ $isEvil ? 'is-evil' : 'is-good' }} {{ $isEnabled ? 'is-enabled' : '' }}" data-role-card="{{ $roleKey }}">
                             <div class="ww-role-config-top">
                                 <div class="ww-role-mini-art">
-                                    @include('game-center.werewolf.partials.role-illustration', ['roleKey' => $roleKey])
+                                    @include('games.game-center.werewolf.partials.role-illustration', ['roleKey' => $roleKey])
                                 </div>
                                 <div class="ww-role-config-meta">
                                     <div class="ww-role-badges-inline">

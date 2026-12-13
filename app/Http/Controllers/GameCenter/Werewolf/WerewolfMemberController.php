@@ -35,7 +35,7 @@ class WerewolfMemberController extends Controller
      */
     public function index(): View
     {
-        return view('game-center.werewolf.index');
+        return view('games.game-center.werewolf.index');
     }
 
     /**
@@ -43,7 +43,7 @@ class WerewolfMemberController extends Controller
      */
     public function howToPlay(): View
     {
-        return view('game-center.werewolf.how-to-play', [
+        return view('games.game-center.werewolf.how-to-play', [
             'steps' => $this->catalog->getHowToPlaySteps(),
         ]);
     }
@@ -55,7 +55,7 @@ class WerewolfMemberController extends Controller
     {
         $roles = collect($this->catalog->getRoles());
 
-        return view('game-center.werewolf.roles', [
+        return view('games.game-center.werewolf.roles', [
             'coreRoles' => $roles->where('is_core', true)->values()->all(),
             'optionalRoles' => $roles->where('is_core', false)->values()->all(),
         ]);
@@ -98,7 +98,7 @@ class WerewolfMemberController extends Controller
      */
     public function waiting(string $roomCode): View
     {
-        return view('game-center.werewolf.rooms.waiting', [
+        return view('games.game-center.werewolf.rooms.waiting', [
             'roomCode' => $roomCode,
             'heartbeatIntervalSeconds' => WerewolfLobbyService::HEARTBEAT_INTERVAL_SECONDS,
             'waitingPollSeconds' => WerewolfLobbyService::MEMBER_WAITING_POLL_SECONDS,
@@ -149,7 +149,7 @@ class WerewolfMemberController extends Controller
      */
     public function roleReveal(string $roomCode): View
     {
-        return view('game-center.werewolf.rooms.role-reveal', [
+        return view('games.game-center.werewolf.rooms.role-reveal', [
             'roomCode' => $roomCode,
             'heartbeatIntervalSeconds' => WerewolfLobbyService::HEARTBEAT_INTERVAL_SECONDS,
             'waitingPollSeconds' => WerewolfLobbyService::MEMBER_WAITING_POLL_SECONDS,
@@ -221,7 +221,7 @@ class WerewolfMemberController extends Controller
      */
     public function play(string $roomCode): View
     {
-        return view('game-center.werewolf.rooms.play', [
+        return view('games.game-center.werewolf.rooms.play', [
             'roomCode' => $roomCode,
             'heartbeatIntervalSeconds' => WerewolfLobbyService::HEARTBEAT_INTERVAL_SECONDS,
         ]);

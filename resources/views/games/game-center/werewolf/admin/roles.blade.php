@@ -13,7 +13,7 @@
 @endsection
 
 @section('content')
-    @include('game-center.werewolf.partials.roles-content', [
+    @include('games.game-center.werewolf.partials.roles-content', [
         'backRoute' => 'werewolf.admin.index',
         'howToPlayRoute' => 'werewolf.admin.how-to-play',
         'coreRoles' => $coreRoles,

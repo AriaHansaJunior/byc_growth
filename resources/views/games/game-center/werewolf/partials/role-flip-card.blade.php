@@ -20,7 +20,7 @@
             </div>
 
             <div class="ww-card-art">
-                @include('game-center.werewolf.partials.role-illustration', ['roleKey' => $role['key']])
+                @include('games.game-center.werewolf.partials.role-illustration', ['roleKey' => $role['key']])
             </div>
 
             <div class="ww-card-bottom">

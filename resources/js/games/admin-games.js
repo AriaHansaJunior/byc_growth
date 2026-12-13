@@ -3,7 +3,7 @@
  * Controls tabs, Guess Me & Growth 100 round modals, live validation, crop studio, and team config.
  */
 
-import { compressCanvasToBlob } from './image-compress';
+import { compressCanvasToBlob } from '../components/image-compress';
 
 export function initAdminGames() {
     // ------------------------------------------------------------------

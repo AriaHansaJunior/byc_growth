@@ -32,7 +32,7 @@ class UndercoverWordPairController extends Controller
             'active' => UndercoverWordPair::query()->where('is_active', true)->count(),
         ];
 
-        return view('admin.games.undercover.word-pairs', [
+        return view('games.game-center.undercover.admin.word-pairs', [
             'wordPairs' => $wordPairs,
             'categories' => $categories,
             'filters' => $filters,

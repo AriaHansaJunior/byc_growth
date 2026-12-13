@@ -361,8 +361,8 @@
     <div id="admin-games-data" data-teams='@json($teams)' style="display: none;"></div>
 
     {{-- Extracted Modal Partials --}}
-    @include('admin.partials.games-guess-modal')
-    @include('admin.partials.games-growth-modal')
+    @include('games.game-center.guess-me.modal')
+    @include('games.game-center.byc-100.modal')
     {{-- Team Configuration Modal --}}
     @include('partials.team-config-modal')
 @endsection

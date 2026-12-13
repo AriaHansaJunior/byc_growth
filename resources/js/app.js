@@ -1,8 +1,8 @@
 import './bootstrap';
 import './components/dialog';
 import { initModal, initHowToPlayTabs } from './components/modal';
-import { initGuessMe } from './components/guess-me';
-import { initGrowth100 } from './components/growth-100';
+import { initGuessMe } from './games/game-center/guess-me/guess-me';
+import { initGrowth100 } from './games/game-center/byc-100/growth-100';
 import { initResetGame } from './components/reset';
 import { initHeroEnhancements } from './components/hero';
 import { initScrollReveal } from './components/scroll-reveal';
@@ -10,18 +10,18 @@ import { initUserIdentity } from './components/user-identity';
 import { initAdminShell } from './components/admin-shell';
 import { initDatepickers } from './components/datepicker';
 import { initAdminHomepage } from './components/admin-homepage';
-import { initAdminGames } from './components/admin-games';
+import { initAdminGames } from './games/admin-games';
 import { initMobileNav } from './components/mobile-nav';
 import { initPasswordToggle } from './components/password-toggle';
 import { initRootGrow } from './components/root-grow';
 import { initThemedSelects } from './components/themed-select';
 import { initAuthKeyboardShift } from './components/auth-keyboard';
 import { registerImageCompressHelpers, initAutoFileCompression } from './components/image-compress';
-import { initWerewolfRoleCards } from './components/game-center/werewolf/role-cards';
-import { initWerewolfRoomConfigurator } from './components/game-center/werewolf/room-configurator';
-import { initWerewolfGuestLobby } from './components/game-center/werewolf/guest-lobby';
-import { initWerewolfRoleReveal } from './components/game-center/werewolf/role-reveal';
-import { initWerewolfPlayStage } from './components/game-center/werewolf/play-stage';
+import { initWerewolfRoleCards } from './games/game-center/werewolf/role-cards';
+import { initWerewolfRoomConfigurator } from './games/game-center/werewolf/room-configurator';
+import { initWerewolfGuestLobby } from './games/game-center/werewolf/guest-lobby';
+import { initWerewolfRoleReveal } from './games/game-center/werewolf/role-reveal';
+import { initWerewolfPlayStage } from './games/game-center/werewolf/play-stage';
 
 registerImageCompressHelpers();
 

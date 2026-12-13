@@ -1,10 +1,10 @@
-import { postJson, deleteJson } from './api';
-import { showGameAlert } from './dialog';
+import { postJson, deleteJson } from '../../../components/api';
+import { showGameAlert } from '../../../components/dialog';
 import {
     setupRoundPointAssignment,
     updateTeamCardsVisualState,
     initTeamConfigModal,
-} from './universal-game';
+} from '../../../components/universal-game';
 
 export function initGrowth100() {
     if (!window.BYC_GAME2) return;

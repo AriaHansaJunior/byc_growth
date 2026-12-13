@@ -39,7 +39,7 @@ class WerewolfAdminController extends Controller
      */
     public function index(): View
     {
-        return view('admin.game-center.werewolf.index');
+        return view('games.game-center.werewolf.admin.index');
     }
 
     /**
@@ -47,7 +47,7 @@ class WerewolfAdminController extends Controller
      */
     public function howToPlay(): View
     {
-        return view('admin.game-center.werewolf.how-to-play', [
+        return view('games.game-center.werewolf.admin.how-to-play', [
             'steps' => $this->catalog->getHowToPlaySteps(),
         ]);
     }
@@ -59,7 +59,7 @@ class WerewolfAdminController extends Controller
     {
         $roles = collect($this->catalog->getRoles());
 
-        return view('admin.game-center.werewolf.roles', [
+        return view('games.game-center.werewolf.admin.roles', [
             'coreRoles' => $roles->where('is_core', true)->values()->all(),
             'optionalRoles' => $roles->where('is_core', false)->values()->all(),
         ]);
@@ -73,7 +73,7 @@ class WerewolfAdminController extends Controller
         $defaultPlayers = 5;
         $template = $this->templateService->generateTemplate($defaultPlayers);
 
-        return view('admin.game-center.werewolf.create-room', [
+        return view('games.game-center.werewolf.admin.create-room', [
             'rolesCatalog' => $this->catalog->getRoles(),
             'defaultTemplate' => $template,
             'defaultDurations' => WerewolfRoleTemplateService::DEFAULT_DURATIONS,
@@ -111,7 +111,7 @@ class WerewolfAdminController extends Controller
         $factions = $this->templateService->calculateFactions($room->role_distribution ?? []);
         $roleLabels = collect($this->catalog->getRoles())->keyBy('key');
 
-        return view('admin.game-center.werewolf.room-created', [
+        return view('games.game-center.werewolf.admin.room-created', [
             'room' => $room,
             'goodCount' => $factions['good'],
             'evilCount' => $factions['evil'],
@@ -128,7 +128,7 @@ class WerewolfAdminController extends Controller
         $factions = $this->templateService->calculateFactions($room->role_distribution ?? []);
         $roleLabels = collect($this->catalog->getRoles())->keyBy('key');
 
-        return view('admin.game-center.werewolf.lobby', [
+        return view('games.game-center.werewolf.admin.lobby', [
             'room' => $room->fresh(),
             'snapshot' => $snapshot,
             'goodCount' => $factions['good'],

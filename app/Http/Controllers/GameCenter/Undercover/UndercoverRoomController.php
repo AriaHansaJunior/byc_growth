@@ -53,7 +53,7 @@ class UndercoverRoomController extends Controller
         $categories = $this->wordPairs->distinctCategories();
         $defaultRecommended = $this->roleConfigService->recommendedComposition(6);
 
-        return view('admin.games.undercover.rooms.create', [
+        return view('games.game-center.undercover.admin.rooms.create', [
             'activeWordPairs' => $activeWordPairs,
             'categories' => $categories,
             'defaultRecommended' => $defaultRecommended,
@@ -117,7 +117,7 @@ class UndercoverRoomController extends Controller
 
         $game = $room->games()->with('roleConfigs')->orderBy('game_number')->firstOrFail();
 
-        return view('admin.games.undercover.rooms.created', [
+        return view('games.game-center.undercover.admin.rooms.created', [
             'room' => $room,
             'game' => $game,
         ]);
@@ -136,7 +136,7 @@ class UndercoverRoomController extends Controller
         $this->victoryService->processMrWhiteTimeoutIfExpired($room);
         $game = $room->games()->with('roleConfigs')->orderByDesc('game_number')->firstOrFail();
 
-        return view('admin.games.undercover.rooms.lobby', [
+        return view('games.game-center.undercover.admin.rooms.lobby', [
             'room' => $room,
             'game' => $game,
             'lobbyPayload' => $this->lobbyService->buildHostLobbyPayload($room),

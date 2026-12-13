@@ -12,6 +12,6 @@ class UndercoverAdminController extends Controller
      */
     public function index(): View
     {
-        return view('admin.games.undercover.index');
+        return view('games.game-center.undercover.admin.index');
     }
 }

@@ -231,7 +231,7 @@ class WerewolfRoleAssignmentService
                 ->all();
         }
 
-        $svgHtml = view('game-center.werewolf.partials.role-illustration', [
+        $svgHtml = view('games.game-center.werewolf.partials.role-illustration', [
             'roleKey' => $assignment->assigned_role,
         ])->render();
 

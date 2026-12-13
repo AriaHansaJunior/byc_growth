@@ -43,7 +43,7 @@ class GameController extends Controller
         }
         unset($g);
 
-        return view('admin.games', [
+        return view('games.admin', [
             'finalScores' => $scores,
             'gameState' => $gameState,
             'teams' => $teams,
@@ -63,7 +63,7 @@ class GameController extends Controller
         $gameState = $this->storageService->getGameState();
         $teams = $this->storageService->getTeamsWithScores('game1');
 
-        return view('admin.game-guess-me', [
+        return view('games.game-center.guess-me.admin', [
             'rounds' => $rounds,
             'game1State' => $gameState['game1'],
             'teams' => $teams,
@@ -80,7 +80,7 @@ class GameController extends Controller
         $gameState = $this->storageService->getGameState();
         $teams = $this->storageService->getTeamsWithScores('game2');
 
-        return view('admin.game-growth-100', [
+        return view('games.game-center.byc-100.admin', [
             'rounds' => $rounds,
             'game2State' => $gameState['game2'],
             'teams' => $teams,

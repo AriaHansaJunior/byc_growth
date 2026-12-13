@@ -31,7 +31,7 @@ class GameController extends Controller
         $teams = $this->storageService->getTeamsWithScores();
         $games = $this->storageService->getGames(true); // Visible games only
 
-        return view('user.game-center', [
+        return view('games.index', [
             'finalScores' => $scores,
             'gameState' => $gameState,
             'teams' => $teams,
@@ -53,7 +53,7 @@ class GameController extends Controller
         $gameState = $this->storageService->getGameState();
         $teams = $this->storageService->getTeamsWithScores('game1');
 
-        return view('user.guess-me', [
+        return view('games.game-center.guess-me.index', [
             'rounds' => $rounds,
             'game1State' => $gameState['game1'],
             'teams' => $teams,
@@ -78,7 +78,7 @@ class GameController extends Controller
         $teams = $this->storageService->getTeamsWithScores('game2');
 
         return response()
-            ->view('user.growth-100', [
+            ->view('games.game-center.byc-100.index', [
                 'rounds' => $rounds,
                 'game2State' => $gameState['game2'],
                 'teams' => $teams,

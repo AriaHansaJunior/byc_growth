@@ -16,7 +16,7 @@
 
         <div class="ww-roles-grid">
             @foreach($coreRoles as $role)
-                @include('game-center.werewolf.partials.role-flip-card', ['role' => $role])
+                @include('games.game-center.werewolf.partials.role-flip-card', ['role' => $role])
             @endforeach
         </div>
     </section>
@@ -31,7 +31,7 @@
 
         <div class="ww-roles-grid">
             @foreach($optionalRoles as $role)
-                @include('game-center.werewolf.partials.role-flip-card', ['role' => $role])
+                @include('games.game-center.werewolf.partials.role-flip-card', ['role' => $role])
             @endforeach
         </div>
     </section>

@@ -31,7 +31,7 @@ class UndercoverMemberController extends Controller
      */
     public function index(): View
     {
-        return view('game-center.undercover.index');
+        return view('games.game-center.undercover.index');
     }
 
     /**
@@ -39,7 +39,7 @@ class UndercoverMemberController extends Controller
      */
     public function roles(): View
     {
-        return view('game-center.undercover.roles');
+        return view('games.game-center.undercover.roles');
     }
 
     /**
@@ -75,7 +75,7 @@ class UndercoverMemberController extends Controller
     {
         $room = UndercoverRoom::query()->where('room_code', $roomCode)->firstOrFail();
 
-        return view('game-center.undercover.lobby', [
+        return view('games.game-center.undercover.lobby', [
             'roomCode' => $room->room_code,
             'pollIntervalSeconds' => $this->lobbyService->memberLobbyPollSeconds(),
             'heartbeatIntervalSeconds' => $this->lobbyService->heartbeatIntervalSeconds(),
@@ -134,7 +134,7 @@ class UndercoverMemberController extends Controller
     {
         $room = UndercoverRoom::query()->where('room_code', $roomCode)->firstOrFail();
 
-        return view('game-center.undercover.card', [
+        return view('games.game-center.undercover.card', [
             'roomCode' => $room->room_code,
         ]);
     }
@@ -172,7 +172,7 @@ class UndercoverMemberController extends Controller
     {
         $room = UndercoverRoom::query()->where('room_code', $roomCode)->firstOrFail();
 
-        return view('game-center.undercover.play', [
+        return view('games.game-center.undercover.play', [
             'roomCode' => $room->room_code,
             'pollIntervalSeconds' => $this->lobbyService->memberLobbyPollSeconds(),
         ]);

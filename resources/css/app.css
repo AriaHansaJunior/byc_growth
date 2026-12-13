@@ -8,8 +8,8 @@
 @import './byc-growth/auth.css';
 @import './byc-growth/home.css';
 @import './byc-growth/scroll-reveal.css';
-@import './byc-growth/game-guess.css';
-@import './byc-growth/game-growth.css';
+@import './games/game-center/guess-me/game-guess.css';
+@import './games/game-center/byc-100/game-growth.css';
 @import './byc-growth/modals.css';
 @import './byc-growth/final.css';
 @import './byc-growth/mobile-nav.css';
@@ -19,15 +19,15 @@
 /* Domain Stylesheets (Clear Ownership) */
 @import './user/user.css';
 @import './admin/admin.css';
-@import './byc-growth/game-center/werewolf/werewolf.css';
-@import './byc-growth/game-center/werewolf/werewolf-room-config.css';
-@import './byc-growth/game-center/werewolf/werewolf-lobby.css';
-@import './byc-growth/game-center/werewolf/werewolf-role-reveal.css';
-@import './byc-growth/game-center/werewolf/werewolf-play.css';
+@import './games/game-center/werewolf/werewolf.css';
+@import './games/game-center/werewolf/werewolf-room-config.css';
+@import './games/game-center/werewolf/werewolf-lobby.css';
+@import './games/game-center/werewolf/werewolf-role-reveal.css';
+@import './games/game-center/werewolf/werewolf-play.css';
 
 /* Undercover Design System (Scoped .uc-theme / .uc-page) */
-@import './byc-growth/undercover/variables.css';
-@import './byc-growth/undercover/typography.css';
-@import './byc-growth/undercover/components.css';
-@import './byc-growth/undercover/cards.css';
-@import './byc-growth/undercover/responsive.css';
+@import './games/game-center/undercover/variables.css';
+@import './games/game-center/undercover/typography.css';
+@import './games/game-center/undercover/components.css';
+@import './games/game-center/undercover/cards.css';
+@import './games/game-center/undercover/responsive.css';

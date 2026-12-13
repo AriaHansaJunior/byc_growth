@@ -928,6 +928,19 @@
   flex: 1;
 }
 
+.ww-admin-hub-card .ww-action-btn {
+  background: #f4f6f0;
+  color: #162417;
+  border: 1px solid #d4dcd0;
+}
+
+.ww-admin-hub-card .ww-action-btn:hover,
+.ww-admin-hub-card .ww-action-btn:focus-visible {
+  background: #183022 !important;
+  color: #ffffff !important;
+  border-color: #bad259 !important;
+}
+
 @media (max-width: 767px) {
   .ww-admin-hub-hero {
     flex-direction: column;
