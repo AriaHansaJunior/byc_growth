@@ -864,3 +864,94 @@
     min-height: 340px;
   }
 }
+
+/* Admin Moderator Hub Compact Layout */
+.ww-admin-hub {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ww-admin-hub-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 26px 30px;
+}
+
+.ww-admin-hub-hero__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ww-admin-hub-hero__cta {
+  flex-shrink: 0;
+}
+
+.ww-admin-hub-cta-btn {
+  min-width: 170px;
+  min-height: 48px;
+  justify-content: center;
+  font-weight: 800;
+}
+
+.ww-admin-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.ww-admin-hub-card {
+  background: #ffffff;
+  border: 1px solid var(--line, #e2ded5);
+  border-radius: 18px;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  box-shadow: 0 8px 22px rgba(20, 31, 23, 0.05);
+}
+
+.ww-admin-hub-card h3 {
+  margin: 2px 0 0;
+  font: 800 20px/1.25 "Manrope", sans-serif;
+  color: var(--ink, #141f17);
+}
+
+.ww-admin-hub-card p {
+  margin: 0 0 6px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted, #5c685e);
+  flex: 1;
+}
+
+@media (max-width: 767px) {
+  .ww-admin-hub-hero {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 22px 18px;
+    gap: 16px;
+  }
+
+  .ww-admin-hub-hero__cta,
+  .ww-admin-hub-cta-btn {
+    width: 100%;
+  }
+
+  .ww-admin-hub-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .ww-admin-hub-card {
+    padding: 18px;
+  }
+
+  .ww-admin-hub-card .ww-action-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
