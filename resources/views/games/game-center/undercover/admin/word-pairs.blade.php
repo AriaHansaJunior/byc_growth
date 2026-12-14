@@ -61,12 +61,12 @@
                 </div>
                 <div>
                     <label for="uc-new-category" class="uc-caption" style="display: block; font-weight: 700; margin-bottom: 0.3rem;">Category</label>
-                    <input id="uc-new-category" name="category" type="text" maxlength="60" required list="uc-category-list" value="{{ old('category') }}" placeholder="Makanan & Minuman" class="uc-input">
-                    <datalist id="uc-category-list">
+                    <select id="uc-new-category" name="category" required class="uc-input">
+                        <option value="" disabled @selected(!old('category'))>Select Category...</option>
                         @foreach ($categories as $cat)
-                            <option value="{{ $cat }}">
+                            <option value="{{ $cat }}" @selected(old('category') === $cat)>{{ $cat }}</option>
                         @endforeach
-                    </datalist>
+                    </select>
                 </div>
                 <div>
                     <label for="uc-new-difficulty" class="uc-caption" style="display: block; font-weight: 700; margin-bottom: 0.3rem;">Difficulty</label>
