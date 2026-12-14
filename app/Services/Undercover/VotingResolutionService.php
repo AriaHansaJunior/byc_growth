@@ -16,7 +16,7 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class VotingResolutionService
 {
-    public const MAX_VOTING_SECONDS = 60;
+    public const MAX_VOTING_SECONDS = 120;
 
     public function __construct(
         protected RoomCreationService $roomCreationService,
@@ -143,7 +143,7 @@ class VotingResolutionService
             throw new HttpException(403, 'Game tidak sedang aktif.');
         }
 
-        return DB::transaction(function () use ($room, $player, $game, $targetParticipantId): UndercoverVote {
+        $vote = DB::transaction(function () use ($room, $player, $game, $targetParticipantId): UndercoverVote {
             $lockedGame = UndercoverGame::query()
                 ->where('id', $game->id)
                 ->lockForUpdate()
@@ -241,6 +241,11 @@ class VotingResolutionService
 
             return $vote;
         });
+
+        // Immediately check if all eligible voters (including bots) have voted so elimination starts right away
+        $this->finalizeIfDeadlineExpired($room);
+
+        return $vote;
     }
 
     /**
@@ -287,7 +292,14 @@ class VotingResolutionService
 
         app(UndercoverBotService::class)->processPendingBotVotes($room, $game, $round, $activeAction);
 
-        if (!$activeAction->deadline_at || now()->lessThan($activeAction->deadline_at)) {
+        $eligibleVoters = array_map('intval', $activeAction->metadata['eligible_voter_ids'] ?? []);
+        $votesCast = UndercoverVote::query()
+            ->where('round_id', $round->id)
+            ->where('attempt_number', (int) $round->voting_attempt)
+            ->count();
+        $allEligibleVoted = count($eligibleVoters) > 0 && $votesCast >= count($eligibleVoters);
+
+        if (!$allEligibleVoted && (!$activeAction->deadline_at || now()->lessThan($activeAction->deadline_at))) {
             return null;
         }
 

@@ -121,6 +121,32 @@
             <div id="uc-client-validation-box" hidden style="margin-top: 0.85rem; padding: 0.75rem 1rem; border-radius: 10px; background: var(--uc-rose-soft); border: 1px solid var(--uc-rose-border); color: #6E232B; font-size: 0.88rem;"></div>
         </section>
 
+        {{-- 2b. Automatic Phase Countdown Timers --}}
+        <section class="uc-panel">
+            <span class="uc-eyebrow" style="color: var(--uc-teal);">AUTO-PACING TIMERS</span>
+            <h3 class="uc-section-title" style="margin: 0.2rem 0 0.35rem;">Automatic Countdown Settings</h3>
+            <p class="uc-caption" style="margin-bottom: 1rem;">
+                Phases advance automatically when the timer reaches 0 (or immediately once everyone votes). You can still skip ahead anytime as Host.
+            </p>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.85rem;">
+                <div>
+                    <label for="uc-timer-clue" class="uc-caption" style="display: block; font-weight: 700; margin-bottom: 0.3rem;">Clue Turn (seconds)</label>
+                    <input id="uc-timer-clue" name="clue_turn_seconds" type="number" min="10" max="120" value="{{ old('clue_turn_seconds', config('undercover.clue_turn_duration_seconds', 30)) }}" class="uc-input">
+                    <span class="uc-caption" style="font-size: 0.78rem;">Per speaker (10–120s)</span>
+                </div>
+                <div>
+                    <label for="uc-timer-discussion" class="uc-caption" style="display: block; font-weight: 700; margin-bottom: 0.3rem;">Discussion Phase (seconds)</label>
+                    <input id="uc-timer-discussion" name="discussion_seconds" type="number" min="15" max="300" value="{{ old('discussion_seconds', config('undercover.discussion_duration_seconds', 60)) }}" class="uc-input">
+                    <span class="uc-caption" style="font-size: 0.78rem;">Open talk before vote (15–300s)</span>
+                </div>
+                <div>
+                    <label for="uc-timer-voting" class="uc-caption" style="display: block; font-weight: 700; margin-bottom: 0.3rem;">Private Voting (seconds)</label>
+                    <input id="uc-timer-voting" name="voting_seconds" type="number" min="15" max="120" value="{{ old('voting_seconds', config('undercover.voting_duration_seconds', 60)) }}" class="uc-input">
+                    <span class="uc-caption" style="font-size: 0.78rem;">Auto-resolves early if all vote</span>
+                </div>
+            </div>
+        </section>
+
         {{-- 3. Word Pair Selection --}}
         <section class="uc-panel">
             <span class="uc-eyebrow">3 • WORD PAIR</span>

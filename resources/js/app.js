@@ -22,8 +22,10 @@ import { initWerewolfRoomConfigurator } from './games/game-center/werewolf/room-
 import { initWerewolfGuestLobby } from './games/game-center/werewolf/guest-lobby';
 import { initWerewolfRoleReveal } from './games/game-center/werewolf/role-reveal';
 import { initWerewolfPlayStage } from './games/game-center/werewolf/play-stage';
+import { registerGameEffects } from './games/game-effects';
 
 registerImageCompressHelpers();
+registerGameEffects();
 
 document.addEventListener('DOMContentLoaded', () => {
     // Initialize auto-compression for standard multi/single photo upload forms (Activities, Cash Proof, etc.)

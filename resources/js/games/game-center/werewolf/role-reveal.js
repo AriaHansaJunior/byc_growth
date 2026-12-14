@@ -41,6 +41,12 @@ export function initWerewolfRoleReveal() {
     const confirmedBadge = document.getElementById('ww-confirmed-badge');
     const phaseNotice = document.getElementById('ww-reveal-phase-notice');
     const errorBox = document.getElementById('ww-reveal-error');
+    const peekBackBar = document.getElementById('ww-peek-back-bar');
+    const isPeekMode = new URLSearchParams(window.location.search).get('peek') === '1';
+
+    if (isPeekMode && peekBackBar) {
+        peekBackBar.hidden = false;
+    }
 
     const factionPill = document.getElementById('ww-open-role-faction');
     const artEl = document.getElementById('ww-open-role-art');
@@ -77,6 +83,14 @@ export function initWerewolfRoleReveal() {
         const label = currentPhase.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
         phaseBadge.textContent = `Phase: ${label}`;
 
+        // When player opened Role Card mid-game (?peek=1) to review abilities, never force-redirect them back!
+        if (isPeekMode) {
+            if (peekBackBar) {
+                peekBackBar.hidden = false;
+            }
+            return;
+        }
+
         if (currentPhase === 'cupid') {
             phaseNotice.hidden = false;
             phaseNotice.textContent = 'All players confirmed! Entering Cupid Phase...';
@@ -85,7 +99,7 @@ export function initWerewolfRoleReveal() {
             }
         } else if (currentPhase === 'night_1' || currentPhase.startsWith('night_') || currentPhase.startsWith('day')) {
             phaseNotice.hidden = false;
-            phaseNotice.textContent = 'All players confirmed! Entering Night 1...';
+            phaseNotice.textContent = 'All players confirmed! Entering Game Stage...';
             if (shell.dataset.playUrl) {
                 window.location.assign(shell.dataset.playUrl);
             }

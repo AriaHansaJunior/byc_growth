@@ -31,3 +31,6 @@
 @import './games/game-center/undercover/components.css';
 @import './games/game-center/undercover/cards.css';
 @import './games/game-center/undercover/responsive.css';
+
+/* Shared Game Visual Effects (Confetti, Screen Crack, Elimination Animations) */
+@import './games/game-effects.css';

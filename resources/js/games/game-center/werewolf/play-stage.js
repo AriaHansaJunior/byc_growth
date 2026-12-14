@@ -1,3 +1,5 @@
+import { launchConfetti, showScreenCrack, showEliminationBanner } from '../../game-effects';
+
 const GUEST_STORAGE_KEY = 'byc_werewolf_guest';
 
 function getCsrfToken() {
@@ -817,6 +819,55 @@ export function initWerewolfPlayStage() {
             announcementsBox.innerHTML = data.public_announcements
                 .map((a) => `<p>${escapeHtml(a.message || '')}</p>`)
                 .join('');
+
+            // Trigger dramatic elimination overlay once per event (night claw slash / day vote stamp)
+            if (!data.game_result) {
+                const roomCode = room.room_code || shell.dataset.roomCode || '';
+                data.public_announcements.forEach((ann) => {
+                    if (ann.type !== 'night_deaths' && ann.type !== 'day_elimination') {
+                        return;
+                    }
+                    const rawMsg = String(ann.message || '').trim();
+                    if (!rawMsg) return;
+                    const fxKey = `ww_fx_seen_${roomCode}_${ann.round || 0}_${ann.type}_${rawMsg}`;
+                    try {
+                        if (window.sessionStorage.getItem(fxKey)) return;
+                        window.sessionStorage.setItem(fxKey, '1');
+                    } catch {
+                        // ignore storage errors
+                    }
+
+                    if (ann.type === 'night_deaths') {
+                        if (/^no one/i.test(rawMsg)) {
+                            showEliminationBanner({
+                                game: 'werewolf',
+                                kind: 'werewolf_safe',
+                                badge: `Round ${ann.round || 1} • Dawn Report`,
+                                headline: 'Peaceful Dawn',
+                                caption: 'No one was killed last night — the village survived.',
+                            });
+                        } else {
+                            const names = rawMsg.replace(/^Eliminated last night:\s*/i, '').replace(/\.$/, '');
+                            showEliminationBanner({
+                                game: 'werewolf',
+                                kind: 'werewolf_kill',
+                                badge: `Round ${ann.round || 1} • Night Attack`,
+                                headline: 'Killed by the Werewolves',
+                                caption: `${names} was killed by the Werewolves during the night.`,
+                            });
+                        }
+                    } else if (ann.type === 'day_elimination' && !/^no one/i.test(rawMsg)) {
+                        const names = rawMsg.replace(/^Eliminated today:\s*/i, '').replace(/\.$/, '');
+                        showEliminationBanner({
+                            game: 'werewolf',
+                            kind: 'werewolf_vote',
+                            badge: `Round ${ann.round || 1} • Village Vote`,
+                            headline: 'Eliminated by Vote',
+                            caption: `${names} was eliminated by the village vote.`,
+                        });
+                    }
+                });
+            }
         } else if (announcementsBox) {
             announcementsBox.hidden = true;
             announcementsBox.innerHTML = '';
@@ -853,6 +904,24 @@ export function initWerewolfPlayStage() {
             }
             if (timerLabel) timerLabel.textContent = 'Done';
             if (countdownEl) countdownEl.textContent = '00:00';
+
+            // Trigger Win (Confetti) or Loss (Cracked Screen) visual effect once per match
+            const roomCode = room.room_code || shell.dataset.roomCode || '';
+            const resFxKey = `ww_fx_result_${roomCode}_${gr.final_round || 1}_${gr.winning_faction || ''}`;
+            let alreadyShownResult = false;
+            try {
+                alreadyShownResult = Boolean(window.sessionStorage.getItem(resFxKey));
+                if (!alreadyShownResult) window.sessionStorage.setItem(resFxKey, '1');
+            } catch {
+                // ignore storage errors
+            }
+            if (!alreadyShownResult && typeof gr.did_i_win === 'boolean') {
+                if (gr.did_i_win) {
+                    launchConfetti('werewolf', factionLabel, 'Your faction claimed victory!');
+                } else {
+                    showScreenCrack('werewolf', 'You Were Defeated', `${factionLabel}. Better luck in the next match!`);
+                }
+            }
         } else if (victoryBox) {
             victoryBox.hidden = true;
         }

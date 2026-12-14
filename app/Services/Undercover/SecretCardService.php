@@ -31,8 +31,8 @@ class SecretCardService
         $player = $auth['player'];
         $game = $auth['game'];
 
-        if (!$game || $game->status !== 'active') {
-            throw new HttpException(403, 'Game belum dimulai oleh Host.');
+        if (!$game || !in_array($game->status, ['active', 'completed'], true)) {
+            throw new HttpException(403, 'The game has not been started by the Host yet.');
         }
 
         $participant = UndercoverGameParticipant::query()
@@ -42,7 +42,7 @@ class SecretCardService
             ->first();
 
         if (!$participant || !$participant->roleAssignment) {
-            throw new HttpException(403, 'Anda belum memiliki kartu pada Game ini.');
+            throw new HttpException(403, 'You do not have a secret card in this game.');
         }
 
         $assignment = $participant->roleAssignment;
@@ -82,15 +82,27 @@ class SecretCardService
             ]);
         }
 
+        $phaseDeadlineAt = $game->configuration_snapshot['phase_deadline_at'] ?? null;
+        $phaseSecondsRemaining = null;
+        if (is_string($phaseDeadlineAt) && $phaseDeadlineAt !== '') {
+            try {
+                $phaseSecondsRemaining = max(0, (int) now()->diffInSeconds(\Illuminate\Support\Carbon::parse($phaseDeadlineAt), false));
+            } catch (\Throwable) {
+                $phaseSecondsRemaining = null;
+            }
+        }
+
         return [
             'room_code' => $room->room_code,
             'game_number' => $game->game_number,
             'current_phase' => $game->current_phase,
+            'phase_deadline_at' => $phaseDeadlineAt,
+            'phase_seconds_remaining' => $phaseSecondsRemaining,
             'play_url' => route('undercover.member.play', ['roomCode' => $room->room_code]),
             'nickname' => $participant->nickname_snapshot,
             'card_type' => $isMrWhite ? 'mr_white' : 'word',
             'word' => $isMrWhite ? null : $assignment->assigned_word,
-            'identity_notice' => $isMrWhite ? 'Kamu adalah Mr. White. Kamu tidak menerima kata rahasia.' : null,
+            'identity_notice' => $isMrWhite ? 'You are Mr. White. You do not receive a secret word. Listen carefully to other players\' clues!' : null,
             'special_role' => $specialRole,
             'special_role_label' => $specialRole ? ucwords(str_replace('_', ' ', $specialRole)) : null,
             'lovers_partner' => $loversPartnerNickname,
@@ -154,7 +166,15 @@ class SecretCardService
             $allConfirmed = $unconfirmedCount === 0;
 
             if ($allConfirmed && $lockedGame->current_phase === 'secret_card_reveal') {
-                $lockedGame->update(['current_phase' => 'role_reveal_completed']);
+                $revealCountdown = max(3, (int) config('undercover.reveal_countdown_seconds', 10));
+                $configSnap = is_array($lockedGame->configuration_snapshot) ? $lockedGame->configuration_snapshot : [];
+                $configSnap['phase_deadline_at'] = now()->addSeconds($revealCountdown)->toIso8601String();
+                $configSnap['phase_deadline_phase'] = 'role_reveal_completed';
+
+                $lockedGame->update([
+                    'current_phase' => 'role_reveal_completed',
+                    'configuration_snapshot' => $configSnap,
+                ]);
 
                 $this->games->logEvent([
                     'room_id' => $room->id,
@@ -170,6 +190,7 @@ class SecretCardService
                 'confirmed' => true,
                 'all_confirmed' => $allConfirmed,
                 'current_phase' => $lockedGame->current_phase,
+                'reveal_countdown_seconds' => (int) config('undercover.reveal_countdown_seconds', 10),
                 'play_url' => route('undercover.member.play', ['roomCode' => $room->room_code]),
             ];
         });

@@ -6,7 +6,11 @@ return [
     'member_lobby_poll_seconds' => (int) env('UNDERCOVER_MEMBER_POLL', 4),
     'admin_lobby_poll_seconds' => (int) env('UNDERCOVER_ADMIN_POLL', 3),
     'max_nickname_length' => 24,
+    'clue_turn_duration_seconds' => (int) env('UNDERCOVER_CLUE_TURN_DURATION', 30),
+    'discussion_duration_seconds' => (int) env('UNDERCOVER_DISCUSSION_DURATION', 60),
     'voting_duration_seconds' => (int) env('UNDERCOVER_VOTING_DURATION', 60),
+    'reveal_countdown_seconds' => (int) env('UNDERCOVER_REVEAL_COUNTDOWN', 10),
+    'round_transition_seconds' => (int) env('UNDERCOVER_ROUND_TRANSITION', 6),
     'revenger_duration_seconds' => (int) env('UNDERCOVER_REVENGER_DURATION', 30),
     'mr_white_guess_duration_seconds' => (int) env('UNDERCOVER_MR_WHITE_GUESS_DURATION', 30),
 

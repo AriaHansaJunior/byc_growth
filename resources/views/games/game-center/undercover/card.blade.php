@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', "Kartu Rahasia {$roomCode} — UNDERCOVER")
+@section('title', "Secret Card {$roomCode} — UNDERCOVER")
 
 @section('content')
 <div class="uc-page uc-theme" style="max-width: 640px; margin: 0 auto; padding: 24px 0 48px;">
@@ -8,17 +8,17 @@
         <section class="uc-hero-banner" style="width: 100%; box-sizing: border-box;">
             <span class="uc-eyebrow">BYC GROWTH • UNDERCOVER</span>
             <h1 class="uc-section-title" style="margin-top: 0.25rem;">
-                Kartu Rahasia • Room <span class="uc-room-code" style="font-size: 1.25rem;">{{ $roomCode }}</span>
+                Secret Card • Room <span class="uc-room-code" style="font-size: 1.25rem;">{{ $roomCode }}</span>
             </h1>
             <p class="uc-body-text" style="margin-top: 0.35rem;">
-                A Social Deduction Game by BYC GROWTH • Pastikan layar perangkat hanya terlihat oleh Anda.
+                A Social Deduction Game by BYC GROWTH • Make sure only you can see your screen.
             </p>
         </section>
 
         <div id="uc-card-error" hidden class="uc-panel" style="width: 100%; box-sizing: border-box; border-color: var(--uc-rose); background: var(--uc-rose-soft); color: #6E232B;">
-            <strong id="uc-card-error-text">Gagal memuat kartu rahasia.</strong>
+            <strong id="uc-card-error-text">Unable to load your secret card.</strong>
             <div style="margin-top: 0.75rem;">
-                <a href="{{ route('undercover.member.index') }}" class="uc-btn uc-btn--primary">Buka Halaman Join</a>
+                <a href="{{ route('undercover.member.index') }}" class="uc-btn uc-btn--primary">Go to Join Page</a>
             </div>
         </div>
 
@@ -27,12 +27,12 @@
             <div class="uc-secret-card__pattern" style="background-image: url('{{ asset('assets/images/undercover/brand/card-back-pattern.svg') }}');"></div>
             <div style="position: relative; z-index: 1;">
                 <img src="{{ asset('assets/images/undercover/brand/mystery-emblem.svg') }}" alt="Undercover" width="52" height="52">
-                <h2 class="uc-card-title" style="color: #FAF9F5; margin-top: 0.75rem;" id="uc-sealed-nickname">Memuat...</h2>
+                <h2 class="uc-card-title" style="color: #FAF9F5; margin-top: 0.75rem;" id="uc-sealed-nickname">Loading...</h2>
                 <p class="uc-caption" style="color: var(--uc-text-on-dark-muted); margin: 0.4rem 0 1.25rem;">
-                    Ketuk tombol di bawah untuk membuka kata rahasia Anda.
+                    Tap the button below to reveal your secret word.
                 </p>
                 <button type="button" id="btn-uc-reveal-card" class="uc-btn uc-btn--amber">
-                    Buka Kartu Rahasia
+                    Reveal Secret Card
                 </button>
             </div>
         </div>
@@ -40,20 +40,20 @@
         {{-- Revealed Card State --}}
         <div id="uc-card-revealed" hidden class="uc-secret-card uc-secret-card--word">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
-                <span class="uc-eyebrow" id="uc-card-eyebrow">KATA RAHASIA ANDA</span>
-                <span class="uc-badge uc-badge--teal" id="uc-card-status-badge">Aktif</span>
+                <span class="uc-eyebrow" id="uc-card-eyebrow">YOUR SECRET WORD</span>
+                <span class="uc-badge uc-badge--teal" id="uc-card-status-badge">Active</span>
             </div>
 
             <div id="uc-word-box" class="uc-word-box">
-                <span class="uc-caption" style="display: block; margin-bottom: 0.35rem;">Ingat kata ini dan beri petunjuk secara lisan</span>
+                <span class="uc-caption" style="display: block; margin-bottom: 0.35rem;">Remember this word and give a spoken clue</span>
                 <div class="uc-secret-word-text" id="uc-secret-word">-</div>
             </div>
 
             <div id="uc-mrwhite-box" hidden class="uc-mrwhite-box">
                 <img src="{{ asset('assets/images/undercover/roles/mr-white.svg') }}" alt="Mr. White" width="48" height="48">
-                <div class="uc-section-title" style="margin-top: 0.5rem;">Kamu adalah Mr. White</div>
+                <div class="uc-section-title" style="margin-top: 0.5rem;">You are Mr. White</div>
                 <p class="uc-body-text" style="margin-top: 0.35rem;" id="uc-mrwhite-notice">
-                    Kamu tidak mendapatkan kata rahasia. Dengarkan petunjuk pemain lain dengan cermat!
+                    You do not receive a secret word. Listen carefully to other players' clues!
                 </p>
             </div>
 
@@ -65,18 +65,22 @@
 
             <div id="uc-lovers-box" hidden class="uc-lovers-notice">
                 <img src="{{ asset('assets/images/undercover/modifiers/lovers.svg') }}" alt="Lovers" width="30" height="30">
-                <span><strong>Lovers Partner:</strong> Pasangan rahasia Anda adalah <strong id="uc-lovers-partner-name">-</strong>.</span>
+                <span><strong>Lovers Partner:</strong> Your secret partner is <strong id="uc-lovers-partner-name">-</strong>.</span>
+            </div>
+
+            <div id="uc-auto-enter-notice" hidden style="margin-top: 1rem; padding: 0.7rem 0.9rem; border-radius: 10px; background: var(--uc-teal-soft); border: 1px solid var(--uc-teal-border); text-align: center; font-weight: 700; color: var(--uc-navy-midnight); font-size: 0.9rem;">
+                Entering game in <span id="uc-auto-enter-secs">10</span>s...
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 0.6rem; margin-top: 1.25rem;">
                 <button type="button" id="btn-uc-confirm-card" class="uc-btn uc-btn--teal" style="width: 100%;">
-                    Saya Sudah Membaca Kartu
+                    I Have Read My Card
                 </button>
                 <button type="button" id="btn-uc-hide-card" class="uc-btn uc-btn--secondary" style="width: 100%;">
-                    Sembunyikan Kembali
+                    Hide Card
                 </button>
                 <a href="{{ route('undercover.member.play', ['roomCode' => $roomCode]) }}" id="btn-uc-go-play" class="uc-btn uc-btn--primary" style="width: 100%; box-sizing: border-box;">
-                    Ke Halaman Round &amp; Giliran
+                    Enter Game Stage
                 </a>
             </div>
         </div>
@@ -86,6 +90,8 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const roomCode = @json($roomCode);
+    const playUrl = @json(route('undercover.member.play', ['roomCode' => $roomCode]));
+    const isPeekMode = new URLSearchParams(window.location.search).get('peek') === '1';
     const tokenKey = 'uc_device_token_' + roomCode;
     const token = localStorage.getItem(tokenKey);
 
@@ -94,20 +100,47 @@ document.addEventListener('DOMContentLoaded', function () {
     const sealedBox = document.getElementById('uc-card-sealed');
     const revealedBox = document.getElementById('uc-card-revealed');
     const confirmBtn = document.getElementById('btn-uc-confirm-card');
+    const goPlayBtn = document.getElementById('btn-uc-go-play');
+    const autoNotice = document.getElementById('uc-auto-enter-notice');
+    const autoSecsEl = document.getElementById('uc-auto-enter-secs');
+
+    if (isPeekMode && goPlayBtn) {
+        goPlayBtn.textContent = '← Back to Game Stage';
+    }
 
     const modifierDescriptions = {
-        joy_fool: 'Kamu tetap di tim Civilian dan mendapat bonus +4 poin jika tereliminasi langsung oleh voting pada Round 1.',
-        revenger: 'Jika kamu tereliminasi karena sebab apa pun, kamu mendapat 1 kesempatan (30 detik) untuk mengeliminasi 1 pemain hidup.',
-        lovers: 'Kamu terhubung dengan pasangan Lovers. Jika salah satu tereliminasi, pasangannya ikut tereliminasi.',
-        ghost: 'Jika tereliminasi, kamu tetap memiliki hak voting pada ronde-ronde berikutnya.',
-        mr_meme: 'Saat giliran memberi petunjuk, kamu tidak boleh berbicara dan hanya boleh menggunakan gestur/ekspresi.'
+        joy_fool: 'You belong to the Civilian team and earn a +4 point bonus if eliminated directly by vote in Round 1.',
+        revenger: 'If you are eliminated by any cause, you get 30 seconds to immediately eliminate 1 living player.',
+        lovers: 'You are bound to your Lovers partner. If one of you is eliminated, the other is eliminated too.',
+        ghost: 'Even after elimination, you keep your right to vote and participate in discussions.',
+        mr_meme: 'During your Clue turn, you cannot speak — only use gestures or facial expressions.'
     };
 
     if (!token) {
         sealedBox.hidden = true;
         errorBox.hidden = false;
-        errorText.textContent = 'Token perangkat tidak ditemukan. Silakan join kembali dari perangkat Anda.';
+        errorText.textContent = 'Device token not found. Please rejoin from your device.';
         return;
+    }
+
+    let autoCountdownTimer = null;
+
+    function startAutoEnterCountdown(seconds) {
+        if (isPeekMode || autoCountdownTimer !== null) return;
+        let remaining = Math.max(1, Number.parseInt(seconds || 10, 10));
+        autoNotice.hidden = false;
+        autoSecsEl.textContent = String(remaining);
+
+        autoCountdownTimer = setInterval(() => {
+            remaining -= 1;
+            if (remaining <= 0) {
+                clearInterval(autoCountdownTimer);
+                autoCountdownTimer = null;
+                window.location.href = playUrl;
+                return;
+            }
+            autoSecsEl.textContent = String(remaining);
+        }, 1000);
     }
 
     async function loadCard() {
@@ -119,22 +152,22 @@ document.addEventListener('DOMContentLoaded', function () {
             sealedBox.hidden = true;
             revealedBox.hidden = true;
             errorBox.hidden = false;
-            errorText.textContent = data.message || 'Kartu belum tersedia atau akses Anda tidak valid.';
+            errorText.textContent = data.message || 'Card is not available or your session is invalid.';
             return;
         }
         if (!res.ok || !data.success) return;
 
-        document.getElementById('uc-sealed-nickname').textContent = 'Pemain: ' + data.nickname;
+        document.getElementById('uc-sealed-nickname').textContent = 'Player: ' + data.nickname;
 
         if (data.card_type === 'mr_white') {
             revealedBox.className = 'uc-secret-card uc-secret-card--mrwhite';
-            document.getElementById('uc-card-eyebrow').textContent = 'IDENTITAS KHUSUS';
+            document.getElementById('uc-card-eyebrow').textContent = 'SPECIAL IDENTITY';
             document.getElementById('uc-word-box').hidden = true;
             document.getElementById('uc-mrwhite-box').hidden = false;
             document.getElementById('uc-mrwhite-notice').textContent = data.identity_notice;
         } else {
             revealedBox.className = 'uc-secret-card uc-secret-card--word';
-            document.getElementById('uc-card-eyebrow').textContent = 'KATA RAHASIA ANDA';
+            document.getElementById('uc-card-eyebrow').textContent = 'YOUR SECRET WORD';
             document.getElementById('uc-word-box').hidden = false;
             document.getElementById('uc-mrwhite-box').hidden = true;
             document.getElementById('uc-secret-word').textContent = data.word;
@@ -153,8 +186,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (data.is_confirmed) {
             confirmBtn.disabled = true;
-            confirmBtn.textContent = 'Sudah Dikonfirmasi ✓';
-            document.getElementById('uc-card-status-badge').textContent = 'Terkonfirmasi';
+            confirmBtn.textContent = 'Confirmed ✓';
+            document.getElementById('uc-card-status-badge').textContent = 'Confirmed';
+            if (!isPeekMode) {
+                startAutoEnterCountdown(data.phase_seconds_remaining ?? 10);
+            }
         }
     }
 
@@ -180,8 +216,11 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         const data = await res.json();
         if (res.ok && data.success) {
-            confirmBtn.textContent = 'Sudah Dikonfirmasi ✓';
-            document.getElementById('uc-card-status-badge').textContent = 'Terkonfirmasi';
+            confirmBtn.textContent = 'Confirmed ✓';
+            document.getElementById('uc-card-status-badge').textContent = 'Confirmed';
+            if (!isPeekMode) {
+                startAutoEnterCountdown(data.reveal_countdown_seconds || 10);
+            }
         } else {
             confirmBtn.disabled = false;
         }

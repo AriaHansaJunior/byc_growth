@@ -22,6 +22,12 @@
             <span class="ww-badge ww-badge--maroon" id="ww-reveal-phase-badge">Phase: Role Reveal</span>
         </div>
 
+        <div id="ww-peek-back-bar" style="display: flex; justify-content: center; margin-bottom: 14px;" hidden>
+            <a href="{{ route('werewolf.member.play', ['roomCode' => $roomCode]) }}" class="button button-primary ww-action-btn" id="btn-ww-back-to-game" style="max-width: 260px;">
+                &larr; Back to Game Stage
+            </a>
+        </div>
+
         {{-- Closed Card State (Zero role data in initial HTML) --}}
         <div class="ww-secret-card ww-secret-card--closed" id="ww-role-closed-card">
             <div class="ww-secret-crest" aria-hidden="true">&#127769;</div>

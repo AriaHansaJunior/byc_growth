@@ -919,6 +919,14 @@ class WerewolfModeratorService
                 ->values()
                 ->all();
 
+            $myEffectiveFaction = $participant->is_alpha_converted
+                ? 'evil'
+                : strtolower((string) ($selfAssignment?->original_faction ?? ''));
+            $isCrossFactionLover = $loverNotice !== null && $winningFaction === 'lovers';
+            $didIWin = $participant->participant_type === WerewolfParticipant::TYPE_PLAYER
+                ? ($isCrossFactionLover || ($myEffectiveFaction !== '' && $myEffectiveFaction === $winningFaction))
+                : null;
+
             $gameResult = [
                 'winning_faction' => $winningFaction,
                 'victory_condition' => $victory['victory_condition'] ?? null,
@@ -927,6 +935,7 @@ class WerewolfModeratorService
                 'completed_at' => $room->completed_at?->toIso8601String(),
                 'counts' => $victory['counts'] ?? null,
                 'participants' => $publicParticipants,
+                'did_i_win' => $didIWin,
             ];
         }
 

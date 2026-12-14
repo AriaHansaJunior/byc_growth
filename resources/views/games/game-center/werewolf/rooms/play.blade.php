@@ -9,7 +9,7 @@
             <span class="ww-role-peek-dot" aria-hidden="true"></span>
             <span id="ww-role-peek-label">Tap to Peek Role</span>
         </button>
-        <a href="{{ route('werewolf.member.role-reveal', ['roomCode' => $roomCode]) }}" class="button button-ghost ww-nav-action">
+        <a href="{{ route('werewolf.member.role-reveal', ['roomCode' => $roomCode, 'peek' => 1]) }}" class="button button-ghost ww-nav-action">
             Role Card
         </a>
     </div>

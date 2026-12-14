@@ -1,0 +1,313 @@
+/* ============================================================
+   BYC GROWTH — Game Center Visual Effects
+   Confetti (Win), Cracked Screen (Loss), Elimination Spotlights
+   ============================================================ */
+
+.byc-fx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9990;
+}
+
+/* ---------- Screen Crack / Defeat Overlay ---------- */
+@keyframes byc-fx-shake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  12% { transform: translate3d(-6px, 3px, 0); }
+  24% { transform: translate3d(6px, -4px, 0); }
+  36% { transform: translate3d(-4px, -2px, 0); }
+  48% { transform: translate3d(4px, 3px, 0); }
+  64% { transform: translate3d(-2px, 1px, 0); }
+}
+
+@keyframes byc-fx-crack-draw {
+  0% { stroke-dashoffset: 1200; opacity: 0.2; }
+  100% { stroke-dashoffset: 0; opacity: 0.92; }
+}
+
+@keyframes byc-fx-fade-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.byc-fx-crack-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9985;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(circle at center, rgba(16, 12, 18, 0.35) 0%, rgba(8, 6, 10, 0.78) 100%);
+  backdrop-filter: blur(2px);
+  animation: byc-fx-shake 0.55s ease-out;
+}
+
+.byc-fx-crack-overlay.is-werewolf {
+  background: radial-gradient(circle at center, rgba(56, 12, 18, 0.38) 0%, rgba(12, 6, 8, 0.84) 100%);
+}
+
+.byc-fx-crack-overlay.is-undercover {
+  background: radial-gradient(circle at center, rgba(16, 26, 43, 0.44) 0%, rgba(9, 15, 26, 0.86) 100%);
+}
+
+.byc-fx-crack-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.byc-fx-crack-path {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.82);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 0;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.45));
+  animation: byc-fx-crack-draw 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.byc-fx-crack-path--secondary {
+  stroke: rgba(255, 255, 255, 0.48);
+  animation-duration: 0.75s;
+}
+
+.byc-fx-crack-card {
+  position: relative;
+  z-index: 2;
+  max-width: 420px;
+  width: 100%;
+  padding: 28px 24px;
+  border-radius: 20px;
+  text-align: center;
+  color: #faf9f5;
+  background: rgba(18, 16, 22, 0.92);
+  border: 1.5px solid rgba(248, 113, 113, 0.55);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  animation: byc-fx-fade-in 0.35s ease-out;
+}
+
+.byc-fx-crack-overlay.is-undercover .byc-fx-crack-card {
+  background: rgba(16, 26, 43, 0.95);
+  border-color: rgba(215, 173, 102, 0.55);
+}
+
+.byc-fx-outcome-eyebrow {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font: 800 11px/1.2 "Manrope", sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: rgba(239, 68, 68, 0.2);
+  color: #fecaca;
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  margin-bottom: 10px;
+}
+
+.byc-fx-outcome-title {
+  margin: 0 0 8px;
+  font: 800 clamp(24px, 6vw, 32px)/1.15 "Manrope", sans-serif;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.byc-fx-outcome-sub {
+  margin: 0 0 18px;
+  font: 500 15px/1.5 "DM Sans", "Manrope", sans-serif;
+  color: rgba(250, 249, 245, 0.86);
+}
+
+.byc-fx-dismiss-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font: 700 14px/1 "Manrope", sans-serif;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.15s ease;
+}
+
+.byc-fx-dismiss-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  transform: translateY(-1px);
+}
+
+/* ---------- Win Banner Toast (paired with Confetti) ---------- */
+.byc-fx-win-banner {
+  position: fixed;
+  top: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9991;
+  max-width: 92vw;
+  width: 420px;
+  padding: 18px 22px;
+  border-radius: 18px;
+  text-align: center;
+  color: #ffffff;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.38);
+  animation: byc-fx-fade-in 0.35s ease-out;
+}
+
+.byc-fx-win-banner.is-werewolf {
+  background: linear-gradient(145deg, #1b3620 0%, #0f2113 100%);
+  border: 1.5px solid #bad259;
+}
+
+.byc-fx-win-banner.is-undercover {
+  background: linear-gradient(145deg, #17243b 0%, #101a2b 100%);
+  border: 1.5px solid #d7ad66;
+}
+
+.byc-fx-win-banner .byc-fx-outcome-eyebrow {
+  background: rgba(186, 210, 89, 0.22);
+  color: #e6f4a6;
+  border-color: rgba(186, 210, 89, 0.55);
+}
+
+.byc-fx-win-banner.is-undercover .byc-fx-outcome-eyebrow {
+  background: rgba(215, 173, 102, 0.22);
+  color: #f3d79e;
+  border-color: rgba(215, 173, 102, 0.55);
+}
+
+/* ---------- Dramatic Elimination Spotlight Overlay ---------- */
+@keyframes byc-fx-claw-slash {
+  0% { stroke-dashoffset: 340; opacity: 0; }
+  15% { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+@keyframes byc-fx-stamp-slam {
+  0% { transform: scale(2.1) rotate(-14deg); opacity: 0; }
+  60% { transform: scale(0.95) rotate(-7deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-7deg); opacity: 1; }
+}
+
+.byc-fx-elim-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9980;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(8, 10, 14, 0.78);
+  backdrop-filter: blur(4px);
+  animation: byc-fx-fade-in 0.25s ease-out;
+}
+
+.byc-fx-elim-card {
+  position: relative;
+  overflow: hidden;
+  max-width: 440px;
+  width: 100%;
+  padding: 28px 24px 24px;
+  border-radius: 22px;
+  text-align: center;
+  color: #faf9f5;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+}
+
+.byc-fx-elim-card--werewolf-kill {
+  background: radial-gradient(circle at top, rgba(185, 28, 28, 0.42), transparent 62%), linear-gradient(160deg, #250b0e 0%, #100608 100%);
+  border: 1.5px solid rgba(248, 113, 113, 0.7);
+  animation: byc-fx-shake 0.45s ease-out;
+}
+
+.byc-fx-elim-card--werewolf-vote {
+  background: radial-gradient(circle at top, rgba(217, 119, 6, 0.34), transparent 60%), linear-gradient(160deg, #1d2619 0%, #0f160d 100%);
+  border: 1.5px solid rgba(243, 201, 105, 0.65);
+}
+
+.byc-fx-elim-card--werewolf-safe {
+  background: radial-gradient(circle at top, rgba(52, 211, 153, 0.28), transparent 60%), linear-gradient(160deg, #122a1e 0%, #0a1811 100%);
+  border: 1.5px solid rgba(110, 231, 183, 0.6);
+}
+
+.byc-fx-elim-card--undercover {
+  background: radial-gradient(circle at top, rgba(57, 124, 120, 0.35), transparent 60%), linear-gradient(160deg, #17243b 0%, #0d1524 100%);
+  border: 1.5px solid rgba(215, 173, 102, 0.65);
+}
+
+.byc-fx-elim-visual {
+  width: 120px;
+  height: 100px;
+  margin: 0 auto 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.byc-fx-claw-line {
+  fill: none;
+  stroke: #ef4444;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-dasharray: 340;
+  stroke-dashoffset: 340;
+  filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.85));
+  animation: byc-fx-claw-slash 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.byc-fx-claw-line:nth-child(2) { animation-delay: 0.12s; }
+.byc-fx-claw-line:nth-child(3) { animation-delay: 0.24s; }
+
+.byc-fx-stamp {
+  display: inline-block;
+  padding: 8px 18px;
+  border: 3px solid #f59e0b;
+  border-radius: 8px;
+  color: #fde68a;
+  font: 900 18px/1 "Manrope", sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  animation: byc-fx-stamp-slam 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.byc-fx-elim-card--undercover .byc-fx-stamp {
+  border-color: #d7ad66;
+  color: #f3d79e;
+  background: rgba(215, 173, 102, 0.14);
+}
+
+.byc-fx-elim-badge {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font: 800 11px/1.2 "Manrope", sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.12);
+  color: #f1f5f9;
+  margin-bottom: 8px;
+}
+
+.byc-fx-elim-headline {
+  margin: 0 0 8px;
+  font: 800 clamp(20px, 5.2vw, 26px)/1.2 "Manrope", sans-serif;
+  color: #ffffff;
+}
+
+.byc-fx-elim-caption {
+  margin: 0 0 18px;
+  font: 600 15px/1.5 "DM Sans", "Manrope", sans-serif;
+  color: rgba(250, 249, 245, 0.9);
+}
+
+@media (max-width: 480px) {
+  .byc-fx-elim-card,
+  .byc-fx-crack-card {
+    padding: 22px 18px 20px;
+  }
+}

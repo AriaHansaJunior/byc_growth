@@ -82,6 +82,9 @@ class RoomCreationService
             }
 
             $snapshot = $wordSelection['snapshot'];
+            $clueTurnSeconds = max(10, min(120, (int) ($input['clue_turn_seconds'] ?? config('undercover.clue_turn_duration_seconds', 30))));
+            $discussionSeconds = max(15, min(300, (int) ($input['discussion_seconds'] ?? config('undercover.discussion_duration_seconds', 60))));
+            $votingSeconds = max(15, min(120, (int) ($input['voting_seconds'] ?? config('undercover.voting_duration_seconds', 60))));
 
             $game = $this->games->createGame(array_merge([
                 'room_id' => $room->id,
@@ -92,6 +95,11 @@ class RoomCreationService
                     'base_roles' => $normalizedConfig['base_roles'],
                     'modifiers' => $normalizedConfig['modifiers'],
                     'total_modifier_slots' => $normalizedConfig['total_modifier_slots'],
+                    'timers' => [
+                        'clue_turn_seconds' => $clueTurnSeconds,
+                        'discussion_seconds' => $discussionSeconds,
+                        'voting_seconds' => $votingSeconds,
+                    ],
                 ],
                 'current_round_number' => 0,
                 'current_phase' => 'setup',

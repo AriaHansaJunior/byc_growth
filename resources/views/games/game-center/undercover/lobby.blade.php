@@ -14,7 +14,7 @@
                         Room <span class="uc-room-code" id="uc-lobby-room-code">{{ $roomCode }}</span>
                     </h1>
                     <p class="uc-body-text" style="margin-top: 0.45rem;">
-                        A Social Deduction Game by BYC GROWTH • Menunggu Host memulai permainan.
+                        A Social Deduction Game by BYC GROWTH • Waiting for the Host to start the game.
                     </p>
                 </div>
                 <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
@@ -26,9 +26,9 @@
 
         {{-- Auth Error / Reconnect Prompt --}}
         <div id="uc-lobby-error" hidden class="uc-panel" style="border-color: var(--uc-rose); background: var(--uc-rose-soft); color: #6E232B;">
-            <strong id="uc-lobby-error-text">Sesi perangkat tidak ditemukan.</strong>
+            <strong id="uc-lobby-error-text">Device session not found.</strong>
             <div style="margin-top: 0.75rem;">
-                <a href="{{ route('undercover.member.index') }}" class="uc-btn uc-btn--primary">Buka Halaman Join</a>
+                <a href="{{ route('undercover.member.index') }}" class="uc-btn uc-btn--primary">Go to Join Page</a>
             </div>
         </div>
 
@@ -38,11 +38,11 @@
                 <div>
                     <span class="uc-eyebrow">PLAYER STATUS</span>
                     <h2 class="uc-section-title" style="margin-top: 0.2rem;">
-                        Selamat datang, <span id="uc-me-nickname">...</span>
+                        Welcome, <span id="uc-me-nickname">...</span>
                     </h2>
                 </div>
                 <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                    <span id="uc-lobby-capacity-badge" class="uc-badge uc-badge--teal">0 / 0 Pemain</span>
+                    <span id="uc-lobby-capacity-badge" class="uc-badge uc-badge--teal">0 / 0 Players</span>
                     <span id="uc-lobby-status-badge" class="uc-badge uc-badge--amber">Waiting</span>
                 </div>
             </div>
@@ -69,7 +69,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!token) {
         contentBox.hidden = true;
         errorBox.hidden = false;
-        errorText.textContent = 'Token perangkat untuk Room ' + roomCode + ' tidak ditemukan. Silakan join kembali.';
+        errorText.textContent = 'Device token for Room ' + roomCode + ' was not found. Please rejoin.';
         return;
     }
 
@@ -82,7 +82,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (hbTimer) clearInterval(hbTimer);
         contentBox.hidden = true;
         errorBox.hidden = false;
-        errorText.textContent = message || 'Akses Anda ke Room ini sudah berakhir.';
+        errorText.textContent = message || 'Your access to this Room has ended.';
     }
 
     async function fetchLobbyState() {
@@ -107,8 +107,8 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             meNickEl.textContent = data.me.nickname;
-            capBadge.textContent = `${data.joined_count} / ${data.max_players} Pemain`;
-            statusBadge.textContent = data.room_status === 'waiting' ? 'Menunggu Pemain' : data.room_status;
+            capBadge.textContent = `${data.joined_count} / ${data.max_players} Players`;
+            statusBadge.textContent = data.room_status === 'waiting' ? 'Waiting for Players' : data.room_status;
 
             listEl.innerHTML = '';
             data.players.forEach(p => {
@@ -116,7 +116,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 card.className = 'uc-vote-card ' + (p.is_me ? 'uc-vote-card--submitted' : '');
                 card.innerHTML = `
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
-                        <strong>${p.nickname}${p.is_me ? ' (Kamu)' : ''}</strong>
+                        <strong>${p.nickname}${p.is_me ? ' (You)' : ''}</strong>
                         <span class="uc-badge ${p.is_online ? 'uc-badge--teal' : 'uc-badge--slate'}">${p.is_online ? 'Online' : 'Offline'}</span>
                     </div>
                 `;
@@ -139,7 +139,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             });
             if (res.status === 401 || res.status === 403) {
-                revokeAndStop('Sesi perangkat Anda telah berakhir.');
+                revokeAndStop('Your device session has expired.');
             }
         } catch (e) {}
     }

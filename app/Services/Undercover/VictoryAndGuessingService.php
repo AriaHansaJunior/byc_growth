@@ -301,7 +301,7 @@ class VictoryAndGuessingService
                     $mrWhiteIds,
                     [
                         'trigger_source' => 'mr_white_correct_guess',
-                        'winning_condition' => 'Mr. White berhasil menebak Civilian Word (Levenshtein <= 1).',
+                        'winning_condition' => 'Mr. White correctly guessed the Civilian Word.',
                         'guessing_participant_id' => $actor->id,
                         'elimination_sequence' => $activeAction->metadata['elimination_sequence'] ?? null,
                         'is_draw' => false,
@@ -607,7 +607,7 @@ class VictoryAndGuessingService
                 $loversCtx['participant_ids'],
                 [
                     'trigger_source' => 'lovers_last_2_standing',
-                    'winning_condition' => 'Cross-Faction Lovers (Good + Evil) menjadi tepat 2 pemain terakhir yang hidup (Last 2 Standing).',
+                    'winning_condition' => 'Cross-Faction Lovers (Good + Evil) survived as the final two players (Last 2 Standing).',
                     'living_counts' => $counts,
                     'is_draw' => false,
                 ]
@@ -626,7 +626,7 @@ class VictoryAndGuessingService
                 [],
                 [
                     'trigger_source' => 'all_eliminated_draw',
-                    'winning_condition' => 'Seluruh pemain tereliminasi setelah cascade dan tebakan Mr. White selesai (Draw).',
+                    'winning_condition' => 'All players were eliminated after the cascade and Mr. White guess resolved (Draw).',
                     'living_counts' => $counts,
                     'is_draw' => true,
                 ]
@@ -646,7 +646,7 @@ class VictoryAndGuessingService
                     $idsByFaction(['undercover', 'mr_white']),
                     [
                         'trigger_source' => 'infiltrator_survival',
-                        'winning_condition' => 'Civilian hidup <= 1 sementara Undercover dan Mr. White masih hidup (Joint Infiltrator Victory).',
+                        'winning_condition' => 'Only 1 or fewer Civilians remain while Undercover and Mr. White survived (Joint Infiltrator Victory).',
                         'living_counts' => $counts,
                         'is_draw' => false,
                     ]
@@ -664,7 +664,7 @@ class VictoryAndGuessingService
                     $idsByFaction(['mr_white']),
                     [
                         'trigger_source' => 'mr_white_survival',
-                        'winning_condition' => 'Civilian hidup <= 1 dan Mr. White masih bertahan hidup.',
+                        'winning_condition' => 'Only 1 or fewer Civilians remain and Mr. White survived.',
                         'living_counts' => $counts,
                         'is_draw' => false,
                     ]
@@ -681,7 +681,7 @@ class VictoryAndGuessingService
                 $idsByFaction(['undercover']),
                 [
                     'trigger_source' => 'undercover_survival',
-                    'winning_condition' => 'Civilian hidup <= 1 dan Undercover masih bertahan hidup.',
+                    'winning_condition' => 'Only 1 or fewer Civilians remain and Undercover survived.',
                     'living_counts' => $counts,
                     'is_draw' => false,
                 ]
@@ -700,7 +700,7 @@ class VictoryAndGuessingService
                 $idsByFaction(['civilian']),
                 [
                     'trigger_source' => 'all_infiltrators_eliminated',
-                    'winning_condition' => 'Seluruh Undercover dan Mr. White telah tereliminasi.',
+                    'winning_condition' => 'All Undercover and Mr. White players have been eliminated.',
                     'living_counts' => $counts,
                     'is_draw' => false,
                 ]

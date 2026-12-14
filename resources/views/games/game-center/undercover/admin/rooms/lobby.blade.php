@@ -127,17 +127,22 @@
             <section class="uc-panel" id="uc-host-round-panel">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
                     <div>
-                        <span class="uc-eyebrow">HOST ROUND CONTROL</span>
+                        <span class="uc-eyebrow">HOST ROUND CONTROL • AUTO-PACED</span>
                         <h3 class="uc-section-title" style="margin-top: 0.2rem;">
-                            Round {{ $hostRound['current_round_number'] > 0 ? $hostRound['current_round_number'] : '-' }} • {{ $hostRound['current_phase'] }}
+                            Round {{ $hostRound['current_round_number'] > 0 ? $hostRound['current_round_number'] : '-' }} • {{ ucwords(str_replace('_', ' ', $hostRound['current_phase'])) }}
                         </h3>
                     </div>
-                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                        @if ($hostRound['phase_seconds_remaining'] !== null && in_array($hostRound['current_phase'], ['role_reveal_completed', 'round_clue', 'discussion', 'ready_for_next_round'], true))
+                            <span class="uc-badge uc-badge--amber" id="uc-host-phase-timer" data-deadline="{{ $hostRound['phase_deadline_at'] }}" style="font-size: 0.9rem;">
+                                Auto-next in {{ $hostRound['phase_seconds_remaining'] }}s
+                            </span>
+                        @endif
                         @if (in_array($hostRound['current_phase'], ['role_reveal_completed', 'ready_for_next_round'], true))
                             <form action="{{ route('undercover.admin.rooms.rounds.start', $room) }}" method="POST">
                                 @csrf
                                 <button type="submit" id="btn-uc-start-round" class="uc-btn uc-btn--teal">
-                                    Start Round {{ $hostRound['current_round_number'] + 1 }}
+                                    Start Round {{ $hostRound['current_round_number'] + 1 }} Now &rarr;
                                 </button>
                             </form>
                         @elseif ($hostRound['active_round'] && $hostRound['active_round']['current_phase'] === 'round_clue')
@@ -146,44 +151,44 @@
                                     @csrf
                                     <input type="hidden" name="expected_speaker_id" value="{{ $hostRound['active_round']['current_speaker_id'] }}">
                                     <button type="submit" id="btn-uc-complete-turn" class="uc-btn uc-btn--amber">
-                                        Complete Turn: {{ $hostRound['active_round']['current_speaker_nickname'] }}
+                                        Skip Turn: {{ $hostRound['active_round']['current_speaker_nickname'] }} &rarr;
                                     </button>
                                 </form>
                             @else
                                 <form action="{{ route('undercover.admin.rooms.rounds.end-clue', $room) }}" method="POST">
                                     @csrf
-                                    <button type="submit" id="btn-uc-end-clue" class="uc-btn uc-btn--primary">End Clue Phase</button>
+                                    <button type="submit" id="btn-uc-end-clue" class="uc-btn uc-btn--primary">Start Discussion Now &rarr;</button>
                                 </form>
                             @endif
                         @elseif ($hostRound['active_round'] && $hostRound['active_round']['current_phase'] === 'clue_completed')
                             <form action="{{ route('undercover.admin.rooms.rounds.start-discussion', $room) }}" method="POST">
                                 @csrf
-                                <button type="submit" id="btn-uc-start-discussion" class="uc-btn uc-btn--teal">Start Discussion</button>
+                                <button type="submit" id="btn-uc-start-discussion" class="uc-btn uc-btn--teal">Start Discussion Now &rarr;</button>
                             </form>
                         @elseif ($hostRound['active_round'] && $hostRound['active_round']['current_phase'] === 'discussion')
                             <form action="{{ route('undercover.admin.rooms.rounds.end-discussion', $room) }}" method="POST">
                                 @csrf
-                                <button type="submit" id="btn-uc-end-discussion" class="uc-btn uc-btn--primary">End Discussion</button>
+                                <button type="submit" id="btn-uc-end-discussion" class="uc-btn uc-btn--primary">Skip Discussion &rarr; Voting</button>
                             </form>
                         @elseif ($hostRound['current_phase'] === 'ready_for_voting')
                             <form action="{{ route('undercover.admin.rooms.voting.start', $room) }}" method="POST">
                                 @csrf
-                                <button type="submit" id="btn-uc-start-voting" class="uc-btn uc-btn--teal">Start Voting (60s)</button>
+                                <button type="submit" id="btn-uc-start-voting" class="uc-btn uc-btn--teal">Open Voting Now &rarr;</button>
                             </form>
                         @elseif (in_array($hostRound['current_phase'], ['voting', 'revote'], true))
                             <form action="{{ route('undercover.admin.rooms.voting.close', $room) }}" method="POST">
                                 @csrf
-                                <button type="submit" id="btn-uc-close-voting" class="uc-btn uc-btn--amber">Close &amp; Tally Votes</button>
+                                <button type="submit" id="btn-uc-close-voting" class="uc-btn uc-btn--amber">Close Voting &amp; Tally Now</button>
                             </form>
                         @elseif ($hostRound['current_phase'] === 'ready_for_elimination')
                             <form action="{{ route('undercover.admin.rooms.eliminations.resolve', $room) }}" method="POST">
                                 @csrf
-                                <button type="submit" id="btn-uc-resolve-elimination" class="uc-btn uc-btn--amber">Resolve Elimination &amp; Cascade</button>
+                                <button type="submit" id="btn-uc-resolve-elimination" class="uc-btn uc-btn--amber">Resolve Elimination Now</button>
                             </form>
                         @elseif ($hostRound['current_phase'] === 'ready_for_victory_check')
                             <form action="{{ route('undercover.admin.rooms.victory.evaluate', $room) }}" method="POST">
                                 @csrf
-                                <button type="submit" id="btn-uc-evaluate-victory" class="uc-btn uc-btn--teal">Check Mr. White &amp; Evaluate Victory</button>
+                                <button type="submit" id="btn-uc-evaluate-victory" class="uc-btn uc-btn--teal">Evaluate Victory Now</button>
                             </form>
                         @endif
                     </div>
@@ -548,6 +553,26 @@ document.addEventListener('DOMContentLoaded', function () {
     const csrfToken = @json(csrf_token());
     const capBadge = document.getElementById('uc-admin-capacity-badge');
     const tbody = document.getElementById('uc-admin-roster-body');
+    const hostTimerBadge = document.getElementById('uc-host-phase-timer');
+    const initialPhaseSig = @json(
+        ($hostRound['current_phase'] ?? $game->current_phase) . '|' .
+        ($hostRound['current_round_number'] ?? $game->current_round_number) . '|' .
+        ($hostRound['active_round']['current_speaker_id'] ?? '') . '|' .
+        ($hostVoting['voting_attempt'] ?? '')
+    );
+
+    if (hostTimerBadge && hostTimerBadge.dataset.deadline) {
+        const deadlineMs = Date.parse(hostTimerBadge.dataset.deadline);
+        if (!Number.isNaN(deadlineMs)) {
+            setInterval(() => {
+                const left = Math.max(0, Math.ceil((deadlineMs - Date.now()) / 1000));
+                hostTimerBadge.textContent = left > 0 ? `Auto-next in ${left}s` : 'Advancing...';
+                if (left === 0) {
+                    refreshHostLobby();
+                }
+            }, 1000);
+        }
+    }
 
     document.getElementById('btn-uc-admin-copy-code').addEventListener('click', async function () {
         await navigator.clipboard.writeText(roomCode);
@@ -560,6 +585,20 @@ document.addEventListener('DOMContentLoaded', function () {
             const res = await fetch(statusUrl, { headers: { 'Accept': 'application/json' } });
             const data = await res.json();
             if (!res.ok || !data.success) return;
+
+            // Automatically reload Host view when auto-progression advances phase, round, or speaker
+            if (data.host_round) {
+                const liveSig = [
+                    data.host_round.current_phase || '',
+                    data.host_round.current_round_number || 0,
+                    data.host_round.active_round ? (data.host_round.active_round.current_speaker_id || '') : '',
+                    data.host_voting ? (data.host_voting.voting_attempt || '') : ''
+                ].join('|');
+                if (liveSig !== initialPhaseSig) {
+                    window.location.reload();
+                    return;
+                }
+            }
 
             capBadge.textContent = `${data.joined_count} / ${data.total_players} Players`;
             const startBtn = document.getElementById('btn-uc-admin-start-game');

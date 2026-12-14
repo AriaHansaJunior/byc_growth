@@ -91,7 +91,7 @@ class UndercoverRoomController extends Controller
         } catch (ValidationException $e) {
             return response()->json([
                 'success' => false,
-                'message' => collect($e->errors())->flatten()->first() ?? 'Tidak ada pasangan kata aktif yang cocok.',
+                'message' => collect($e->errors())->flatten()->first() ?? 'No matching active word pair found.',
             ], 422);
         }
     }
@@ -105,7 +105,7 @@ class UndercoverRoomController extends Controller
 
         return redirect()
             ->route('undercover.admin.rooms.created', $result['room'])
-            ->with('success', 'Room UNDERCOVER berhasil dibuat.')
+            ->with('success', 'UNDERCOVER Room created successfully.')
             ->with('word_notice', $result['word_selection']['notice'] ?? null);
     }
 
@@ -131,9 +131,7 @@ class UndercoverRoomController extends Controller
 
         $game = $room->games()->with('roleConfigs')->orderByDesc('game_number')->firstOrFail();
 
-        $this->votingService->finalizeIfDeadlineExpired($room);
-        $this->eliminationService->processRevengerTimeoutIfExpired($room);
-        $this->victoryService->processMrWhiteTimeoutIfExpired($room);
+        $this->roundService->syncAutoProgression($room);
         $game = $room->games()->with('roleConfigs')->orderByDesc('game_number')->firstOrFail();
 
         return view('games.game-center.undercover.admin.rooms.lobby', [
@@ -156,9 +154,7 @@ class UndercoverRoomController extends Controller
         $host = Auth::guard('admin')->user() ?? Auth::user();
         $this->roomCreationService->assertHostOwnsRoom($host, $room);
 
-        $this->votingService->finalizeIfDeadlineExpired($room);
-        $this->eliminationService->processRevengerTimeoutIfExpired($room);
-        $this->victoryService->processMrWhiteTimeoutIfExpired($room);
+        $this->roundService->syncAutoProgression($room);
 
         return response()->json(array_merge(
             ['success' => true],
@@ -183,8 +179,8 @@ class UndercoverRoomController extends Controller
         $result = $this->botService->addBots($host, $room, $count);
 
         $msg = $result['expanded_by'] > 0
-            ? "Berhasil menambahkan {$count} bot (kapasitas diperluas +{$result['expanded_by']} Civilian)."
-            : "Berhasil menambahkan {$count} bot ke Room.";
+            ? "Added {$count} bot(s) (capacity expanded by +{$result['expanded_by']} Civilian)."
+            : "Added {$count} bot(s) to the Room.";
 
         return redirect()
             ->route('undercover.admin.rooms.lobby', $room)
@@ -199,7 +195,7 @@ class UndercoverRoomController extends Controller
 
         return redirect()
             ->route('undercover.admin.rooms.lobby', $room)
-            ->with('success', 'Game berhasil dimulai! Kartu rahasia telah dibagikan ke perangkat masing-masing pemain.');
+            ->with('success', 'Game started! Secret cards have been dealt to each player.');
     }
 
     public function startRound(UndercoverRoom $room): RedirectResponse
@@ -210,7 +206,7 @@ class UndercoverRoomController extends Controller
 
         return redirect()
             ->route('undercover.admin.rooms.lobby', $room)
-            ->with('success', "Round {$round->round_number} dimulai! Urutan berbicara telah diacak.");
+            ->with('success', "Round {$round->round_number} started! Speaking order has been randomized.");
     }
 
     public function completeClueTurn(Request $request, UndercoverRoom $room): RedirectResponse
@@ -222,7 +218,7 @@ class UndercoverRoomController extends Controller
 
         return redirect()
             ->route('undercover.admin.rooms.lobby', $room)
-            ->with('success', 'Giliran clue selesai.');
+            ->with('success', 'Clue turn completed.');
     }
 
     public function endCluePhase(UndercoverRoom $room): RedirectResponse
@@ -230,10 +226,11 @@ class UndercoverRoomController extends Controller
         /** @var User $host */
         $host = Auth::guard('admin')->user() ?? Auth::user();
         $this->roundService->endCluePhase($host, $room);
+        $this->roundService->syncAutoProgression($room);
 
         return redirect()
             ->route('undercover.admin.rooms.lobby', $room)
-            ->with('success', 'Clue Phase selesai. Host dapat memulai Discussion Phase.');
+            ->with('success', 'Clue Phase ended. Discussion Phase has started.');
     }
 
     public function startDiscussion(UndercoverRoom $room): RedirectResponse
@@ -244,7 +241,7 @@ class UndercoverRoomController extends Controller
 
         return redirect()
             ->route('undercover.admin.rooms.lobby', $room)
-            ->with('success', 'Discussion Phase dimulai. Pemain berdiskusi secara langsung.');
+            ->with('success', 'Discussion Phase started.');
     }
 
     public function endDiscussion(UndercoverRoom $room): RedirectResponse
@@ -252,10 +249,11 @@ class UndercoverRoomController extends Controller
         /** @var User $host */
         $host = Auth::guard('admin')->user() ?? Auth::user();
         $this->roundService->endDiscussion($host, $room);
+        $this->roundService->syncAutoProgression($room);
 
         return redirect()
             ->route('undercover.admin.rooms.lobby', $room)
-            ->with('success', 'Discussion Phase selesai. Siap memulai Voting.');
+            ->with('success', 'Discussion skipped. Private Voting is now open.');
     }
 
     public function startVoting(UndercoverRoom $room): RedirectResponse
@@ -266,7 +264,7 @@ class UndercoverRoomController extends Controller
 
         return redirect()
             ->route('undercover.admin.rooms.lobby', $room)
-            ->with('success', 'Voting dimulai! Batas waktu 60 detik.');
+            ->with('success', 'Private Voting started.');
     }
 
     public function closeVoting(UndercoverRoom $room): RedirectResponse
@@ -274,12 +272,13 @@ class UndercoverRoomController extends Controller
         /** @var User $host */
         $host = Auth::guard('admin')->user() ?? Auth::user();
         $result = $this->votingService->finalizeVotingAttempt($host, $room);
+        $this->roundService->syncAutoProgression($room);
 
         $msg = match ($result['outcome'] ?? null) {
-            'tie' => 'Hasil seri! Revote dimulai untuk kandidat yang seri.',
-            'selected' => 'Voting selesai! Kandidat eliminasi telah terpilih. Host dapat memproses Eliminasi.',
-            'no_elimination' => 'Voting selesai tanpa eliminasi.',
-            default => 'Voting selesai.',
+            'tie' => 'Voting tied! A revote has started for the tied candidates.',
+            'selected' => 'Voting closed! Elimination and victory evaluation have been processed.',
+            'no_elimination' => 'Voting closed with no elimination.',
+            default => 'Voting closed.',
         };
 
         return redirect()
@@ -292,10 +291,11 @@ class UndercoverRoomController extends Controller
         /** @var User $host */
         $host = Auth::guard('admin')->user() ?? Auth::user();
         $result = $this->eliminationService->resolveVotingElimination($host, $room);
+        $this->roundService->syncAutoProgression($room);
 
         $msg = ($result['current_phase'] ?? null) === 'elimination_cascade'
-            ? 'Eliminasi diproses! Menunggu aksi Revenger (30 detik).'
-            : 'Cascade eliminasi selesai. Siap memeriksa Mr. White & kondisi kemenangan.';
+            ? 'Elimination processed! Waiting for Revenger retaliation (30s).'
+            : 'Elimination resolved.';
 
         return redirect()
             ->route('undercover.admin.rooms.lobby', $room)
@@ -307,12 +307,13 @@ class UndercoverRoomController extends Controller
         /** @var User $host */
         $host = Auth::guard('admin')->user() ?? Auth::user();
         $result = $this->victoryService->initializeGuessingOrEvaluateVictory($host, $room);
+        $this->roundService->syncAutoProgression($room);
 
         $msg = match ($result['current_phase'] ?? null) {
-            'mr_white_guessing' => 'Mr. White yang tereliminasi mendapat giliran menebak kata (30 detik).',
-            'game_completed' => 'Game selesai! Hasil kemenangan telah ditetapkan.',
-            'ready_for_next_round' => 'Belum ada pemenang. Game siap melanjutkan ke Round berikutnya.',
-            default => 'Evaluasi kemenangan diproses.',
+            'mr_white_guessing' => 'Eliminated Mr. White is now guessing the Civilian Word (30s).',
+            'game_completed' => 'Game completed! Final results and scores have been recorded.',
+            'ready_for_next_round' => 'No winner yet. Preparing the next round.',
+            default => 'Victory evaluation processed.',
         };
 
         return redirect()
@@ -328,7 +329,7 @@ class UndercoverRoomController extends Controller
 
         return redirect()
             ->route('undercover.admin.rooms.lobby', $room)
-            ->with('success', 'Skor Game & Room Leaderboard berhasil difinalisasi.');
+            ->with('success', 'Game Score & Room Leaderboard finalized.');
     }
 
     public function closeRoom(UndercoverRoom $room): RedirectResponse
@@ -339,7 +340,7 @@ class UndercoverRoomController extends Controller
 
         return redirect()
             ->route('undercover.admin.rooms.lobby', $room)
-            ->with('success', 'Room berhasil ditutup. Riwayat game dan skor tetap tersimpan.');
+            ->with('success', 'Room closed. Match history and leaderboard scores are preserved.');
     }
 
     public function kickPlayer(Request $request, UndercoverRoom $room, UndercoverRoomPlayer $player): RedirectResponse|JsonResponse
@@ -354,6 +355,6 @@ class UndercoverRoomController extends Controller
 
         return redirect()
             ->route('undercover.admin.rooms.lobby', $room)
-            ->with('success', "Pemain {$player->nickname} dikeluarkan dari Room.");
+            ->with('success', "Player {$player->nickname} has been removed from the Room.");
     }
 }

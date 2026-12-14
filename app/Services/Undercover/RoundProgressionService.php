@@ -5,10 +5,12 @@ namespace App\Services\Undercover;
 use App\Models\Undercover\UndercoverAction;
 use App\Models\Undercover\UndercoverGame;
 use App\Models\Undercover\UndercoverGameParticipant;
+use App\Models\Undercover\UndercoverGameScoreAward;
 use App\Models\Undercover\UndercoverRoom;
 use App\Models\Undercover\UndercoverRound;
 use App\Models\User;
 use App\Repositories\Undercover\UndercoverGameRepository;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -60,6 +62,215 @@ class RoundProgressionService
         }
 
         return array_map(fn (UndercoverGameParticipant $p) => $p->id, $shuffled);
+    }
+
+    /**
+     * @return array{clue_turn_seconds: int, discussion_seconds: int, voting_seconds: int}
+     */
+    public function getTimerConfig(UndercoverGame $game): array
+    {
+        $timers = is_array($game->configuration_snapshot['timers'] ?? null)
+            ? $game->configuration_snapshot['timers']
+            : [];
+
+        return [
+            'clue_turn_seconds' => max(10, min(120, (int) ($timers['clue_turn_seconds'] ?? config('undercover.clue_turn_duration_seconds', 30)))),
+            'discussion_seconds' => max(15, min(300, (int) ($timers['discussion_seconds'] ?? config('undercover.discussion_duration_seconds', 60)))),
+            'voting_seconds' => max(15, min(120, (int) ($timers['voting_seconds'] ?? config('undercover.voting_duration_seconds', 60)))),
+        ];
+    }
+
+    protected function speakerDurationSeconds(UndercoverGame $game, ?int $speakerId): int
+    {
+        $timers = $this->getTimerConfig($game);
+        if (!$speakerId) {
+            return $timers['clue_turn_seconds'];
+        }
+        $speaker = UndercoverGameParticipant::query()->with('roomPlayer')->find($speakerId);
+        if ($speaker && $speaker->roomPlayer && $speaker->roomPlayer->is_bot) {
+            return 3;
+        }
+
+        return $timers['clue_turn_seconds'];
+    }
+
+    protected function setPhaseDeadline(UndercoverGame $game, string $phaseTag, ?int $seconds): void
+    {
+        $snap = is_array($game->configuration_snapshot) ? $game->configuration_snapshot : [];
+        if ($seconds === null) {
+            unset($snap['phase_deadline_at'], $snap['phase_deadline_phase']);
+        } else {
+            $snap['phase_deadline_at'] = now()->addSeconds(max(1, $seconds))->toIso8601String();
+            $snap['phase_deadline_phase'] = $phaseTag;
+        }
+        $game->update(['configuration_snapshot' => $snap]);
+    }
+
+    public function getPhaseSecondsRemaining(UndercoverGame $game): ?int
+    {
+        $deadline = $game->configuration_snapshot['phase_deadline_at'] ?? null;
+        if (!is_string($deadline) || $deadline === '') {
+            return null;
+        }
+        try {
+            return max(0, (int) now()->diffInSeconds(Carbon::parse($deadline), false));
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * Automatically advance Undercover phases when countdown timers expire or all players finish an action.
+     * Safe and idempotent to call from both Host and Player polling endpoints.
+     */
+    public function syncAutoProgression(UndercoverRoom $room): void
+    {
+        $host = $room->creator;
+        if (!$host) {
+            return;
+        }
+
+        for ($step = 0; $step < 6; $step++) {
+            $game = $room->games()->orderByDesc('game_number')->first();
+            if (!$game || !in_array($game->status, ['active', 'completed'], true)) {
+                return;
+            }
+
+            $phase = (string) $game->current_phase;
+            $snap = is_array($game->configuration_snapshot) ? $game->configuration_snapshot : [];
+            $deadlineAt = $snap['phase_deadline_at'] ?? null;
+            $deadlinePhase = $snap['phase_deadline_phase'] ?? null;
+            $isDeadlineExpired = false;
+            if (is_string($deadlineAt) && $deadlineAt !== '') {
+                try {
+                    $isDeadlineExpired = now()->greaterThanOrEqualTo(Carbon::parse($deadlineAt));
+                } catch (\Throwable) {
+                    $isDeadlineExpired = false;
+                }
+            }
+
+            try {
+                if ($phase === 'role_reveal_completed') {
+                    if ($deadlinePhase !== 'role_reveal_completed' || !$deadlineAt) {
+                        $this->setPhaseDeadline($game, 'role_reveal_completed', (int) config('undercover.reveal_countdown_seconds', 10));
+                        return;
+                    }
+                    if (!$isDeadlineExpired) {
+                        return;
+                    }
+                    $this->startRound($host, $room);
+                    continue;
+                }
+
+                if ($phase === 'round_clue') {
+                    $round = UndercoverRound::query()->where('game_id', $game->id)->where('status', 'active')->first();
+                    if (!$round) {
+                        return;
+                    }
+                    if ($round->current_speaker_id === null) {
+                        $this->endCluePhase($host, $room);
+                        continue;
+                    }
+                    $tag = "round_clue:{$round->round_number}:{$round->current_speaker_id}";
+                    if ($deadlinePhase !== $tag || !$deadlineAt) {
+                        $this->setPhaseDeadline($game, $tag, $this->speakerDurationSeconds($game, (int) $round->current_speaker_id));
+                        return;
+                    }
+                    if (!$isDeadlineExpired) {
+                        return;
+                    }
+                    $this->completeCurrentTurn($host, $room, (int) $round->current_speaker_id);
+                    continue;
+                }
+
+                if ($phase === 'clue_completed') {
+                    $this->startDiscussion($host, $room);
+                    continue;
+                }
+
+                if ($phase === 'discussion') {
+                    $round = UndercoverRound::query()->where('game_id', $game->id)->where('status', 'active')->first();
+                    $tag = 'discussion:' . ($round?->round_number ?? $game->current_round_number);
+                    if ($deadlinePhase !== $tag || !$deadlineAt) {
+                        $timers = $this->getTimerConfig($game);
+                        $this->setPhaseDeadline($game, $tag, $timers['discussion_seconds']);
+                        return;
+                    }
+                    if (!$isDeadlineExpired) {
+                        return;
+                    }
+                    $this->endDiscussion($host, $room);
+                    continue;
+                }
+
+                if ($phase === 'ready_for_voting') {
+                    $timers = $this->getTimerConfig($game);
+                    $this->votingService->startVoting($host, $room, $timers['voting_seconds']);
+                    continue;
+                }
+
+                if (in_array($phase, ['voting', 'revote'], true)) {
+                    $resolved = $this->votingService->finalizeIfDeadlineExpired($room);
+                    if ($resolved !== null) {
+                        continue;
+                    }
+                    return;
+                }
+
+                if ($phase === 'ready_for_elimination') {
+                    $this->eliminationService->resolveVotingElimination($host, $room);
+                    continue;
+                }
+
+                if ($phase === 'elimination_cascade') {
+                    $this->eliminationService->processRevengerTimeoutIfExpired($room);
+                    $fresh = $game->fresh();
+                    if ($fresh && $fresh->current_phase !== $phase) {
+                        continue;
+                    }
+                    return;
+                }
+
+                if ($phase === 'ready_for_victory_check') {
+                    $this->victoryService->initializeGuessingOrEvaluateVictory($host, $room);
+                    continue;
+                }
+
+                if ($phase === 'mr_white_guessing') {
+                    $this->victoryService->processMrWhiteTimeoutIfExpired($room);
+                    $fresh = $game->fresh();
+                    if ($fresh && $fresh->current_phase !== $phase) {
+                        continue;
+                    }
+                    return;
+                }
+
+                if ($phase === 'ready_for_next_round') {
+                    $tag = "ready_for_next_round:{$game->current_round_number}";
+                    if ($deadlinePhase !== $tag || !$deadlineAt) {
+                        $this->setPhaseDeadline($game, $tag, (int) config('undercover.round_transition_seconds', 6));
+                        return;
+                    }
+                    if (!$isDeadlineExpired) {
+                        return;
+                    }
+                    $this->startRound($host, $room);
+                    continue;
+                }
+
+                if ($phase === 'game_completed' && $game->status === 'completed' && $game->winning_result_id) {
+                    $alreadyScored = UndercoverGameScoreAward::query()->where('game_id', $game->id)->exists();
+                    if (!$alreadyScored) {
+                        $this->scoringService->finalizeGameScoring($host, $room, $game);
+                    }
+                    return;
+                }
+
+                return;
+            } catch (\Throwable) {
+                return;
+            }
+        }
     }
 
     public function startRound(User $host, UndercoverRoom $room): UndercoverRound
@@ -146,6 +357,11 @@ class RoundProgressionService
                 'current_round_number' => $nextRoundNumber,
                 'current_phase' => 'round_clue',
             ]);
+            $this->setPhaseDeadline(
+                $lockedGame,
+                "round_clue:{$nextRoundNumber}:{$speakingOrder[0]}",
+                $this->speakerDurationSeconds($lockedGame, (int) $speakingOrder[0])
+            );
 
             $this->games->logEvent([
                 'room_id' => $lockedRoom->id,
@@ -237,6 +453,20 @@ class RoundProgressionService
             $nextSpeakerId = $order[$idx + 1] ?? null;
             $round->update(['current_speaker_id' => $nextSpeakerId]);
 
+            if ($nextSpeakerId !== null) {
+                $this->setPhaseDeadline(
+                    $lockedGame,
+                    "round_clue:{$round->round_number}:{$nextSpeakerId}",
+                    $this->speakerDurationSeconds($lockedGame, (int) $nextSpeakerId)
+                );
+            } else {
+                // Automatically enter Discussion Phase once the last speaker finishes
+                $timers = $this->getTimerConfig($lockedGame);
+                $round->update(['current_phase' => 'discussion']);
+                $lockedGame->update(['current_phase' => 'discussion']);
+                $this->setPhaseDeadline($lockedGame, "discussion:{$round->round_number}", $timers['discussion_seconds']);
+            }
+
             $this->games->logEvent([
                 'room_id' => $room->id,
                 'game_id' => $lockedGame->id,
@@ -325,6 +555,8 @@ class RoundProgressionService
             $now = now();
             $round->update(['current_phase' => 'discussion']);
             $lockedGame->update(['current_phase' => 'discussion']);
+            $timers = $this->getTimerConfig($lockedGame);
+            $this->setPhaseDeadline($lockedGame, "discussion:{$round->round_number}", $timers['discussion_seconds']);
 
             $this->games->logEvent([
                 'room_id' => $room->id,
@@ -366,6 +598,7 @@ class RoundProgressionService
             $now = now();
             $round->update(['current_phase' => 'ready_for_voting']);
             $lockedGame->update(['current_phase' => 'ready_for_voting']);
+            $this->setPhaseDeadline($lockedGame, 'ready_for_voting', null);
 
             $this->games->logEvent([
                 'room_id' => $room->id,
@@ -407,9 +640,7 @@ class RoundProgressionService
             throw new HttpException(403, 'Peserta tidak terdaftar pada Game ini.');
         }
 
-        $this->votingService->finalizeIfDeadlineExpired($room);
-        $this->eliminationService->processRevengerTimeoutIfExpired($room);
-        $this->victoryService->processMrWhiteTimeoutIfExpired($room);
+        $this->syncAutoProgression($room);
         $game = $game->fresh();
 
         $round = UndercoverRound::query()
@@ -465,12 +696,23 @@ class RoundProgressionService
             ];
         }
 
+        $victoryPayload = $this->victoryService->buildPlayerVictoryAndGuessingPayload($game, $myParticipant);
+        if (!empty($victoryPayload['game_result'])) {
+            $winnerIds = array_map('intval', $victoryPayload['game_result']['winner_participant_ids'] ?? []);
+            $victoryPayload['game_result']['did_i_win'] = empty($victoryPayload['game_result']['is_draw'])
+                ? in_array((int) $myParticipant->id, $winnerIds, true)
+                : null;
+        }
+
         return [
             'room_code' => $room->room_code,
             'game_number' => $game->game_number,
             'game_status' => $game->status,
             'current_phase' => $game->current_phase,
+            'phase_deadline_at' => $game->configuration_snapshot['phase_deadline_at'] ?? null,
+            'phase_seconds_remaining' => $this->getPhaseSecondsRemaining($game),
             'round_number' => $game->current_round_number,
+            'my_participant_id' => (int) $myParticipant->id,
             'my_nickname' => $myParticipant->nickname_snapshot,
             'my_participation_status' => $myParticipant->participation_status,
             'my_is_ghost_voter' => (bool) $myParticipant->is_ghost_voter,
@@ -479,7 +721,7 @@ class RoundProgressionService
             'round' => $roundPayload,
             'voting' => $this->votingService->buildPlayerVotingPayload($game, $myParticipant),
             'elimination' => $this->eliminationService->buildPlayerEliminationPayload($game, $myParticipant),
-            'victory' => $this->victoryService->buildPlayerVictoryAndGuessingPayload($game, $myParticipant),
+            'victory' => $victoryPayload,
             'scoring' => $this->scoringService->buildPlayerScoringPayload($room, $game, $myParticipant),
             'poll_interval_seconds' => $this->lobbyService->memberLobbyPollSeconds(),
         ];
@@ -552,6 +794,9 @@ class RoundProgressionService
         return [
             'current_phase' => $game->current_phase,
             'current_round_number' => $game->current_round_number,
+            'phase_deadline_at' => $game->configuration_snapshot['phase_deadline_at'] ?? null,
+            'phase_seconds_remaining' => $this->getPhaseSecondsRemaining($game),
+            'timers' => $this->getTimerConfig($game),
             'active_round' => $activeRound ? $formatRound($activeRound) : null,
             'history' => $rounds->map($formatRound)->values()->all(),
         ];
