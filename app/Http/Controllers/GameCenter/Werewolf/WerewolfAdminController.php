@@ -287,23 +287,30 @@ class WerewolfAdminController extends Controller
      */
     public function destroyLobby(Request $request, WerewolfRoom $room): JsonResponse|RedirectResponse
     {
-        $deletedCode = DB::transaction(function () use ($room) {
+        $actionLabel = DB::transaction(function () use ($room) {
             /** @var WerewolfRoom $locked */
             $locked = WerewolfRoom::where('id', $room->id)->lockForUpdate()->firstOrFail();
+            $code = $locked->room_code;
 
-            if ($locked->status !== WerewolfRoom::STATUS_WAITING || $locked->started_at !== null) {
-                throw ValidationException::withMessages([
-                    'room' => ['Only waiting lobbies that have not started can be deleted.'],
-                ]);
+            if ($locked->status === WerewolfRoom::STATUS_WAITING && $locked->started_at === null) {
+                $locked->delete();
+                return "Lobby {$code} has been deleted.";
             }
 
-            $code = $locked->room_code;
-            $locked->delete();
+            if (in_array($locked->status, [WerewolfRoom::STATUS_WAITING, WerewolfRoom::STATUS_ACTIVE], true)) {
+                $locked->update([
+                    'status' => WerewolfRoom::STATUS_CANCELLED,
+                    'completed_at' => now(),
+                ]);
+                return "Room {$code} has been closed and removed from Active Rooms.";
+            }
 
-            return $code;
+            throw ValidationException::withMessages([
+                'room' => ['This room is already closed or completed.'],
+            ]);
         });
 
-        $message = "Lobby {$deletedCode} has been deleted.";
+        $message = $actionLabel;
 
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([

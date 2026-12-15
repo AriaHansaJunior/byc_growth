@@ -332,11 +332,17 @@ class UndercoverRoomController extends Controller
             ->with('success', 'Game Score & Room Leaderboard finalized.');
     }
 
-    public function closeRoom(UndercoverRoom $room): RedirectResponse
+    public function closeRoom(Request $request, UndercoverRoom $room): RedirectResponse
     {
         /** @var User $host */
         $host = Auth::guard('admin')->user() ?? Auth::user();
         $this->lifecycleService->closeRoom($host, $room);
+
+        if ($request->input('redirect_to') === 'hub') {
+            return redirect()
+                ->route('undercover.admin.index')
+                ->with('success', "Room {$room->room_code} closed and removed from Active Rooms.");
+        }
 
         return redirect()
             ->route('undercover.admin.rooms.lobby', $room)

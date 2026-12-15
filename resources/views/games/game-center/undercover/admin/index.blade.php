@@ -15,6 +15,12 @@
 @section('content')
 <div class="uc-page uc-theme" style="background: transparent;">
     <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+        @if (session('success'))
+            <div class="uc-panel" style="border-color: var(--uc-teal); background: var(--uc-teal-soft); color: var(--uc-navy-midnight);">
+                <strong>Success:</strong> {{ session('success') }}
+            </div>
+        @endif
+
         {{-- Host Overview Banner --}}
         <section class="uc-hero-banner">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
@@ -92,9 +98,18 @@
                                 Players: {{ $joinedCount }} / {{ $capacity }} &bull; Last activity: {{ ($activeRoom->last_activity_at ?? $activeRoom->created_at)?->diffForHumans() }}
                             </p>
                         </div>
-                        <a href="{{ route('undercover.admin.rooms.lobby', $activeRoom) }}" class="uc-btn uc-btn--teal" style="min-height: 40px;">
-                            Re-open Lobby &rarr;
-                        </a>
+                        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                            <a href="{{ route('undercover.admin.rooms.lobby', $activeRoom) }}" class="uc-btn uc-btn--teal" style="min-height: 40px;">
+                                Open Lobby
+                            </a>
+                            <form action="{{ route('undercover.admin.rooms.close', $activeRoom) }}" method="POST" style="display: inline;" onsubmit="return confirm('Delete/close room {{ $activeRoom->room_code }}? Players will no longer be able to join or play.');">
+                                @csrf
+                                <input type="hidden" name="redirect_to" value="hub">
+                                <button type="submit" class="uc-btn uc-btn--secondary" style="min-height: 40px; border-color: var(--uc-rose); color: #8B2635;">
+                                    Delete
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 @empty
                     <div class="uc-panel uc-panel--ivory" style="text-align: center; padding: 1.5rem;">

@@ -14,6 +14,11 @@
 
 @section('content')
 <div class="ww-theme ww-admin-hub">
+    @if (session('success'))
+        <div class="ww-flash ww-flash--success" style="margin-bottom: 14px;" role="status">
+            <strong>Success:</strong> {{ session('success') }}
+        </div>
+    @endif
     <section class="ww-hero-card ww-hero-card--admin ww-admin-hub-hero">
         <div class="ww-admin-hub-hero__text">
             <span class="ww-badge">HOST CONTROL HUB</span>
@@ -87,9 +92,18 @@
                                 Players: {{ (int) $activeRoom->joined_players_count }} / {{ (int) $activeRoom->player_capacity }} &bull; Updated: {{ $activeRoom->updated_at?->diffForHumans() }}
                             </p>
                         </div>
-                        <a href="{{ route('werewolf.admin.rooms.lobby', $activeRoom) }}" class="button button-primary ww-action-btn" style="width: auto; min-height: 40px; padding: 8px 16px;">
-                            Re-open Lobby &rarr;
-                        </a>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                            <a href="{{ route('werewolf.admin.rooms.lobby', $activeRoom) }}" class="button button-primary ww-action-btn" style="width: auto; min-height: 40px; padding: 8px 16px;">
+                                Open Lobby
+                            </a>
+                            <form action="{{ route('werewolf.admin.rooms.destroy', $activeRoom) }}" method="POST" style="display: inline;" onsubmit="return confirm('Delete/close room {{ $activeRoom->room_code }}?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="button button-secondary" style="min-height: 40px; padding: 8px 14px; border: 1px solid #d96b6b; color: #991b1b; background: #fff5f5;">
+                                    Delete
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 @empty
                     <div style="background: #FFFFFF; border: 1px solid rgba(22,38,25,0.14); border-radius: 14px; padding: 20px; text-align: center;">
