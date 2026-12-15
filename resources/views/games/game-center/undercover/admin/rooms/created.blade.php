@@ -63,14 +63,25 @@
             </article>
 
             <article class="uc-panel">
-                <span class="uc-eyebrow">WORD PAIR SNAPSHOT</span>
-                <h3 class="uc-section-title" style="margin: 0.25rem 0 0.85rem;">Host Word Reference</h3>
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.85rem;">
+                    <div>
+                        <span class="uc-eyebrow">WORD PAIR SNAPSHOT</span>
+                        <h3 class="uc-section-title" style="margin: 0.25rem 0 0;">Host Word Reference</h3>
+                    </div>
+                    <button type="button" id="btn-uc-toggle-created-words" class="uc-btn uc-btn--secondary" style="min-height: 36px; padding: 0.35rem 0.85rem; font-size: 0.82rem;" aria-expanded="false">
+                        Reveal Words
+                    </button>
+                </div>
                 <div class="uc-word-pair-card uc-word-pair-card--selected">
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
                         <span class="uc-badge uc-badge--teal">{{ ucfirst($game->word_selection_mode) }} • {{ ucfirst($game->word_difficulty_snapshot) }}</span>
                         <span class="uc-caption">{{ $game->word_category_snapshot }}</span>
                     </div>
-                    <div class="uc-word-pair-words">
+                    <div id="uc-created-words-masked" style="padding: 0.9rem; border-radius: 10px; background: var(--uc-warm-white); border: 1px dashed var(--uc-border); text-align: center;">
+                        <span class="uc-caption" style="display: block; font-weight: 700;">Hidden to prevent accidental leaks while sharing the Room Code.</span>
+                        <span class="uc-caption" style="display: block; margin-top: 0.2rem; letter-spacing: 0.14em;">•••••• &nbsp;VS&nbsp; ••••••</span>
+                    </div>
+                    <div id="uc-created-words-revealed" class="uc-word-pair-words" hidden>
                         <div>
                             <span class="uc-caption" style="display: block; font-size: 0.7rem;">CIVILIAN WORD</span>
                             <strong>{{ $game->civilian_word_snapshot }}</strong>
@@ -94,6 +105,17 @@ document.getElementById('btn-uc-copy-room-code')?.addEventListener('click', asyn
     await navigator.clipboard.writeText(code);
     this.textContent = 'Copied!';
     setTimeout(() => { this.textContent = 'Copy Room Code'; }, 1800);
+});
+
+document.getElementById('btn-uc-toggle-created-words')?.addEventListener('click', function () {
+    const masked = document.getElementById('uc-created-words-masked');
+    const revealed = document.getElementById('uc-created-words-revealed');
+    if (!masked || !revealed) return;
+    const isHidden = revealed.hidden;
+    revealed.hidden = !isHidden;
+    masked.hidden = isHidden;
+    this.textContent = isHidden ? 'Hide Words' : 'Reveal Words';
+    this.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
 });
 </script>
 @endsection

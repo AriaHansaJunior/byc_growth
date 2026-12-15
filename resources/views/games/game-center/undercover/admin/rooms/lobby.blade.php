@@ -527,14 +527,25 @@
             </article>
 
             <article class="uc-panel">
-                <span class="uc-eyebrow">HOST WORD PAIR SNAPSHOT</span>
-                <h3 class="uc-section-title" style="margin: 0.25rem 0 0.85rem;">Selected Word Pair</h3>
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.85rem;">
+                    <div>
+                        <span class="uc-eyebrow">HOST WORD PAIR SNAPSHOT</span>
+                        <h3 class="uc-section-title" style="margin: 0.25rem 0 0;">Selected Word Pair</h3>
+                    </div>
+                    <button type="button" id="btn-uc-toggle-lobby-words" class="uc-btn uc-btn--secondary" style="min-height: 36px; padding: 0.35rem 0.85rem; font-size: 0.82rem;" aria-expanded="false">
+                        Reveal Words
+                    </button>
+                </div>
                 <div class="uc-word-pair-card uc-word-pair-card--selected">
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
                         <span class="uc-badge uc-badge--teal">{{ ucfirst($game->word_selection_mode) }} • {{ ucfirst($game->word_difficulty_snapshot) }}</span>
                         <span class="uc-caption">{{ $game->word_category_snapshot }}</span>
                     </div>
-                    <div class="uc-word-pair-words">
+                    <div id="uc-lobby-words-masked" style="padding: 0.9rem; border-radius: 10px; background: var(--uc-warm-white); border: 1px dashed var(--uc-border); text-align: center;">
+                        <span class="uc-caption" style="display: block; font-weight: 700;">Hidden to keep words secret while sharing the Lobby screen.</span>
+                        <span class="uc-caption" style="display: block; margin-top: 0.2rem; letter-spacing: 0.14em;">•••••• &nbsp;VS&nbsp; ••••••</span>
+                    </div>
+                    <div id="uc-lobby-words-revealed" class="uc-word-pair-words" hidden>
                         <div><span class="uc-caption" style="display:block;font-size:0.7rem;">CIVILIAN</span><strong>{{ $game->civilian_word_snapshot }}</strong></div>
                         <span class="uc-word-pair-vs">VS</span>
                         <div><span class="uc-caption" style="display:block;font-size:0.7rem;">UNDERCOVER</span><strong>{{ $game->undercover_word_snapshot }}</strong></div>
@@ -578,6 +589,17 @@ document.addEventListener('DOMContentLoaded', function () {
         await navigator.clipboard.writeText(roomCode);
         this.textContent = 'Copied!';
         setTimeout(() => { this.textContent = 'Copy Room Code'; }, 1600);
+    });
+
+    document.getElementById('btn-uc-toggle-lobby-words')?.addEventListener('click', function () {
+        const masked = document.getElementById('uc-lobby-words-masked');
+        const revealed = document.getElementById('uc-lobby-words-revealed');
+        if (!masked || !revealed) return;
+        const isHidden = revealed.hidden;
+        revealed.hidden = !isHidden;
+        masked.hidden = isHidden;
+        this.textContent = isHidden ? 'Hide Words' : 'Reveal Words';
+        this.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
     });
 
     async function refreshHostLobby() {
