@@ -23,10 +23,13 @@
             </p>
         </div>
 
-        <div class="ww-admin-hub-hero__cta">
+        <div class="ww-admin-hub-hero__cta" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
             <a href="{{ route('werewolf.admin.rooms.create') }}" class="button button-primary ww-action-btn ww-admin-hub-cta-btn" id="btn-ww-admin-create-room">
                 Create Room
             </a>
+            <button type="button" class="button button-secondary ww-action-btn" id="btn-ww-open-active-rooms" style="border: 1.5px solid rgba(186, 210, 89, 0.55); background: rgba(255, 255, 255, 0.12); color: #FAF8F1;">
+                Active Rooms ({{ $activeRooms->count() }})
+            </button>
         </div>
     </section>
 
@@ -49,5 +52,67 @@
             </a>
         </article>
     </section>
+
+    {{-- Active Rooms Modal --}}
+    <div id="ww-active-rooms-modal" class="ww-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="ww-active-rooms-title"
+        style="position: fixed; inset: 0; z-index: 9950; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(12, 20, 14, 0.72); backdrop-filter: blur(4px);">
+        <div style="background: #FAF8F1; color: #162619; border: 1.5px solid rgba(22, 38, 25, 0.16); border-radius: 20px; padding: 22px; max-width: 680px; width: 100%; max-height: 85vh; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 24px 60px rgba(0,0,0,0.35);">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+                <div>
+                    <span class="ww-badge" style="background: rgba(22,38,25,0.08); color: #162619;">HOST SESSIONS</span>
+                    <h3 id="ww-active-rooms-title" style="margin: 6px 0 0; font-size: 1.25rem;">Active Werewolf Rooms</h3>
+                </div>
+                <button type="button" id="btn-ww-close-active-rooms" class="button button-secondary" style="min-height: 38px; padding: 6px 14px;">
+                    Close
+                </button>
+            </div>
+
+            <div style="overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 2px;">
+                @forelse ($activeRooms as $activeRoom)
+                    @php
+                        $phaseLabel = ucwords(str_replace('_', ' ', $activeRoom->current_phase ?? 'lobby'));
+                    @endphp
+                    <div style="background: #FFFFFF; border: 1px solid rgba(22,38,25,0.14); border-radius: 14px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                <strong style="font-size: 1.1rem; letter-spacing: 0.08em;">{{ $activeRoom->room_code }}</strong>
+                                <span class="ww-badge {{ $activeRoom->status === 'active' ? 'ww-badge--maroon' : '' }}">
+                                    {{ ucfirst($activeRoom->status) }}
+                                </span>
+                                <span class="ww-badge" style="background: rgba(22,38,25,0.08); color: #162619;">
+                                    Round {{ (int) $activeRoom->current_round }} • {{ $phaseLabel }}
+                                </span>
+                            </div>
+                            <p style="margin: 5px 0 0; font-size: 0.85rem; color: #4A5A4D;">
+                                Players: {{ (int) $activeRoom->joined_players_count }} / {{ (int) $activeRoom->player_capacity }} &bull; Updated: {{ $activeRoom->updated_at?->diffForHumans() }}
+                            </p>
+                        </div>
+                        <a href="{{ route('werewolf.admin.rooms.lobby', $activeRoom) }}" class="button button-primary ww-action-btn" style="width: auto; min-height: 40px; padding: 8px 16px;">
+                            Re-open Lobby &rarr;
+                        </a>
+                    </div>
+                @empty
+                    <div style="background: #FFFFFF; border: 1px solid rgba(22,38,25,0.14); border-radius: 14px; padding: 20px; text-align: center;">
+                        <p style="margin: 0; color: #4A5A4D;">You have no active or waiting Werewolf rooms right now.</p>
+                    </div>
+                @endforelse
+            </div>
+        </div>
+    </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const modal = document.getElementById('ww-active-rooms-modal');
+    const openBtn = document.getElementById('btn-ww-open-active-rooms');
+    const closeBtn = document.getElementById('btn-ww-close-active-rooms');
+    if (!modal || !openBtn || !closeBtn) return;
+
+    openBtn.addEventListener('click', () => { modal.hidden = false; });
+    closeBtn.addEventListener('click', () => { modal.hidden = true; });
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.hidden = true;
+    });
+});
+</script>
 @endsection

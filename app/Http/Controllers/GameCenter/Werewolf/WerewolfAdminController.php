@@ -39,7 +39,21 @@ class WerewolfAdminController extends Controller
      */
     public function index(): View
     {
-        return view('games.game-center.werewolf.admin.index');
+        /** @var User|null $host */
+        $host = Auth::guard('admin')->user() ?? Auth::user();
+
+        $activeRooms = $host
+            ? WerewolfRoom::query()
+                ->where('created_by_user_id', $host->id)
+                ->whereIn('status', [WerewolfRoom::STATUS_WAITING, WerewolfRoom::STATUS_ACTIVE])
+                ->orderByDesc('updated_at')
+                ->orderByDesc('id')
+                ->get()
+            : collect();
+
+        return view('games.game-center.werewolf.admin.index', [
+            'activeRooms' => $activeRooms,
+        ]);
     }
 
     /**
