@@ -96,10 +96,16 @@
                             <a href="{{ route('werewolf.admin.rooms.lobby', $activeRoom) }}" class="button button-primary ww-action-btn" style="width: auto; min-height: 40px; padding: 8px 16px;">
                                 Open Lobby
                             </a>
-                            <form action="{{ route('werewolf.admin.rooms.destroy', $activeRoom) }}" method="POST" style="display: inline;" onsubmit="return confirm('Delete/close room {{ $activeRoom->room_code }}?');">
+                            <form action="{{ route('werewolf.admin.rooms.destroy', $activeRoom) }}" method="POST" style="display: inline;">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="button button-secondary" style="min-height: 40px; padding: 8px 14px; border: 1px solid #d96b6b; color: #991b1b; background: #fff5f5;">
+                                <button type="submit"
+                                    class="button button-secondary"
+                                    style="min-height: 40px; padding: 8px 14px; border: 1px solid #d96b6b; color: #991b1b; background: #fff5f5;"
+                                    data-admin-confirm="Delete/close room {{ $activeRoom->room_code }}? Players will no longer be able to access this lobby."
+                                    data-confirm-title="Delete Werewolf Room"
+                                    data-confirm-text="Delete Room"
+                                    data-method="DELETE">
                                     Delete
                                 </button>
                             </form>

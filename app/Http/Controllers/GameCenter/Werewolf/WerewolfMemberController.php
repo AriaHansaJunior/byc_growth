@@ -410,10 +410,14 @@ class WerewolfMemberController extends Controller
             return response()->json(['success' => false, 'error' => 'Session not found for this room.'], 401);
         }
 
+        $targetId = $request->boolean('abstain')
+            ? null
+            : (($rawTarget = (int) $request->input('target_participant_id', 0)) > 0 ? $rawTarget : null);
+
         $updatedRoom = $this->dayVotingService->submitDayVote(
             $resolved['room'],
             $resolved['participant'],
-            (int) $request->input('target_participant_id', 0),
+            $targetId,
             $this->moderatorService
         );
 

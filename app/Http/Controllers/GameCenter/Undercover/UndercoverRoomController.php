@@ -332,11 +332,28 @@ class UndercoverRoomController extends Controller
             ->with('success', 'Game Score & Room Leaderboard finalized.');
     }
 
+    public function rematch(UndercoverRoom $room): RedirectResponse
+    {
+        /** @var User $host */
+        $host = Auth::guard('admin')->user() ?? Auth::user();
+        $nextGame = $this->roomCreationService->createRematchGame($host, $room);
+
+        return redirect()
+            ->route('undercover.admin.rooms.lobby', $room)
+            ->with('success', "Game #{$nextGame->game_number} is ready! Players can rejoin the lobby with the same Room Code.");
+    }
+
     public function closeRoom(Request $request, UndercoverRoom $room): RedirectResponse
     {
         /** @var User $host */
         $host = Auth::guard('admin')->user() ?? Auth::user();
         $this->lifecycleService->closeRoom($host, $room);
+
+        if ($request->input('redirect_to') === 'game_center') {
+            return redirect()
+                ->route('admin.games')
+                ->with('success', "Room {$room->room_code} closed and removed from Active Rooms.");
+        }
 
         if ($request->input('redirect_to') === 'hub') {
             return redirect()

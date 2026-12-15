@@ -598,6 +598,7 @@ class WerewolfEliminationService
         $stateData['night_resolution'][$round] = $res;
 
         $names = array_values(array_unique(array_column($eliminatedRecords, 'nickname')));
+        $eliminatedIds = array_values(array_unique(array_map('intval', array_column($eliminatedRecords, 'participant_id'))));
         $narrationText = empty($names)
             ? 'No one was eliminated last night.'
             : 'Eliminated last night: ' . implode(', ', $names) . '.';
@@ -605,6 +606,7 @@ class WerewolfEliminationService
         $stateData['public_announcements'][] = [
             'type' => 'night_deaths',
             'message' => $narrationText,
+            'eliminated_ids' => $eliminatedIds,
             'round' => $round,
         ];
 
@@ -643,6 +645,7 @@ class WerewolfEliminationService
         $stateData['day_resolution'][$round] = $res;
 
         $names = array_values(array_unique(array_column($eliminatedRecords, 'nickname')));
+        $eliminatedIds = array_values(array_unique(array_map('intval', array_column($eliminatedRecords, 'participant_id'))));
         $narrationText = empty($names)
             ? 'No one was eliminated today.'
             : 'Eliminated today: ' . implode(', ', $names) . '.';
@@ -650,6 +653,7 @@ class WerewolfEliminationService
         $stateData['public_announcements'][] = [
             'type' => 'day_elimination',
             'message' => $narrationText,
+            'eliminated_ids' => $eliminatedIds,
             'round' => $round,
         ];
 

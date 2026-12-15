@@ -176,7 +176,7 @@ class WerewolfDayVotingService
     public function submitDayVote(
         WerewolfRoom $room,
         WerewolfParticipant $voter,
-        int $targetId,
+        ?int $targetId,
         WerewolfModeratorService $moderatorService
     ): WerewolfRoom {
         return DB::transaction(function () use ($room, $voter, $targetId, $moderatorService) {
@@ -206,15 +206,20 @@ class WerewolfDayVotingService
                 throw ValidationException::withMessages(['voter' => ['Only living players may vote.']]);
             }
 
-            if ($targetId === (int) $lockedVoter->id) {
-                throw ValidationException::withMessages(['target_participant_id' => ['You cannot vote for yourself.']]);
-            }
+            $isAbstain = $targetId === null || $targetId <= 0;
+            $target = null;
 
-            $eligibleTargets = $this->getEligibleTargets($lockedRoom, $lockedVoter);
-            /** @var WerewolfParticipant|null $target */
-            $target = $eligibleTargets->firstWhere('id', $targetId);
-            if ($target === null) {
-                throw ValidationException::withMessages(['target_participant_id' => ['Selected voting target is not eligible.']]);
+            if (!$isAbstain) {
+                if ($targetId === (int) $lockedVoter->id) {
+                    throw ValidationException::withMessages(['target_participant_id' => ['You cannot vote for yourself.']]);
+                }
+
+                $eligibleTargets = $this->getEligibleTargets($lockedRoom, $lockedVoter);
+                /** @var WerewolfParticipant|null $target */
+                $target = $eligibleTargets->firstWhere('id', $targetId);
+                if ($target === null) {
+                    throw ValidationException::withMessages(['target_participant_id' => ['Selected voting target is not eligible.']]);
+                }
             }
 
             $round = max(1, (int) $lockedRoom->current_round);
@@ -244,7 +249,7 @@ class WerewolfDayVotingService
 
             $weight = $this->getVoteWeight($lockedVoter);
 
-            $this->actionRepository->recordAction(
+            $action = $this->actionRepository->recordAction(
                 $lockedRoom,
                 $lockedVoter,
                 self::ACTION_DAY_VOTE,
@@ -253,8 +258,14 @@ class WerewolfDayVotingService
                 $target,
                 $weight,
                 $attempt,
-                ['target_nickname' => $target->nickname]
+                $isAbstain
+                    ? ['abstained' => true]
+                    : ['target_nickname' => $target->nickname]
             );
+            if ($isAbstain) {
+                $action->result = 'abstain';
+                $action->save();
+            }
 
             $livingPlayers = $this->getLivingPlayers($lockedRoom);
             $livingIds = $livingPlayers->pluck('id')->all();
@@ -364,16 +375,67 @@ class WerewolfDayVotingService
         Collection $livingPlayers
     ): bool {
         $tally = [];
+        $abstainWeight = 0;
+        $abstainCount = 0;
         foreach ($attemptVotes as $vote) {
+            if ($vote->target_participant_id === null) {
+                $abstainWeight += max(1, (int) $vote->vote_weight);
+                $abstainCount++;
+                continue;
+            }
             $tid = (int) $vote->target_participant_id;
             $tally[$tid] = ($tally[$tid] ?? 0) + max(1, (int) $vote->vote_weight);
         }
 
-        arsort($tally);
-        $maxVotes = max($tally);
-        $topTargetIds = array_keys(array_filter($tally, fn (int $c) => $c === $maxVotes));
-
         $stateData = $lockedRoom->state_data ?? [];
+        $maxVotes = !empty($tally) ? max($tally) : 0;
+
+        // If everyone skipped/abstained or skip votes >= highest candidate vote, skip elimination today
+        if (empty($tally) || $abstainWeight >= $maxVotes) {
+            WerewolfAction::whereIn('id', $attemptVotes->pluck('id')->all())
+                ->whereNotNull('target_participant_id')
+                ->update([
+                    'status' => WerewolfAction::STATUS_RESOLVED,
+                    'result' => 'day_vote_skipped',
+                ]);
+
+            $stateData['day_voting'][$round] = [
+                'attempt' => $attempt,
+                'status' => 'resolved',
+            ];
+            $stateData['day_resolution'][$round] = [
+                'room_id' => (int) $lockedRoom->id,
+                'round' => $round,
+                'attempt' => $attempt,
+                'selected_candidate_id' => null,
+                'selected_candidate_nickname' => null,
+                'vote_totals' => [],
+                'abstentions' => $abstainCount + max(0, $livingPlayers->count() - $attemptVotes->count()),
+                'outcome' => 'no_elimination_abstain',
+                'status' => 'pending_resolution',
+                'completed_at' => now()->toIso8601String(),
+                'idempotency_key' => "day_{$round}_attempt_{$attempt}_abstain",
+            ];
+            $lockedRoom->state_data = $stateData;
+            $lockedRoom->save();
+
+            $this->eventLogger->log(
+                $lockedRoom,
+                'day_voting_completed',
+                WerewolfModeratorService::PHASE_DAY_VOTING,
+                $round,
+                WerewolfEventLog::VISIBILITY_PUBLIC,
+                null,
+                null,
+                null,
+                ['outcome' => 'no_elimination_abstain']
+            );
+
+            return true;
+        }
+
+        arsort($tally);
+        $topTargetIds = array_keys(array_filter($tally, fn (int $c) => $c === $maxVotes));
 
         if (count($topTargetIds) > 1) {
             $nextAttempt = $attempt + 1;

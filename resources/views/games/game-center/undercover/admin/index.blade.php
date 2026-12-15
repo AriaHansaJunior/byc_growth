@@ -102,10 +102,13 @@
                             <a href="{{ route('undercover.admin.rooms.lobby', $activeRoom) }}" class="uc-btn uc-btn--teal" style="min-height: 40px;">
                                 Open Lobby
                             </a>
-                            <form action="{{ route('undercover.admin.rooms.close', $activeRoom) }}" method="POST" style="display: inline;" onsubmit="return confirm('Delete/close room {{ $activeRoom->room_code }}? Players will no longer be able to join or play.');">
+                            <form action="{{ route('undercover.admin.rooms.close', $activeRoom) }}" method="POST" style="display: inline;">
                                 @csrf
                                 <input type="hidden" name="redirect_to" value="hub">
-                                <button type="submit" class="uc-btn uc-btn--secondary" style="min-height: 40px; border-color: var(--uc-rose); color: #8B2635;">
+                                <button type="button"
+                                    class="uc-btn uc-btn--secondary js-uc-delete-room"
+                                    data-room-code="{{ $activeRoom->room_code }}"
+                                    style="min-height: 40px; border-color: var(--uc-rose); color: #8B2635;">
                                     Delete
                                 </button>
                             </form>
@@ -132,6 +135,23 @@ document.addEventListener('DOMContentLoaded', function () {
     closeBtn.addEventListener('click', () => { modal.hidden = true; });
     modal.addEventListener('click', (e) => {
         if (e.target === modal) modal.hidden = true;
+    });
+
+    modal.querySelectorAll('.js-uc-delete-room').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const form = btn.closest('form');
+            const code = btn.dataset.roomCode || '';
+            if (typeof window.openAdminConfirm === 'function') {
+                window.openAdminConfirm({
+                    title: 'Delete Undercover Room',
+                    message: `Delete/close room ${code}? Players will no longer be able to join or play.`,
+                    confirmText: 'Delete Room',
+                    onConfirm: () => { if (form) form.submit(); },
+                });
+            } else if (form) {
+                form.submit();
+            }
+        });
     });
 });
 </script>

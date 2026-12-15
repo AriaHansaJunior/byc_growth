@@ -167,7 +167,87 @@ class RoomCreationService
     public function assertHostOwnsRoom(User $host, UndercoverRoom $room): void
     {
         if ((int) $room->created_by_user_id !== (int) $host->id) {
-            abort(403, 'Anda tidak memiliki akses ke Room UNDERCOVER milik Host lain.');
+            abort(403, 'You do not have access to another Host\'s UNDERCOVER Room.');
         }
+    }
+
+    /**
+     * Create the next consecutive Game in the same Room (preserving Room Code and Cumulative Leaderboard).
+     */
+    public function createRematchGame(User $host, UndercoverRoom $room): UndercoverGame
+    {
+        $this->assertHostOwnsRoom($host, $room);
+
+        return DB::transaction(function () use ($room): UndercoverGame {
+            $lockedRoom = UndercoverRoom::query()
+                ->whereKey($room->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if (in_array($lockedRoom->status, ['closed', 'expired'], true)) {
+                throw ValidationException::withMessages([
+                    'room' => ['Closed or expired rooms cannot start a rematch.'],
+                ]);
+            }
+
+            $latestGame = UndercoverGame::query()
+                ->with('roleConfigs')
+                ->where('room_id', $lockedRoom->id)
+                ->orderByDesc('game_number')
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($latestGame->status === 'setup') {
+                return $latestGame;
+            }
+
+            if ($latestGame->status !== 'completed') {
+                throw ValidationException::withMessages([
+                    'game' => ['Rematch is only available after the current game is completed.'],
+                ]);
+            }
+
+            $wordSelection = $this->wordPairSelection->selectRandom($lockedRoom->id);
+            $snapshot = $wordSelection['snapshot'];
+
+            $configSnapshot = is_array($latestGame->configuration_snapshot) ? $latestGame->configuration_snapshot : [];
+            unset($configSnapshot['phase_deadline_at'], $configSnapshot['phase_deadline_phase']);
+
+            $nextNumber = ((int) $latestGame->game_number) + 1;
+            $nextGame = $this->games->createGame(array_merge([
+                'room_id' => $lockedRoom->id,
+                'game_number' => $nextNumber,
+                'status' => 'setup',
+                'total_players' => $latestGame->total_players,
+                'configuration_snapshot' => $configSnapshot,
+                'current_round_number' => 0,
+                'current_phase' => 'setup',
+            ], $snapshot));
+
+            foreach ($latestGame->roleConfigs as $cfg) {
+                UndercoverGameRoleConfig::query()->create([
+                    'game_id' => $nextGame->id,
+                    'configuration_type' => $cfg->configuration_type,
+                    'role_key' => $cfg->role_key,
+                    'quantity' => $cfg->quantity,
+                ]);
+            }
+
+            $lockedRoom->update([
+                'status' => 'waiting',
+                'last_activity_at' => now(),
+            ]);
+
+            $this->games->logEvent([
+                'room_id' => $lockedRoom->id,
+                'game_id' => $nextGame->id,
+                'event_type' => 'rematch_created',
+                'visibility' => 'host_only',
+                'metadata' => ['game_number' => $nextNumber],
+                'created_at' => now(),
+            ]);
+
+            return $nextGame;
+        });
     }
 }

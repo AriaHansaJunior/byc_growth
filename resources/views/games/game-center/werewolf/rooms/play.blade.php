@@ -31,6 +31,8 @@
         data-mayor-claim-url="{{ route('werewolf.member.actions.mayor-claim', ['roomCode' => $roomCode]) }}"
         data-hunter-action-url="{{ route('werewolf.member.actions.hunter', ['roomCode' => $roomCode]) }}"
         data-witch-day-poison-url="{{ route('werewolf.member.actions.witch-day-poison', ['roomCode' => $roomCode]) }}"
+        data-waiting-url="{{ route('werewolf.member.waiting', ['roomCode' => $roomCode]) }}"
+        data-join-url="{{ route('game.center') }}"
         data-heartbeat-seconds="{{ $heartbeatIntervalSeconds }}"
     >
         {{-- Compact Status Strip --}}
@@ -55,10 +57,17 @@
             </p>
         </div>
 
+        {{-- Dead / Eliminated Persistent Indicator (Dark spooky view while spectating) --}}
+        <div class="ww-spooky-dead-banner" id="ww-play-dead-banner" hidden role="status">
+            <span class="ww-spooky-dead-badge">YOU ARE ELIMINATED</span>
+            <p>You can still follow the match progression, but you may no longer speak or vote.</p>
+        </div>
+
         {{-- Paused Banner (Strictly hidden unless paused) --}}
-        <div class="ww-paused-banner" id="ww-play-paused-banner" hidden role="status">
-            <strong>Game Paused by Moderator</strong>
-            <span>Please wait quietly until the host resumes the match.</span>
+        <div class="ww-paused-banner ww-paused-banner--spooky" id="ww-play-paused-banner" hidden role="status">
+            <span class="ww-paused-eyebrow">GAME FROZEN</span>
+            <strong>The game was paused by Game Master, please take a seat before you get caught by Werewolf.</strong>
+            <small>All timers and actions are frozen until the Game Master resumes the match.</small>
         </div>
 
         {{-- Inline Error Box --}}
@@ -85,6 +94,14 @@
             <p id="ww-play-victory-desc" class="ww-victory-desc"></p>
             <div id="ww-play-victory-meta" class="ww-victory-meta"></div>
             <ul id="ww-play-victory-participants" class="ww-victory-list"></ul>
+            <div id="ww-play-postgame-actions" style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px;">
+                <button type="button" class="button button-primary ww-action-btn" id="btn-ww-rejoin-rematch" disabled style="flex: 1 1 200px;">
+                    Rejoin (Waiting for Host Rematch...)
+                </button>
+                <button type="button" class="button button-secondary ww-action-btn ww-action-btn--outline" id="btn-ww-leave-match" style="flex: 1 1 160px;">
+                    Leave the Match
+                </button>
+            </div>
         </div>
 
         {{-- Mayor Private Claim Box (Strictly hidden unless this player is unclaimed living Mayor during Day) --}}
@@ -124,5 +141,13 @@
             <ul id="ww-play-day-results-list" class="ww-victory-list"></ul>
         </div>
     </section>
+
+    {{-- Persistent Cracked Glass Edge Overlay for Eliminated Players --}}
+    <div class="byc-dead-screen-frame" id="ww-dead-screen-frame" hidden aria-hidden="true">
+        <svg viewBox="0 0 1000 1000" preserveAspectRatio="none">
+            <path class="byc-dead-crack-edge" stroke-width="2.4" d="M 0 110 L 95 160 L 160 120 L 220 190 M 1000 140 L 890 195 L 820 165 L 760 230 M 0 840 L 120 790 L 190 850 L 250 780 M 1000 860 L 880 800 L 810 860 L 740 810" />
+            <path class="byc-dead-crack-edge" stroke-width="1.3" d="M 95 160 L 120 240 M 890 195 L 860 270 M 120 790 L 145 710 M 880 800 L 850 720" />
+        </svg>
+    </div>
 </div>
 @endsection

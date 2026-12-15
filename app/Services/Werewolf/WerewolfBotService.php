@@ -438,10 +438,29 @@ class WerewolfBotService
             return $room;
         }
 
+        $humanActions = WerewolfAction::where('room_id', $room->id)
+            ->where('phase', WerewolfModeratorService::PHASE_DAY_VOTING)
+            ->where('round_number', $round)
+            ->where('revote_attempt', $attempt)
+            ->where('action_type', WerewolfDayVotingService::ACTION_DAY_VOTE)
+            ->whereNotIn('actor_participant_id', $livingBots->pluck('id')->all())
+            ->get();
+        $humanChoseTarget = $humanActions->contains(fn (WerewolfAction $a) => $a->target_participant_id !== null);
+        $humanAbstainedOnly = $humanActions->isNotEmpty() && !$humanChoseTarget;
+
         $currentRoom = $room;
         foreach ($pendingBots as $bot) {
             if ($currentRoom->current_phase !== WerewolfModeratorService::PHASE_DAY_VOTING) {
                 break;
+            }
+
+            if ($humanAbstainedOnly) {
+                try {
+                    $currentRoom = $this->dayVotingService->submitDayVote($currentRoom, $bot, null, $moderatorService);
+                } catch (ValidationException) {
+                    break;
+                }
+                continue;
             }
 
             $eligible = $this->dayVotingService->getEligibleTargets($currentRoom, $bot);

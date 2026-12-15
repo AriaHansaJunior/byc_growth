@@ -878,7 +878,22 @@ class WerewolfModeratorService
         }
         $publicAnnouncements = array_values(array_filter(
             $room->state_data['public_announcements'] ?? [],
-            fn (array $a) => ((int) ($a['round'] ?? 0)) === $round
+            function (array $a) use ($room, $round) {
+                $annRound = (int) ($a['round'] ?? 0);
+                if ($annRound === $round) {
+                    return true;
+                }
+                // Day resolution immediately transitions to next round's night_intro; keep day_elimination visible there
+                if (
+                    $room->current_phase === self::PHASE_NIGHT_INTRO
+                    && ($a['type'] ?? '') === 'day_elimination'
+                    && $round > 1
+                    && $annRound === ($round - 1)
+                ) {
+                    return true;
+                }
+                return false;
+            }
         ));
 
         $gameResult = null;
@@ -974,6 +989,7 @@ class WerewolfModeratorService
             'seer_result' => $seerResult,
             'sorcerer_result' => $sorcererResult,
             'self' => [
+                'participant_id' => (int) $participant->id,
                 'nickname' => $participant->nickname,
                 'participant_type' => $participant->participant_type,
                 'participation_status' => $participant->participation_status,

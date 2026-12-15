@@ -78,6 +78,31 @@
                 </div>
             </div>
         </div>
+
+        @if ($roomInfo['status'] === 'completed')
+            <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.16); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
+                <div>
+                    <strong style="display: block; color: #FAF8F1; font-size: 1rem;">Match Completed</strong>
+                    <span style="color: rgba(250,248,241,0.82); font-size: 0.88rem;">Play another round with the same Room Code, or close this match and create a new room.</span>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+                    <form method="POST" action="{{ route('werewolf.admin.rooms.rematch', $room) }}" style="display: inline;">
+                        @csrf
+                        <button type="submit" id="btn-ww-admin-rematch" class="button button-primary ww-action-btn">
+                            Rematch (Same Code)
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ route('werewolf.admin.rooms.destroy', $room) }}" style="display: inline;">
+                        @csrf
+                        @method('DELETE')
+                        <input type="hidden" name="redirect_to" value="game_center">
+                        <button type="submit" id="btn-ww-admin-close-new" class="button button-secondary ww-action-btn" style="border: 1.5px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.12); color: #FAF8F1;">
+                            Close Game
+                        </button>
+                    </form>
+                </div>
+            </div>
+        @endif
     </section>
 
     {{-- Live Connection Alerts --}}
@@ -345,7 +370,8 @@
                             type="button"
                             class="button button-secondary ww-mod-btn"
                             id="btn-ww-mod-pause"
-                            {{ ($moderator && !$moderator['is_paused'] && $moderator['current_phase'] !== 'role_reveal') ? '' : 'hidden' }}
+                            {{ ($roomInfo['status'] !== 'completed' && $moderator && !$moderator['is_paused'] && $moderator['current_phase'] !== 'role_reveal') ? '' : 'hidden' }}
+                            {{ $roomInfo['status'] === 'completed' ? 'disabled' : '' }}
                         >
                             Pause Game
                         </button>
@@ -353,7 +379,8 @@
                             type="button"
                             class="button button-primary ww-mod-btn"
                             id="btn-ww-mod-resume"
-                            {{ ($moderator && $moderator['is_paused']) ? '' : 'hidden' }}
+                            {{ ($roomInfo['status'] !== 'completed' && $moderator && $moderator['is_paused']) ? '' : 'hidden' }}
+                            {{ $roomInfo['status'] === 'completed' ? 'disabled' : '' }}
                         >
                             Resume Game
                         </button>

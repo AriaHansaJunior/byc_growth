@@ -360,6 +360,7 @@ Route::middleware(['auth:admin', 'admin'])->group(function () {
         Route::post('/admin/games/werewolf/rooms/{room}/resume', [WerewolfAdminController::class, 'resumeGame'])->name('werewolf.admin.rooms.resume');
         Route::post('/admin/games/werewolf/rooms/{room}/skip', [WerewolfAdminController::class, 'skipPhase'])->name('werewolf.admin.rooms.skip');
         Route::post('/admin/games/werewolf/rooms/{room}/proceed-voting', [WerewolfAdminController::class, 'proceedToVoting'])->name('werewolf.admin.rooms.proceed-voting');
+        Route::post('/admin/games/werewolf/rooms/{room}/rematch', [WerewolfAdminController::class, 'rematch'])->name('werewolf.admin.rooms.rematch');
     });
 
     // Undercover Isolated Admin Host Module
@@ -389,6 +390,7 @@ Route::middleware(['auth:admin', 'admin'])->group(function () {
         Route::post('/admin/games/undercover/rooms/{room}/eliminations/resolve', [UndercoverRoomController::class, 'resolveElimination'])->name('undercover.admin.rooms.eliminations.resolve');
         Route::post('/admin/games/undercover/rooms/{room}/victory/evaluate', [UndercoverRoomController::class, 'evaluateVictory'])->name('undercover.admin.rooms.victory.evaluate');
         Route::post('/admin/games/undercover/rooms/{room}/scoring/finalize', [UndercoverRoomController::class, 'finalizeScoring'])->name('undercover.admin.rooms.scoring.finalize');
+        Route::post('/admin/games/undercover/rooms/{room}/rematch', [UndercoverRoomController::class, 'rematch'])->name('undercover.admin.rooms.rematch');
         Route::post('/admin/games/undercover/rooms/{room}/close', [UndercoverRoomController::class, 'closeRoom'])->name('undercover.admin.rooms.close');
     });
 });

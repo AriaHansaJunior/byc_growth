@@ -54,7 +54,19 @@
                             </form>
                         @endif
                     @endif
-                    @if (!empty($hostLifecycle['can_close']))
+                    @if ($game->status === 'completed' && !in_array($room->status, ['closed', 'expired'], true))
+                        <form action="{{ route('undercover.admin.rooms.rematch', $room) }}" method="POST" style="display: inline;">
+                            @csrf
+                            <button type="submit" id="btn-uc-admin-rematch" class="uc-btn uc-btn--teal">
+                                Rematch (Game #{{ $game->game_number + 1 }})
+                            </button>
+                        </form>
+                        <form action="{{ route('undercover.admin.rooms.close', $room) }}" method="POST" style="display: inline;">
+                            @csrf
+                            <input type="hidden" name="redirect_to" value="game_center">
+                            <button type="submit" id="btn-uc-close-room-new" class="uc-btn uc-btn--secondary">Close Game</button>
+                        </form>
+                    @elseif (!empty($hostLifecycle['can_close']))
                         <form action="{{ route('undercover.admin.rooms.close', $room) }}" method="POST" style="display: inline;">
                             @csrf
                             <button type="submit" id="btn-uc-close-room" class="uc-btn uc-btn--secondary">Close Room</button>

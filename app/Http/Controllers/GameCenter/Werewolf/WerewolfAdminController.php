@@ -4,7 +4,11 @@ namespace App\Http\Controllers\GameCenter\Werewolf;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Models\Werewolf\WerewolfAction;
+use App\Models\Werewolf\WerewolfEventLog;
+use App\Models\Werewolf\WerewolfLover;
 use App\Models\Werewolf\WerewolfParticipant;
+use App\Models\Werewolf\WerewolfRoleAssignment;
 use App\Models\Werewolf\WerewolfRoom;
 use App\Services\Werewolf\WerewolfBotService;
 use App\Services\Werewolf\WerewolfGuideCatalog;
@@ -281,6 +285,69 @@ class WerewolfAdminController extends Controller
     }
 
     /**
+     * Reset a completed Werewolf room back to waiting lobby for a Rematch with the same Room Code.
+     *
+     * @throws ValidationException
+     */
+    public function rematch(Request $request, WerewolfRoom $room): JsonResponse|RedirectResponse
+    {
+        $updated = DB::transaction(function () use ($room) {
+            /** @var WerewolfRoom $locked */
+            $locked = WerewolfRoom::where('id', $room->id)->lockForUpdate()->firstOrFail();
+
+            if ($locked->status !== WerewolfRoom::STATUS_COMPLETED) {
+                throw ValidationException::withMessages([
+                    'room' => ['Rematch is only available after the current match is completed.'],
+                ]);
+            }
+
+            WerewolfRoleAssignment::where('room_id', $locked->id)->delete();
+            WerewolfAction::where('room_id', $locked->id)->delete();
+            WerewolfLover::where('room_id', $locked->id)->delete();
+            WerewolfEventLog::where('room_id', $locked->id)->delete();
+
+            WerewolfParticipant::where('room_id', $locked->id)->update([
+                'participation_status' => WerewolfParticipant::STATUS_ALIVE,
+                'is_alpha_converted' => false,
+                'role_confirmed_at' => null,
+                'last_seen_at' => now(),
+            ]);
+
+            $locked->update([
+                'status' => WerewolfRoom::STATUS_WAITING,
+                'current_phase' => 'lobby',
+                'current_round' => 0,
+                'phase_started_at' => null,
+                'phase_deadline_at' => null,
+                'is_paused' => false,
+                'paused_remaining_seconds' => null,
+                'state_data' => null,
+                'winning_faction' => null,
+                'result_summary' => null,
+                'started_at' => null,
+                'completed_at' => null,
+                'state_version' => ((int) $locked->state_version) + 1,
+            ]);
+
+            return $locked->fresh();
+        });
+
+        $message = "Rematch ready! Lobby {$updated->room_code} is open with the same room code.";
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => $message,
+                'snapshot' => $this->lobbyService->getAdminLobbySnapshot($updated),
+            ]);
+        }
+
+        return redirect()
+            ->route('werewolf.admin.rooms.lobby', $updated)
+            ->with('status', $message);
+    }
+
+    /**
      * Delete an unstarted waiting lobby so the Admin can discard a misconfigured room before Start Game.
      *
      * @throws ValidationException
@@ -297,28 +364,34 @@ class WerewolfAdminController extends Controller
                 return "Lobby {$code} has been deleted.";
             }
 
-            if (in_array($locked->status, [WerewolfRoom::STATUS_WAITING, WerewolfRoom::STATUS_ACTIVE], true)) {
+            if (in_array($locked->status, [WerewolfRoom::STATUS_WAITING, WerewolfRoom::STATUS_ACTIVE, WerewolfRoom::STATUS_COMPLETED], true)) {
                 $locked->update([
                     'status' => WerewolfRoom::STATUS_CANCELLED,
-                    'completed_at' => now(),
+                    'completed_at' => $locked->completed_at ?? now(),
                 ]);
                 return "Room {$code} has been closed and removed from Active Rooms.";
             }
 
             throw ValidationException::withMessages([
-                'room' => ['This room is already closed or completed.'],
+                'room' => ['This room is already closed.'],
             ]);
         });
 
         $message = $actionLabel;
 
+        $redirectRoute = $request->input('redirect_to') === 'game_center'
+            ? route('admin.games')
+            : route('werewolf.admin.index');
+
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
                 'success' => true,
                 'message' => $message,
-                'redirect' => route('werewolf.admin.index'),
+                'redirect' => $redirectRoute,
             ]);
         }
+
+        return redirect($redirectRoute)->with('status', $message);
 
         return redirect()
             ->route('werewolf.admin.index')

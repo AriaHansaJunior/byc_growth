@@ -518,8 +518,15 @@ function initAdminLobby() {
                     const votesText = (ops.votes || []).map((v) => `${v.actor}→${v.target}`).join(', ');
                     modPackDetails.textContent = `Attempt #${ops.attempt} (${ops.status})${ops.selected_victim_nickname ? ` • Target: ${ops.selected_victim_nickname}` : ''}${ops.alpha_decision ? ` • Alpha: ${ops.alpha_decision}` : ''}${votesText ? ` • Votes: ${votesText}` : ''}`;
                 }
-                if (modPauseBtn) modPauseBtn.hidden = Boolean(mod.is_paused || mod.current_phase === 'role_reveal');
-                if (modResumeBtn) modResumeBtn.hidden = !mod.is_paused;
+                const isRoomCompleted = room.status === 'completed';
+                if (modPauseBtn) {
+                    modPauseBtn.hidden = Boolean(isRoomCompleted || mod.is_paused || mod.current_phase === 'role_reveal');
+                    modPauseBtn.disabled = isRoomCompleted;
+                }
+                if (modResumeBtn) {
+                    modResumeBtn.hidden = Boolean(isRoomCompleted || !mod.is_paused);
+                    modResumeBtn.disabled = isRoomCompleted;
+                }
                 if (modSkipBtn) modSkipBtn.disabled = !mod.can_skip;
                 if (modProceedBtn) modProceedBtn.hidden = !mod.can_proceed_to_voting;
                 if (modTimeline && Array.isArray(mod.timeline)) {

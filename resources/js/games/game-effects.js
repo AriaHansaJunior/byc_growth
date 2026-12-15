@@ -209,7 +209,7 @@ export function showEliminationBanner({ game = 'werewolf', kind = 'werewolf_kill
 
     let autoTimer = setTimeout(() => {
         if (backdrop.parentNode) backdrop.remove();
-    }, 5200);
+    }, 10000);
 
     const close = () => {
         clearTimeout(autoTimer);
@@ -225,10 +225,53 @@ export function showEliminationBanner({ game = 'werewolf', kind = 'werewolf_kill
     document.body.appendChild(backdrop);
 }
 
+export function showFullScreenWerewolfKill(headline = 'You Were Killed by the Werewolves', caption = 'The Werewolves claimed you during the night. You can still follow the match as a fallen villager.') {
+    const existing = document.querySelector('.byc-fx-fullscreen-kill');
+    if (existing) existing.remove();
+
+    const overlay = document.createElement('div');
+    overlay.className = 'byc-fx-fullscreen-kill';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+
+    overlay.innerHTML = `
+        <svg class="byc-fx-fullscreen-claw-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+            <path class="byc-fx-fullscreen-claw" d="M 140 120 C 340 330, 520 560, 740 880" />
+            <path class="byc-fx-fullscreen-claw" d="M 320 70 C 500 290, 680 530, 860 850" />
+            <path class="byc-fx-fullscreen-claw" d="M 520 110 C 660 320, 790 520, 930 790" />
+            <path class="byc-fx-crack-path byc-fx-crack-path--secondary" stroke-width="2" d="M 480 480 L 320 380 L 110 310 M 520 510 L 690 420 L 920 340 M 490 520 L 420 720 L 310 950 M 540 530 L 710 680 L 890 920" />
+        </svg>
+        <div class="byc-fx-crack-card" style="border-color: rgba(248, 113, 113, 0.78); background: rgba(22, 8, 10, 0.94);">
+            <span class="byc-fx-outcome-eyebrow">NIGHT ATTACK</span>
+            <h2 class="byc-fx-outcome-title">${escapeHtml(headline)}</h2>
+            <p class="byc-fx-outcome-sub">${escapeHtml(caption)}</p>
+            <button type="button" class="byc-fx-dismiss-btn" data-fx-close>Continue</button>
+        </div>
+    `;
+
+    let autoTimer = setTimeout(() => {
+        if (overlay.parentNode) overlay.remove();
+    }, 10000);
+
+    const close = () => {
+        clearTimeout(autoTimer);
+        overlay.remove();
+    };
+
+    overlay.addEventListener('click', (e) => {
+        if (e.target === overlay || e.target.closest('[data-fx-close]')) {
+            close();
+        }
+    });
+
+    document.body.appendChild(overlay);
+}
+
 export function registerGameEffects() {
     window.BYCGameEffects = {
         launchConfetti,
         showScreenCrack,
         showEliminationBanner,
+        showFullScreenWerewolfKill,
     };
 }

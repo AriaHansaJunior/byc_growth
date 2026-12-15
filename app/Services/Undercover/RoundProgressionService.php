@@ -626,8 +626,19 @@ class RoundProgressionService
         $player = $auth['player'];
         $game = $auth['game'];
 
+        if ($game && $game->status === 'setup') {
+            return [
+                'room_code' => $room->room_code,
+                'game_number' => $game->game_number,
+                'game_status' => 'setup',
+                'current_phase' => 'setup',
+                'lobby_url' => route('undercover.member.lobby', ['roomCode' => $room->room_code]),
+                'poll_interval_seconds' => $this->lobbyService->memberLobbyPollSeconds(),
+            ];
+        }
+
         if (!$game || !in_array($game->status, ['active', 'completed'], true)) {
-            throw new HttpException(403, 'Game belum dimulai oleh Host.');
+            throw new HttpException(403, 'The game has not been started by the Host yet.');
         }
 
         $myParticipant = UndercoverGameParticipant::query()

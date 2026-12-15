@@ -117,6 +117,14 @@
             <h2 class="uc-section-title" style="margin-top: 0.25rem;" id="uc-victory-title">Match Result</h2>
             <p class="uc-body-text" style="margin-top: 0.35rem;" id="uc-victory-condition"></p>
             <div id="uc-victory-winners" style="display: flex; gap: 0.45rem; flex-wrap: wrap; margin-top: 0.75rem;"></div>
+            <div id="uc-postgame-actions" style="display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1.1rem;">
+                <button type="button" id="btn-uc-rejoin-rematch" class="uc-btn uc-btn--teal" disabled>
+                    Rejoin (Waiting for Host Rematch...)
+                </button>
+                <button type="button" id="btn-uc-leave-match" class="uc-btn uc-btn--secondary">
+                    Leave the Match
+                </button>
+            </div>
         </section>
 
         {{-- Final Scoreboard & Room Leaderboard --}}
@@ -171,7 +179,34 @@ document.addEventListener('DOMContentLoaded', function () {
     const pregameDesc = document.getElementById('uc-pregame-desc');
     const heroTimerBadge = document.getElementById('uc-play-timer-badge');
     const discTimerBadge = document.getElementById('uc-discussion-timer-badge');
+    const rejoinRematchBtn = document.getElementById('btn-uc-rejoin-rematch');
+    const leaveMatchBtn = document.getElementById('btn-uc-leave-match');
+    const lobbyUrl = @json(route('undercover.member.lobby', ['roomCode' => $roomCode]));
+    const joinIndexUrl = @json(route('game.center'));
     let pollTimer = null;
+
+    if (rejoinRematchBtn) {
+        rejoinRematchBtn.addEventListener('click', () => {
+            window.location.href = lobbyUrl;
+        });
+    }
+
+    if (leaveMatchBtn) {
+        leaveMatchBtn.addEventListener('click', async () => {
+            try {
+                await fetch("{{ route('undercover.member.leave', ['roomCode' => $roomCode]) }}", {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'X-Undercover-Token': token
+                    }
+                });
+            } catch {}
+            localStorage.removeItem('uc_device_token_' + roomCode);
+            window.location.href = joinIndexUrl;
+        });
+    }
     let phaseDeadlineMs = null;
     let lastZeroSyncAt = 0;
 
@@ -607,6 +642,15 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
             if (!res.ok || !data.success) return;
+
+            if (data.game_status === 'setup' && data.lobby_url) {
+                if (rejoinRematchBtn) {
+                    rejoinRematchBtn.disabled = false;
+                    rejoinRematchBtn.textContent = 'Rejoin Lobby Now';
+                }
+                window.location.href = data.lobby_url;
+                return;
+            }
 
             const isCompleted = data.current_phase === 'game_completed' || data.game_status === 'completed';
 

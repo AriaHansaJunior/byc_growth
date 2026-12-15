@@ -105,7 +105,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const autoSecsEl = document.getElementById('uc-auto-enter-secs');
 
     if (isPeekMode && goPlayBtn) {
-        goPlayBtn.textContent = '← Back to Game Stage';
+        goPlayBtn.textContent = 'Back to Game Stage';
     }
 
     const modifierDescriptions = {

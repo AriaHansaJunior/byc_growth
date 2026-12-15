@@ -1,4 +1,4 @@
-import { launchConfetti, showScreenCrack, showEliminationBanner } from '../../game-effects';
+import { launchConfetti, showScreenCrack, showEliminationBanner, showFullScreenWerewolfKill } from '../../game-effects';
 
 const GUEST_STORAGE_KEY = 'byc_werewolf_guest';
 
@@ -153,6 +153,8 @@ export function initWerewolfPlayStage() {
     const timerLabel = document.getElementById('ww-play-timer-label');
     const countdownEl = document.getElementById('ww-play-countdown');
     const pausedBanner = document.getElementById('ww-play-paused-banner');
+    const deadBanner = document.getElementById('ww-play-dead-banner');
+    const deadScreenFrame = document.getElementById('ww-dead-screen-frame');
     const publicTitle = document.getElementById('ww-play-public-title');
     const publicDesc = document.getElementById('ww-play-public-desc');
     const conversionBox = document.getElementById('ww-play-conversion-notice');
@@ -175,6 +177,10 @@ export function initWerewolfPlayStage() {
     const victoryDesc = document.getElementById('ww-play-victory-desc');
     const victoryMeta = document.getElementById('ww-play-victory-meta');
     const victoryParticipants = document.getElementById('ww-play-victory-participants');
+    const rejoinRematchBtn = document.getElementById('btn-ww-rejoin-rematch');
+    const leaveMatchBtn = document.getElementById('btn-ww-leave-match');
+    const waitingUrl = shell.dataset.waitingUrl || '';
+    const joinUrl = shell.dataset.joinUrl || '/games/werewolf';
     const privateBox = document.getElementById('ww-play-private-box');
     const turnKicker = document.getElementById('ww-play-turn-kicker');
     const turnHeadline = document.getElementById('ww-play-turn-headline');
@@ -228,6 +234,28 @@ export function initWerewolfPlayStage() {
         } else {
             rolePeekLabel.textContent = 'Tap to Peek Role';
         }
+    }
+
+    if (rejoinRematchBtn && waitingUrl) {
+        rejoinRematchBtn.addEventListener('click', () => {
+            window.location.assign(waitingUrl);
+        });
+    }
+
+    if (leaveMatchBtn) {
+        leaveMatchBtn.addEventListener('click', () => {
+            try {
+                const raw = window.localStorage.getItem(GUEST_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : {};
+                window.localStorage.setItem(GUEST_STORAGE_KEY, JSON.stringify({
+                    device_token: '',
+                    nickname: parsed.nickname || '',
+                }));
+            } catch {
+                // ignore storage errors
+            }
+            window.location.assign(joinUrl);
+        });
     }
 
     if (mayorClaimBtn) {
@@ -589,12 +617,18 @@ export function initWerewolfPlayStage() {
                 )
                 .join('');
             const btnText = themeCfg.submitLabel ? themeCfg.submitLabel(payload.attempt || 1) : `Submit Selection (Attempt #${payload.attempt || 1})`;
+            const skipVoteBtnHtml = mode === 'day_vote'
+                ? `<button type="button" class="button button-secondary ww-action-btn ww-action-btn--outline" id="btn-ww-skip-day-vote" style="margin-top: 8px; width: 100%; border-color: rgba(255,255,255,0.34); color: #f4f7ee; background: rgba(255,255,255,0.08);">
+                        Skip Vote (Abstain)
+                   </button>`
+                : '';
 
             actionControls.innerHTML = `
                 <div class="ww-target-grid">${optionsHtml}</div>
                 <button type="button" class="button button-primary ww-action-btn" id="btn-ww-submit-role-target" style="margin-top: 12px;">
                     ${escapeHtml(btnText)}
                 </button>
+                ${skipVoteBtnHtml}
             `;
             actionControls.querySelectorAll('input[name="ww_role_target"]').forEach((input) => {
                 input.addEventListener('change', syncSelectedOptionClasses);
@@ -602,6 +636,42 @@ export function initWerewolfPlayStage() {
             restoreSelection(previousSelection);
 
             const btn = document.getElementById('btn-ww-submit-role-target');
+            const skipVoteBtn = document.getElementById('btn-ww-skip-day-vote');
+
+            if (skipVoteBtn) {
+                skipVoteBtn.addEventListener('click', async () => {
+                    skipVoteBtn.disabled = true;
+                    if (btn) btn.disabled = true;
+                    errorBox.hidden = true;
+                    try {
+                        const res = await fetch(dayVoteUrl, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                Accept: 'application/json',
+                                'X-CSRF-TOKEN': getCsrfToken(),
+                                'X-Werewolf-Device-Token': deviceToken,
+                            },
+                            body: JSON.stringify({ abstain: true }),
+                        });
+                        const data = await res.json().catch(() => ({}));
+                        if (!res.ok || !data.success) {
+                            errorBox.hidden = false;
+                            errorBox.textContent = data.message || 'Unable to skip vote.';
+                            skipVoteBtn.disabled = false;
+                            if (btn) btn.disabled = false;
+                            return;
+                        }
+                        applyState(data);
+                    } catch {
+                        errorBox.hidden = false;
+                        errorBox.textContent = 'Network error while skipping vote.';
+                        skipVoteBtn.disabled = false;
+                        if (btn) btn.disabled = false;
+                    }
+                });
+            }
+
             btn.addEventListener('click', async () => {
                 const selected = actionControls.querySelector('input[name="ww_role_target"]:checked');
                 if (!selected) {
@@ -775,6 +845,22 @@ export function initWerewolfPlayStage() {
         const privateTurn = data.private_turn || {};
         const convNotice = data.conversion_notice || null;
 
+        // If Host clicked Rematch, room returns to waiting -> redirect member seamlessly back to Waiting Lobby
+        if (room.status === 'waiting' && waitingUrl) {
+            if (rejoinRematchBtn) {
+                rejoinRematchBtn.disabled = false;
+                rejoinRematchBtn.textContent = 'Rejoin Lobby Now';
+            }
+            window.location.assign(waitingUrl);
+            return;
+        }
+
+        // Keep polling at 4s while completed so member detects Host Rematch promptly
+        if (room.status === 'completed' && rejoinRematchBtn) {
+            rejoinRematchBtn.disabled = true;
+            rejoinRematchBtn.textContent = 'Rejoin (Waiting for Host Rematch...)';
+        }
+
         connBadge.className = 'ww-conn-pill is-connected';
         connBadge.textContent = 'Connected';
         errorBox.hidden = true;
@@ -782,6 +868,14 @@ export function initWerewolfPlayStage() {
         if (data.self) {
             cachedSelfRole = data.self;
             updateRolePeekDisplay();
+            const isEliminated = cachedSelfRole.participant_type === 'player' && cachedSelfRole.participation_status === 'eliminated';
+            shell.dataset.playerStatus = isEliminated ? 'eliminated' : 'alive';
+            if (deadBanner) {
+                deadBanner.hidden = !isEliminated || room.status === 'completed';
+            }
+            if (deadScreenFrame) {
+                deadScreenFrame.hidden = !isEliminated || room.status === 'completed';
+            }
         }
 
         // Phase mood & role-specific spotlight theme
@@ -823,6 +917,8 @@ export function initWerewolfPlayStage() {
             // Trigger dramatic elimination overlay once per event (night claw slash / day vote stamp)
             if (!data.game_result) {
                 const roomCode = room.room_code || shell.dataset.roomCode || '';
+                const myParticipantId = cachedSelfRole ? Number(cachedSelfRole.participant_id || 0) : 0;
+
                 data.public_announcements.forEach((ann) => {
                     if (ann.type !== 'night_deaths' && ann.type !== 'day_elimination') {
                         return;
@@ -837,6 +933,9 @@ export function initWerewolfPlayStage() {
                         // ignore storage errors
                     }
 
+                    const eliminatedIds = Array.isArray(ann.eliminated_ids) ? ann.eliminated_ids.map(Number) : [];
+                    const iWasEliminatedHere = myParticipantId > 0 && eliminatedIds.includes(myParticipantId);
+
                     if (ann.type === 'night_deaths') {
                         if (/^no one/i.test(rawMsg)) {
                             showEliminationBanner({
@@ -846,6 +945,11 @@ export function initWerewolfPlayStage() {
                                 headline: 'Peaceful Dawn',
                                 caption: 'No one was killed last night — the village survived.',
                             });
+                        } else if (iWasEliminatedHere) {
+                            showFullScreenWerewolfKill(
+                                'You Were Killed by the Werewolves',
+                                'The Werewolves claimed you during the night. You can continue watching the match as a fallen villager.'
+                            );
                         } else {
                             const names = rawMsg.replace(/^Eliminated last night:\s*/i, '').replace(/\.$/, '');
                             showEliminationBanner({
@@ -856,15 +960,27 @@ export function initWerewolfPlayStage() {
                                 caption: `${names} was killed by the Werewolves during the night.`,
                             });
                         }
-                    } else if (ann.type === 'day_elimination' && !/^no one/i.test(rawMsg)) {
-                        const names = rawMsg.replace(/^Eliminated today:\s*/i, '').replace(/\.$/, '');
-                        showEliminationBanner({
-                            game: 'werewolf',
-                            kind: 'werewolf_vote',
-                            badge: `Round ${ann.round || 1} • Village Vote`,
-                            headline: 'Eliminated by Vote',
-                            caption: `${names} was eliminated by the village vote.`,
-                        });
+                    } else if (ann.type === 'day_elimination') {
+                        if (/^no one/i.test(rawMsg)) {
+                            showEliminationBanner({
+                                game: 'werewolf',
+                                kind: 'werewolf_safe',
+                                badge: `Round ${ann.round || 1} • Village Vote`,
+                                headline: 'No Elimination',
+                                caption: 'The village spared everyone — no one was eliminated by today\'s vote.',
+                            });
+                        } else {
+                            const names = rawMsg.replace(/^Eliminated today:\s*/i, '').replace(/\.$/, '');
+                            showEliminationBanner({
+                                game: 'werewolf',
+                                kind: 'werewolf_vote',
+                                badge: `Round ${ann.round || 1} • Village Vote`,
+                                headline: 'Eliminated by Vote',
+                                caption: iWasEliminatedHere
+                                    ? 'You were eliminated by the village vote.'
+                                    : `${names} was eliminated by the village vote.`,
+                            });
+                        }
                     }
                 });
             }
@@ -874,7 +990,7 @@ export function initWerewolfPlayStage() {
         }
 
         if (mayorBox) {
-            mayorBox.hidden = !Boolean(data.can_claim_mayor);
+            mayorBox.hidden = Boolean(room.is_paused) || !Boolean(data.can_claim_mayor);
         }
 
         if (victoryBox && data.game_result) {
@@ -955,7 +1071,7 @@ export function initWerewolfPlayStage() {
         publicTitle.textContent = narration.title || 'Werewolf Match';
         publicDesc.textContent = narration.description || '';
 
-        if (privateTurn.is_active_for_me && privateTurn.prompt) {
+        if (!isPaused && privateTurn.is_active_for_me && privateTurn.prompt) {
             const themeCfg = ACTION_THEME_CONFIG[privateTurn.action_mode] || {};
             shell.dataset.activeTheme = themeCfg.theme || 'day_vote';
             privateBox.hidden = false;
@@ -974,7 +1090,9 @@ export function initWerewolfPlayStage() {
             }
         }
 
-        const nextPollMs = Math.max(3, Number.parseInt(room.poll_seconds || '4', 10)) * 1000;
+        const nextPollMs = room.status === 'completed'
+            ? 4000
+            : Math.max(3, Number.parseInt(room.poll_seconds || '4', 10)) * 1000;
         if (nextPollMs !== currentPollMs) {
             currentPollMs = nextPollMs;
             restartPollTimer();
