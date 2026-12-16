@@ -1,4 +1,4 @@
-import { launchConfetti, showScreenCrack, showEliminationBanner, showFullScreenWerewolfKill } from '../../game-effects';
+import { launchConfetti, showScreenCrack, showEliminationBanner, showFullScreenRoleEffect } from '../../game-effects';
 
 const GUEST_STORAGE_KEY = 'byc_werewolf_guest';
 
@@ -884,10 +884,32 @@ export function initWerewolfPlayStage() {
             phaseEyebrow.textContent = getPhaseEyebrow(room.current_phase, room.status);
         }
 
+        const roomCodeForFx = room.room_code || shell.dataset.roomCode || '';
+        const markFxOnce = (key) => {
+            try {
+                if (window.sessionStorage.getItem(key)) return false;
+                window.sessionStorage.setItem(key, '1');
+                return true;
+            } catch {
+                return true;
+            }
+        };
+
         if (convNotice && conversionBox) {
             conversionBox.hidden = false;
             conversionTitle.textContent = convNotice.title || '';
             conversionMsg.textContent = convNotice.message || '';
+
+            if (!data.game_result && convNotice.type === 'self_converted') {
+                if (markFxOnce(`ww_fx_alpha_converted_${roomCodeForFx}`)) {
+                    showFullScreenRoleEffect({
+                        kind: 'alpha_convert',
+                        eyebrow: 'ALPHA WOLF TRANSFORMATION',
+                        headline: 'You Have Become a Werewolf',
+                        caption: convNotice.message || 'The Alpha Wolf has claimed you. You now hunt with the Werewolf pack while preserving your original role card.',
+                    });
+                }
+            }
         } else if (conversionBox) {
             conversionBox.hidden = true;
         }
@@ -895,8 +917,33 @@ export function initWerewolfPlayStage() {
         if (data.lover_notice && loverBox && loverMsg) {
             loverBox.hidden = false;
             loverMsg.textContent = data.lover_notice.message || '';
+
+            if (!data.game_result && data.lover_notice.partner_nickname) {
+                if (markFxOnce(`ww_fx_cupid_lover_${roomCodeForFx}_${data.lover_notice.partner_nickname}`)) {
+                    showFullScreenRoleEffect({
+                        kind: 'cupid_lovers',
+                        eyebrow: 'CUPID\'S BOND',
+                        headline: 'You Are Bound as Lovers',
+                        caption: `Cupid linked your fate with ${data.lover_notice.partner_nickname}. Protect each other — if one falls, the other follows.`,
+                    });
+                }
+            }
         } else if (loverBox) {
             loverBox.hidden = true;
+        }
+
+        const witchHealedRound = data.personal_effects ? Number(data.personal_effects.witch_healed_round || 0) : 0;
+        let showedWitchHealNow = false;
+        if (!data.game_result && witchHealedRound > 0) {
+            if (markFxOnce(`ww_fx_witch_heal_${roomCodeForFx}_${witchHealedRound}`)) {
+                showedWitchHealNow = true;
+                showFullScreenRoleEffect({
+                    kind: 'witch_heal',
+                    eyebrow: `ROUND ${witchHealedRound} • WITCH'S HEAL POTION`,
+                    headline: 'Saved by a Healing Potion',
+                    caption: 'You were attacked in the night, but the Witch\'s healing elixir brought you back from the brink of death.',
+                });
+            }
         }
 
         const inspectResult = data.seer_result || data.sorcerer_result || null;
@@ -914,10 +961,49 @@ export function initWerewolfPlayStage() {
                 .map((a) => `<p>${escapeHtml(a.message || '')}</p>`)
                 .join('');
 
-            // Trigger dramatic elimination overlay once per event (night claw slash / day vote stamp)
+            // Trigger personal 3D full-screen effects for affected players, and general pop-up cards for unaffected players
             if (!data.game_result) {
-                const roomCode = room.room_code || shell.dataset.roomCode || '';
                 const myParticipantId = cachedSelfRole ? Number(cachedSelfRole.participant_id || 0) : 0;
+                const myElimReason = cachedSelfRole ? String(cachedSelfRole.elimination_reason || '') : '';
+
+                const triggerPersonalEliminationFx = (fallbackKind, roundLabel) => {
+                    if (myElimReason === 'hunter_retaliation') {
+                        showFullScreenRoleEffect({
+                            kind: 'hunter_shot',
+                            eyebrow: `ROUND ${roundLabel} • HUNTER'S FINAL SHOT`,
+                            headline: 'Taken Down by the Hunter',
+                            caption: 'With their final breath, the Hunter took aim and eliminated you. You can still follow the match as a fallen player.',
+                        });
+                    } else if (myElimReason === 'witch_poison') {
+                        showFullScreenRoleEffect({
+                            kind: 'witch_poison',
+                            eyebrow: `ROUND ${roundLabel} • WITCH'S DEATH POTION`,
+                            headline: 'Poisoned by the Witch',
+                            caption: 'A lethal potion from the Witch has claimed you. You can still follow the match as a fallen player.',
+                        });
+                    } else if (myElimReason === 'lovers_chain') {
+                        showFullScreenRoleEffect({
+                            kind: 'lovers_chain',
+                            eyebrow: `ROUND ${roundLabel} • LOVERS BOND`,
+                            headline: 'Heartbroken Until the End',
+                            caption: 'Your Lover was eliminated, and your bound fate claimed you as well.',
+                        });
+                    } else if (fallbackKind === 'day_vote' || myElimReason === 'day_vote') {
+                        showFullScreenRoleEffect({
+                            kind: 'day_vote',
+                            eyebrow: `ROUND ${roundLabel} • VILLAGE VERDICT`,
+                            headline: 'You Were Eliminated by Vote',
+                            caption: 'The village voted to exile you. You can still follow the match as a fallen player.',
+                        });
+                    } else {
+                        showFullScreenRoleEffect({
+                            kind: 'werewolf_kill',
+                            eyebrow: `ROUND ${roundLabel} • NIGHT ATTACK`,
+                            headline: 'You Were Killed by the Werewolves',
+                            caption: 'The Werewolves claimed you during the night. You can continue watching the match as a fallen villager.',
+                        });
+                    }
+                };
 
                 data.public_announcements.forEach((ann) => {
                     if (ann.type !== 'night_deaths' && ann.type !== 'day_elimination') {
@@ -925,39 +1011,34 @@ export function initWerewolfPlayStage() {
                     }
                     const rawMsg = String(ann.message || '').trim();
                     if (!rawMsg) return;
-                    const fxKey = `ww_fx_seen_${roomCode}_${ann.round || 0}_${ann.type}_${rawMsg}`;
-                    try {
-                        if (window.sessionStorage.getItem(fxKey)) return;
-                        window.sessionStorage.setItem(fxKey, '1');
-                    } catch {
-                        // ignore storage errors
-                    }
+                    const fxKey = `ww_fx_seen_${roomCodeForFx}_${ann.round || 0}_${ann.type}_${rawMsg}`;
+                    if (!markFxOnce(fxKey)) return;
 
                     const eliminatedIds = Array.isArray(ann.eliminated_ids) ? ann.eliminated_ids.map(Number) : [];
                     const iWasEliminatedHere = myParticipantId > 0 && eliminatedIds.includes(myParticipantId);
+                    const annRound = ann.round || 1;
 
                     if (ann.type === 'night_deaths') {
                         if (/^no one/i.test(rawMsg)) {
-                            showEliminationBanner({
-                                game: 'werewolf',
-                                kind: 'werewolf_safe',
-                                badge: `Round ${ann.round || 1} • Dawn Report`,
-                                headline: 'Peaceful Dawn',
-                                caption: 'No one was killed last night — the village survived.',
-                            });
+                            if (!showedWitchHealNow) {
+                                showEliminationBanner({
+                                    game: 'werewolf',
+                                    kind: 'werewolf_safe',
+                                    badge: `Round ${annRound} • Dawn Report`,
+                                    headline: 'Peaceful Dawn',
+                                    caption: 'No one was killed last night — the village survived.',
+                                });
+                            }
                         } else if (iWasEliminatedHere) {
-                            showFullScreenWerewolfKill(
-                                'You Were Killed by the Werewolves',
-                                'The Werewolves claimed you during the night. You can continue watching the match as a fallen villager.'
-                            );
+                            triggerPersonalEliminationFx('werewolf_kill', annRound);
                         } else {
                             const names = rawMsg.replace(/^Eliminated last night:\s*/i, '').replace(/\.$/, '');
                             showEliminationBanner({
                                 game: 'werewolf',
                                 kind: 'werewolf_kill',
-                                badge: `Round ${ann.round || 1} • Night Attack`,
-                                headline: 'Killed by the Werewolves',
-                                caption: `${names} was killed by the Werewolves during the night.`,
+                                badge: `Round ${annRound} • Night Attack`,
+                                headline: 'Killed in the Night',
+                                caption: `${names} was eliminated during the night.`,
                             });
                         }
                     } else if (ann.type === 'day_elimination') {
@@ -965,20 +1046,20 @@ export function initWerewolfPlayStage() {
                             showEliminationBanner({
                                 game: 'werewolf',
                                 kind: 'werewolf_safe',
-                                badge: `Round ${ann.round || 1} • Village Vote`,
+                                badge: `Round ${annRound} • Village Vote`,
                                 headline: 'No Elimination',
                                 caption: 'The village spared everyone — no one was eliminated by today\'s vote.',
                             });
+                        } else if (iWasEliminatedHere) {
+                            triggerPersonalEliminationFx('day_vote', annRound);
                         } else {
                             const names = rawMsg.replace(/^Eliminated today:\s*/i, '').replace(/\.$/, '');
                             showEliminationBanner({
                                 game: 'werewolf',
                                 kind: 'werewolf_vote',
-                                badge: `Round ${ann.round || 1} • Village Vote`,
+                                badge: `Round ${annRound} • Village Vote`,
                                 headline: 'Eliminated by Vote',
-                                caption: iWasEliminatedHere
-                                    ? 'You were eliminated by the village vote.'
-                                    : `${names} was eliminated by the village vote.`,
+                                caption: `${names} was eliminated by the village vote.`,
                             });
                         }
                     }

@@ -260,8 +260,9 @@
   animation: byc-fx-claw-slash 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.byc-fx-claw-line:nth-child(2) { animation-delay: 0.12s; }
-.byc-fx-claw-line:nth-child(3) { animation-delay: 0.24s; }
+.byc-fx-claw-line:nth-child(2) { animation-delay: 0.1s; }
+.byc-fx-claw-line:nth-child(3) { animation-delay: 0.2s; }
+.byc-fx-claw-line:nth-child(4) { animation-delay: 0.3s; }
 
 .byc-fx-stamp {
   display: inline-block;
@@ -312,41 +313,622 @@
   }
 }
 
-/* ---------- Full-Screen Werewolf Victim Kill Overlay ---------- */
-.byc-fx-fullscreen-kill {
+/* ---------- Full-Screen 3D Role & Elimination Stage (No Popup Card) ---------- */
+@keyframes byc-fx-stage-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes byc-fx-stage-exit {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes byc-fx-copy-rise {
+  0% { opacity: 0; transform: translate3d(0, 26px, 0) scale(0.97); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes byc-fx-impact-flash {
+  0% { opacity: 0; }
+  18% { opacity: 0.72; }
+  100% { opacity: 0; }
+}
+
+@keyframes byc-fx-3d-recoil {
+  0% { transform: scale3d(1, 1, 1); }
+  14% { transform: translate3d(-8px, 5px, 0) scale3d(1.03, 1.03, 1); }
+  28% { transform: translate3d(7px, -6px, 0) scale3d(0.99, 0.99, 1); }
+  44% { transform: translate3d(-5px, -3px, 0); }
+  62% { transform: translate3d(4px, 3px, 0); }
+  100% { transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
+}
+
+/* Claw Slash (Inspired by Dynamic Energy Carving Reference) */
+@keyframes byc-fx-claw-carve {
+  0% { stroke-dashoffset: 360; opacity: 0; }
+  10% { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+@keyframes byc-fx-claw-pulse {
+  0%, 100% { filter: drop-shadow(0 0 14px rgba(239, 68, 68, 0.85)) brightness(1); transform: rotateX(8deg) rotateY(-6deg) scale(1); }
+  50% { filter: drop-shadow(0 0 28px rgba(255, 110, 110, 1)) brightness(1.18); transform: rotateX(11deg) rotateY(-9deg) scale(1.025); }
+}
+
+@keyframes byc-fx-spark-run {
+  0% { offset-distance: 0%; opacity: 0; transform: scale(0.4); }
+  12% { opacity: 1; transform: scale(1.35); }
+  85% { opacity: 1; transform: scale(1); }
+  100% { offset-distance: 100%; opacity: 0; transform: scale(0.2); }
+}
+
+/* 3D Floor Rings */
+@keyframes byc-fx-ring-expand {
+  0% { transform: rotateX(68deg) scale(0.35); opacity: 0; }
+  28% { opacity: 0.9; }
+  100% { transform: rotateX(68deg) scale(1.55); opacity: 0; }
+}
+
+/* Day Vote Gavel + Exile Stamp 3D */
+@keyframes byc-fx-gavel-swing {
+  0% { transform: rotate(28deg) translateY(-18px); opacity: 0; }
+  35% { opacity: 1; transform: rotate(34deg) translateY(-22px); }
+  62% { transform: rotate(-10deg) translateY(8px); }
+  78% { transform: rotate(4deg) translateY(-2px); }
+  100% { transform: rotate(0deg) translateY(0); opacity: 1; }
+}
+
+@keyframes byc-fx-seal-slam-3d {
+  0% { opacity: 0; transform: translate3d(0, -14px, 240px) rotateX(-24deg) rotateZ(-14deg) scale(2.15); }
+  55% { opacity: 1; transform: translate3d(0, 0, 0) rotateX(6deg) rotateZ(-6deg) scale(0.93); }
+  75% { transform: translate3d(0, 0, 14px) rotateX(-3deg) rotateZ(-6deg) scale(1.04); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) rotateX(0deg) rotateZ(-6deg) scale(1); }
+}
+
+/* Hunter Crosshair + Bullet Shatter 3D */
+@keyframes byc-fx-reticle-lock {
+  0% { transform: scale(2.1) rotate(-95deg); opacity: 0; }
+  55% { transform: scale(1.04) rotate(8deg); opacity: 1; }
+  75% { transform: scale(0.96) rotate(-3deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+@keyframes byc-fx-reticle-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes byc-fx-bullet-flash {
+  0%, 42% { opacity: 0; transform: scale(0.1); }
+  52% { opacity: 1; transform: scale(2.6); }
+  78% { opacity: 0.35; transform: scale(1.2); }
+  100% { opacity: 0; transform: scale(0.4); }
+}
+
+@keyframes byc-fx-shatter-burst {
+  0%, 46% { stroke-dashoffset: 320; opacity: 0; }
+  56% { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0.95; }
+}
+
+/* Witch Potion 3D Float & Bubbles */
+@keyframes byc-fx-potion-float {
+  0% { opacity: 0; transform: translate3d(0, 32px, -80px) rotateY(-22deg) rotateZ(-10deg) scale(0.75); }
+  45% { opacity: 1; transform: translate3d(0, -6px, 24px) rotateY(10deg) rotateZ(4deg) scale(1.06); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) rotateY(0deg) rotateZ(0deg) scale(1); }
+}
+
+@keyframes byc-fx-potion-hover {
+  0%, 100% { transform: translateY(0) rotateY(-6deg) rotateZ(-2deg); }
+  50% { transform: translateY(-10px) rotateY(8deg) rotateZ(2deg); }
+}
+
+@keyframes byc-fx-bubble-rise {
+  0% { transform: translateY(14px) scale(0.4); opacity: 0; }
+  30% { opacity: 0.95; }
+  100% { transform: translateY(-48px) scale(1.15); opacity: 0; }
+}
+
+/* Alpha Wolf Eclipse + Eyes */
+@keyframes byc-fx-moon-rise {
+  0% { opacity: 0; transform: translateY(42px) scale(0.65); }
+  60% { opacity: 1; transform: translateY(-4px) scale(1.04); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes byc-fx-eyes-awaken {
+  0%, 28% { opacity: 0; transform: scaleY(0.05) scaleX(0.7); }
+  55% { opacity: 1; transform: scaleY(1.2) scaleX(1.08); }
+  100% { opacity: 1; transform: scaleY(1) scaleX(1); }
+}
+
+@keyframes byc-fx-eyes-glow {
+  0%, 100% { filter: drop-shadow(0 0 12px rgba(250, 204, 21, 0.85)); }
+  50% { filter: drop-shadow(0 0 26px rgba(239, 68, 68, 1)); }
+}
+
+/* Cupid Hearts + Arrow */
+@keyframes byc-fx-heart-pop {
+  0% { opacity: 0; transform: scale(0.3) rotateY(-35deg); }
+  65% { opacity: 1; transform: scale(1.12) rotateY(8deg); }
+  100% { opacity: 1; transform: scale(1) rotateY(0deg); }
+}
+
+@keyframes byc-fx-heart-beat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+@keyframes byc-fx-arrow-shoot {
+  0%, 22% { opacity: 0; transform: translate3d(-150px, 85px, 40px) scale(0.8); }
+  38% { opacity: 1; }
+  70% { opacity: 1; transform: translate3d(8px, -4px, 0) scale(1.03); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes byc-fx-heart-split-left {
+  0%, 28% { transform: translate(0, 0) rotate(0deg); }
+  100% { transform: translate(-22px, 12px) rotate(-14deg); }
+}
+
+@keyframes byc-fx-heart-split-right {
+  0%, 28% { transform: translate(0, 0) rotate(0deg); }
+  100% { transform: translate(22px, 12px) rotate(14deg); }
+}
+
+.byc-fx-stage {
   position: fixed;
   inset: 0;
   z-index: 9988;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
-  background: radial-gradient(circle at center, rgba(127, 29, 29, 0.55) 0%, rgba(12, 4, 6, 0.92) 100%);
-  backdrop-filter: blur(3px);
-  animation: byc-fx-shake 0.6s ease-out;
+  padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+  overflow-x: hidden;
+  overflow-y: auto;
+  perspective: 1100px;
+  backdrop-filter: blur(6px);
+  animation: byc-fx-stage-enter 0.28s ease-out forwards;
 }
 
-.byc-fx-fullscreen-claw-svg {
-  position: absolute;
+.byc-fx-stage.is-closing {
+  animation: byc-fx-stage-exit 0.22s ease-in forwards;
+}
+
+.byc-fx-stage--werewolf_kill {
+  background: radial-gradient(circle at 50% 38%, rgba(153, 27, 27, 0.52) 0%, rgba(18, 5, 8, 0.92) 62%, rgba(7, 2, 4, 0.97) 100%);
+}
+
+.byc-fx-stage--day_vote {
+  background: radial-gradient(circle at 50% 38%, rgba(180, 83, 9, 0.45) 0%, rgba(22, 14, 7, 0.92) 62%, rgba(9, 6, 4, 0.97) 100%);
+}
+
+.byc-fx-stage--hunter_shot {
+  background: radial-gradient(circle at 50% 38%, rgba(194, 65, 12, 0.48) 0%, rgba(20, 9, 8, 0.93) 62%, rgba(8, 4, 5, 0.97) 100%);
+}
+
+.byc-fx-stage--witch_poison {
+  background: radial-gradient(circle at 50% 38%, rgba(107, 33, 168, 0.5) 0%, rgba(17, 7, 29, 0.93) 62%, rgba(8, 3, 14, 0.97) 100%);
+}
+
+.byc-fx-stage--witch_heal {
+  background: radial-gradient(circle at 50% 38%, rgba(5, 150, 105, 0.45) 0%, rgba(6, 26, 20, 0.92) 62%, rgba(3, 13, 10, 0.97) 100%);
+}
+
+.byc-fx-stage--alpha_convert {
+  background: radial-gradient(circle at 50% 38%, rgba(127, 29, 29, 0.55) 0%, rgba(16, 5, 10, 0.94) 62%, rgba(6, 2, 5, 0.98) 100%);
+}
+
+.byc-fx-stage--cupid_lovers {
+  background: radial-gradient(circle at 50% 38%, rgba(190, 24, 93, 0.48) 0%, rgba(28, 8, 18, 0.92) 62%, rgba(12, 4, 9, 0.97) 100%);
+}
+
+.byc-fx-stage--lovers_chain {
+  background: radial-gradient(circle at 50% 38%, rgba(159, 18, 57, 0.48) 0%, rgba(22, 6, 12, 0.93) 62%, rgba(9, 3, 6, 0.97) 100%);
+}
+
+.byc-fx-stage-canvas {
+  position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
+  z-index: 1;
 }
 
-.byc-fx-fullscreen-claw {
+.byc-fx-stage-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 3vh, 26px);
+  text-align: center;
+}
+
+.byc-fx-stage--werewolf_kill .byc-fx-stage-inner,
+.byc-fx-stage--day_vote .byc-fx-stage-inner,
+.byc-fx-stage--hunter_shot .byc-fx-stage-inner {
+  animation: byc-fx-3d-recoil 0.65s ease-out;
+}
+
+.byc-fx-stage-visual {
+  position: relative;
+  width: min(88vw, 430px);
+  height: clamp(200px, 37vh, 320px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.byc-fx-3d-scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+}
+
+.byc-fx-impact-flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  animation: byc-fx-impact-flash 0.55s ease-out forwards;
+}
+
+.byc-fx-impact-flash--red {
+  background: radial-gradient(circle at center, rgba(254, 202, 202, 0.42), rgba(220, 38, 38, 0.18) 55%, transparent 80%);
+}
+
+.byc-fx-impact-flash--amber {
+  background: radial-gradient(circle at center, rgba(254, 243, 199, 0.42), rgba(245, 158, 11, 0.18) 55%, transparent 80%);
+}
+
+/* Text block BELOW the animation — NO card box covering the visual */
+.byc-fx-stage-copy {
+  position: relative;
+  z-index: 3;
+  max-width: 480px;
+  width: 100%;
+  padding: 0 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: byc-fx-copy-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+}
+
+.byc-fx-stage-eyebrow {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font: 800 11px/1.2 "Manrope", sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.11);
+  color: #fde68a;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  margin-bottom: 10px;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+
+.byc-fx-stage--werewolf_kill .byc-fx-stage-eyebrow,
+.byc-fx-stage--alpha_convert .byc-fx-stage-eyebrow {
+  background: rgba(239, 68, 68, 0.22);
+  color: #fecaca;
+  border-color: rgba(248, 113, 113, 0.5);
+}
+
+.byc-fx-stage--witch_poison .byc-fx-stage-eyebrow {
+  background: rgba(168, 85, 247, 0.24);
+  color: #e9d5ff;
+  border-color: rgba(192, 132, 252, 0.55);
+}
+
+.byc-fx-stage--witch_heal .byc-fx-stage-eyebrow {
+  background: rgba(16, 185, 129, 0.24);
+  color: #a7f3d0;
+  border-color: rgba(110, 231, 183, 0.55);
+}
+
+.byc-fx-stage--cupid_lovers .byc-fx-stage-eyebrow,
+.byc-fx-stage--lovers_chain .byc-fx-stage-eyebrow {
+  background: rgba(244, 63, 94, 0.24);
+  color: #fecdd3;
+  border-color: rgba(253, 164, 175, 0.55);
+}
+
+.byc-fx-stage-title {
+  margin: 0 0 10px;
+  font: 800 clamp(24px, 6.2vw, 36px)/1.14 "Manrope", sans-serif;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.72);
+}
+
+.byc-fx-stage-caption {
+  margin: 0 0 22px;
+  font: 500 clamp(14.5px, 3.8vw, 16.5px)/1.55 "DM Sans", "Manrope", sans-serif;
+  color: rgba(250, 249, 245, 0.9);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.72);
+}
+
+.byc-fx-stage-btn {
+  min-width: 152px;
+  padding: 12px 28px;
+  font-size: 14.5px;
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.36);
+  backdrop-filter: blur(8px);
+}
+
+/* ---- 1. Werewolf Claw Slashes ---- */
+.byc-fx-claw-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: rotateX(8deg) rotateY(-6deg);
+  animation: byc-fx-claw-pulse 2.2s ease-in-out 0.75s infinite;
+}
+
+.byc-fx-slash-aura {
   fill: none;
-  stroke: #ef4444;
-  stroke-width: 14;
+  stroke: rgba(239, 68, 68, 0.45);
+  stroke-width: 24;
   stroke-linecap: round;
-  stroke-dasharray: 1400;
-  stroke-dashoffset: 1400;
-  filter: drop-shadow(0 0 18px rgba(239, 68, 68, 0.92));
-  animation: byc-fx-claw-slash 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  stroke-dasharray: 360;
+  stroke-dashoffset: 360;
+  animation: byc-fx-claw-carve 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.byc-fx-fullscreen-claw:nth-child(2) { animation-delay: 0.14s; }
-.byc-fx-fullscreen-claw:nth-child(3) { animation-delay: 0.28s; }
+.byc-fx-slash-body {
+  fill: none;
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-dasharray: 360;
+  stroke-dashoffset: 360;
+  animation: byc-fx-claw-carve 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.byc-fx-slash-core {
+  fill: none;
+  stroke: #fff5f5;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 360;
+  stroke-dashoffset: 360;
+  animation: byc-fx-claw-carve 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.byc-fx-slash-spark {
+  fill: #fff7ed;
+  filter: drop-shadow(0 0 12px #ff4d4f) drop-shadow(0 0 22px #ffffff);
+  opacity: 0;
+  animation: byc-fx-spark-run 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.byc-fx-slash-1 .byc-fx-slash-spark { offset-path: path("M 278 24 Q 180 78 62 184"); }
+.byc-fx-slash-2 .byc-fx-slash-spark { offset-path: path("M 326 42 Q 214 110 86 232"); }
+.byc-fx-slash-3 .byc-fx-slash-spark { offset-path: path("M 362 78 Q 248 148 124 268"); }
+.byc-fx-slash-4 .byc-fx-slash-spark { offset-path: path("M 382 126 Q 282 190 174 294"); }
+
+.byc-fx-slash-1 path, .byc-fx-slash-1 .byc-fx-slash-spark { animation-delay: 0.04s; }
+.byc-fx-slash-2 path, .byc-fx-slash-2 .byc-fx-slash-spark { animation-delay: 0.12s; }
+.byc-fx-slash-3 path, .byc-fx-slash-3 .byc-fx-slash-spark { animation-delay: 0.2s; }
+.byc-fx-slash-4 path, .byc-fx-slash-4 .byc-fx-slash-spark { animation-delay: 0.28s; }
+
+/* ---- 2. Day Vote 3D Gavel & Exile Seal ---- */
+.byc-fx-3d-floor-ring {
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  border: 3px solid rgba(245, 158, 11, 0.72);
+  box-shadow: 0 0 24px rgba(245, 158, 11, 0.45), inset 0 0 20px rgba(245, 158, 11, 0.25);
+  bottom: -24px;
+  animation: byc-fx-ring-expand 1.9s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.byc-fx-floor-ring--2 { animation-delay: 0.65s; border-color: rgba(251, 191, 36, 0.48); }
+.byc-fx-floor-ring--poison-1 { border-color: rgba(168, 85, 247, 0.75); box-shadow: 0 0 26px rgba(163, 230, 53, 0.45); }
+.byc-fx-floor-ring--poison-2 { animation-delay: 0.75s; border-color: rgba(163, 230, 53, 0.65); }
+.byc-fx-floor-ring--heal-1 { border-color: rgba(52, 211, 153, 0.75); box-shadow: 0 0 26px rgba(254, 240, 138, 0.45); }
+.byc-fx-floor-ring--heal-2 { animation-delay: 0.75s; border-color: rgba(254, 240, 138, 0.6); }
+.byc-fx-floor-ring--alpha { border-color: rgba(239, 68, 68, 0.78); box-shadow: 0 0 30px rgba(239, 68, 68, 0.55); }
+.byc-fx-floor-ring--cupid { border-color: rgba(251, 113, 133, 0.75); box-shadow: 0 0 28px rgba(253, 224, 71, 0.4); }
+
+.byc-fx-vote-seal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+}
+
+.byc-fx-vote-gavel-svg {
+  width: min(56vw, 210px);
+  height: auto;
+  filter: drop-shadow(0 12px 28px rgba(245, 158, 11, 0.48));
+}
+
+.byc-fx-gavel-arm {
+  transform-origin: 120px 115px;
+  animation: byc-fx-gavel-swing 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.byc-fx-vote-stamp-3d {
+  margin-top: -12px;
+  padding: 8px 24px;
+  border: 3.5px solid #fbbf24;
+  border-radius: 10px;
+  background: rgba(180, 83, 9, 0.26);
+  color: #fef3c7;
+  font: 900 clamp(18px, 5vw, 24px)/1 "Manrope", sans-serif;
+  letter-spacing: 0.18em;
+  box-shadow: 0 0 28px rgba(245, 158, 11, 0.6), inset 0 0 14px rgba(251, 191, 36, 0.25);
+  animation: byc-fx-seal-slam-3d 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
+}
+
+/* ---- 3. Hunter 3D Crosshair & Bullet Shatter ---- */
+.byc-fx-hunter-svg {
+  width: min(74vw, 290px);
+  height: auto;
+  overflow: visible;
+}
+
+.byc-fx-reticle-outer {
+  transform-origin: 160px 160px;
+  animation: byc-fx-reticle-lock 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards, byc-fx-reticle-spin 12s linear 0.5s infinite;
+}
+
+.byc-fx-reticle-inner {
+  transform-origin: 160px 160px;
+  animation: byc-fx-reticle-lock 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.byc-fx-bullet-flash {
+  fill: #fff7ed;
+  filter: drop-shadow(0 0 24px #fb923c) drop-shadow(0 0 40px #ef4444);
+  transform-origin: 160px 160px;
+  animation: byc-fx-bullet-flash 0.72s ease-out forwards;
+}
+
+.byc-fx-bullet-hole {
+  fill: #090507;
+  stroke: #fed7aa;
+  stroke-width: 2.5;
+  opacity: 0;
+  animation: byc-fx-stage-enter 0.14s ease-out 0.38s forwards;
+}
+
+.byc-fx-hunter-shatter path {
+  fill: none;
+  stroke: rgba(254, 215, 170, 0.9);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 320;
+  stroke-dashoffset: 320;
+  filter: drop-shadow(0 0 8px rgba(251, 146, 60, 0.8));
+  animation: byc-fx-shatter-burst 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.byc-fx-hunter-shatter-sub {
+  stroke-width: 1.8 !important;
+  stroke: rgba(255, 255, 255, 0.65) !important;
+}
+
+/* ---- 4 & 5. Witch Poison & Heal Potion 3D ---- */
+.byc-fx-potion-rig {
+  transform-style: preserve-3d;
+  animation: byc-fx-potion-float 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards, byc-fx-potion-hover 2.8s ease-in-out 0.7s infinite;
+}
+
+.byc-fx-potion-svg {
+  width: min(62vw, 230px);
+  height: auto;
+  filter: drop-shadow(0 16px 34px rgba(168, 85, 247, 0.55));
+}
+
+.byc-fx-potion-rig--heal .byc-fx-potion-svg {
+  filter: drop-shadow(0 16px 34px rgba(52, 211, 153, 0.55));
+}
+
+.byc-fx-heal-halo {
+  transform-origin: 120px 136px;
+  animation: byc-fx-reticle-spin 10s linear infinite;
+}
+
+.byc-fx-bubble {
+  animation: byc-fx-bubble-rise 1.6s ease-out infinite;
+}
+
+.byc-fx-bubble-2 { animation-delay: 0.45s; }
+.byc-fx-bubble-3 { animation-delay: 0.9s; }
+
+/* ---- 6. Alpha Wolf Blood Moon & Glowing Eyes ---- */
+.byc-fx-blood-moon {
+  position: absolute;
+  width: clamp(160px, 44vw, 220px);
+  height: clamp(160px, 44vw, 220px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, #fca5a5 0%, #dc2626 42%, #7f1d1d 78%, #3b080e 100%);
+  box-shadow: 0 0 60px rgba(220, 38, 38, 0.78), 0 0 110px rgba(153, 27, 27, 0.52);
+  animation: byc-fx-moon-rise 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.byc-fx-alpha-svg {
+  position: relative;
+  z-index: 2;
+  width: min(82vw, 320px);
+  height: auto;
+}
+
+.byc-fx-wolf-eyes {
+  transform-origin: 170px 115px;
+  animation: byc-fx-eyes-awaken 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards, byc-fx-eyes-glow 2s ease-in-out 0.8s infinite;
+}
+
+/* ---- 7 & 8. Cupid Lovers & Heartbreak ---- */
+.byc-fx-cupid-svg {
+  width: min(84vw, 340px);
+  height: auto;
+  overflow: visible;
+}
+
+.byc-fx-heart {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: byc-fx-heart-pop 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards, byc-fx-heart-beat 1.8s ease-in-out 0.7s infinite;
+}
+
+.byc-fx-heart--right {
+  animation-delay: 0.14s, 0.84s;
+}
+
+.byc-fx-cupid-arrow {
+  filter: drop-shadow(0 0 14px rgba(253, 224, 71, 0.9));
+  animation: byc-fx-arrow-shoot 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.byc-fx-heart-half {
+  transform-origin: 140px 130px;
+  filter: drop-shadow(0 0 16px rgba(244, 63, 94, 0.65));
+}
+
+.byc-fx-heart-half--left {
+  animation: byc-fx-heart-split-left 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.byc-fx-heart-half--right {
+  animation: byc-fx-heart-split-right 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (max-width: 480px) {
+  .byc-fx-stage-visual {
+    height: clamp(175px, 32vh, 250px);
+  }
+  .byc-fx-stage-caption {
+    margin-bottom: 18px;
+  }
+}
+
+@media (max-height: 620px) {
+  .byc-fx-stage {
+    align-items: flex-start;
+  }
+  .byc-fx-stage-visual {
+    height: 170px;
+  }
+}
 
 /* ---------- Persistent Cracked Glass Frame for Eliminated Spectators ---------- */
 .byc-dead-screen-frame {

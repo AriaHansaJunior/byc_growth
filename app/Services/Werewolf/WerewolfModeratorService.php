@@ -954,6 +954,18 @@ class WerewolfModeratorService
             ];
         }
 
+        $witchHealedRound = null;
+        if ($isAlivePlayer) {
+            $nightRes = $room->state_data['night_resolution'][$round] ?? [];
+            $nightAct = $room->state_data['night_actions'][$round] ?? [];
+            if (
+                ($nightRes['status'] ?? null) === 'completed'
+                && (int) ($nightAct['witch_healed_id'] ?? 0) === (int) $participant->id
+            ) {
+                $witchHealedRound = $round;
+            }
+        }
+
         return [
             'room' => [
                 'room_code' => $room->room_code,
@@ -988,11 +1000,15 @@ class WerewolfModeratorService
             'lover_notice' => $loverNotice,
             'seer_result' => $seerResult,
             'sorcerer_result' => $sorcererResult,
+            'personal_effects' => [
+                'witch_healed_round' => $witchHealedRound,
+            ],
             'self' => [
                 'participant_id' => (int) $participant->id,
                 'nickname' => $participant->nickname,
                 'participant_type' => $participant->participant_type,
                 'participation_status' => $participant->participation_status,
+                'elimination_reason' => $participant->elimination_reason,
                 'connection_status' => $participant->connection_status,
                 'role_key' => $selfAssignment?->assigned_role,
                 'role_name' => $selfAssignment ? ucwords(str_replace('_', ' ', $selfAssignment->assigned_role)) : null,
