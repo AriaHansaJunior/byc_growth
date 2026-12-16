@@ -408,65 +408,79 @@
                     </div>
                 @endif
 
-                @if (!empty($hostScoring['game_awards']))
-                    <h4 class="uc-section-title" style="font-size: 1rem; margin-bottom: 0.5rem;">Per-Game Score Awards (Game #{{ $game->game_number }})</h4>
-                    <div style="overflow-x: auto; margin-bottom: 1.25rem;">
-                        <table style="width: 100%; border-collapse: collapse; text-align: left;">
-                            <thead>
-                                <tr style="border-bottom: 1.5px solid var(--uc-border);">
-                                    <th style="padding: 0.5rem;">Player</th>
-                                    <th style="padding: 0.5rem;">Base Role</th>
-                                    <th style="padding: 0.5rem;">Base Points</th>
-                                    <th style="padding: 0.5rem;">Joy Fool Bonus</th>
-                                    <th style="padding: 0.5rem;">Total</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($hostScoring['game_awards'] as $aw)
-                                    <tr style="border-bottom: 1px solid var(--uc-border);">
-                                        <td style="padding: 0.5rem;"><strong>{{ $aw['nickname'] }}</strong></td>
-                                        <td style="padding: 0.5rem;">{{ $aw['award_classification'] ?? $aw['base_role'] }}</td>
-                                        <td style="padding: 0.5rem;">+{{ $aw['base_points'] }}</td>
-                                        <td style="padding: 0.5rem;">+{{ $aw['joy_fool_bonus'] }}</td>
-                                        <td style="padding: 0.5rem;"><strong>+{{ $aw['total_points'] }}</strong></td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                @endif
+                <div class="uc-score-split">
+                    @if (!empty($hostScoring['game_awards']))
+                        <div class="uc-score-card--pergame">
+                            <div class="uc-score-card-head">
+                                <h4>Per-Game Score Awards (Game #{{ $game->game_number }})</h4>
+                                <span class="uc-badge uc-badge--slate">This Match Only</span>
+                            </div>
+                            <div style="overflow-x: auto;">
+                                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                                    <thead>
+                                        <tr style="border-bottom: 1.5px solid var(--uc-border);">
+                                            <th style="padding: 0.5rem;">Player</th>
+                                            <th style="padding: 0.5rem;">Base Role</th>
+                                            <th style="padding: 0.5rem;">Base Points</th>
+                                            <th style="padding: 0.5rem;">Joy Fool Bonus</th>
+                                            <th style="padding: 0.5rem;">Match Points</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach ($hostScoring['game_awards'] as $aw)
+                                            <tr style="border-bottom: 1px solid var(--uc-border);">
+                                                <td style="padding: 0.5rem;"><strong>{{ $aw['nickname'] }}</strong></td>
+                                                <td style="padding: 0.5rem;">{{ $aw['award_classification'] ?? $aw['base_role'] }}</td>
+                                                <td style="padding: 0.5rem;">+{{ $aw['base_points'] }}</td>
+                                                <td style="padding: 0.5rem;">+{{ $aw['joy_fool_bonus'] }}</td>
+                                                <td style="padding: 0.5rem;"><strong>+{{ $aw['total_points'] }}</strong></td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    @endif
 
-                @if (!empty($hostScoring['leaderboard']))
-                    <h4 class="uc-section-title" style="font-size: 1rem; margin-bottom: 0.5rem;">Cumulative Room Leaderboard</h4>
-                    <div style="overflow-x: auto;">
-                        <table style="width: 100%; border-collapse: collapse; text-align: left;">
-                            <thead>
-                                <tr style="border-bottom: 1.5px solid var(--uc-border);">
-                                    <th style="padding: 0.5rem;">Rank</th>
-                                    <th style="padding: 0.5rem;">Player</th>
-                                    <th style="padding: 0.5rem;">Status</th>
-                                    <th style="padding: 0.5rem;">Total Score</th>
-                                    <th style="padding: 0.5rem;">Played</th>
-                                    <th style="padding: 0.5rem;">Won</th>
-                                    <th style="padding: 0.5rem;">Joy Fool</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($hostScoring['leaderboard'] as $lb)
-                                    <tr style="border-bottom: 1px solid var(--uc-border);">
-                                        <td style="padding: 0.5rem;">#{{ $lb['rank'] }}</td>
-                                        <td style="padding: 0.5rem;"><strong>{{ $lb['nickname'] }}</strong></td>
-                                        <td style="padding: 0.5rem;">{{ ucfirst($lb['participation_status']) }}</td>
-                                        <td style="padding: 0.5rem;"><strong>{{ $lb['total_score'] }}</strong></td>
-                                        <td style="padding: 0.5rem;">{{ $lb['games_played'] }}</td>
-                                        <td style="padding: 0.5rem;">{{ $lb['games_won'] }}</td>
-                                        <td style="padding: 0.5rem;">+{{ $lb['joy_fool_bonus_total'] }}</td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                @endif
+                    @if (!empty($hostScoring['leaderboard']))
+                        <div class="uc-score-card--cumulative">
+                            <div class="uc-score-card-head">
+                                <h4>Cumulative Room Leaderboard</h4>
+                                <span class="uc-badge uc-badge--teal">Overall Standings</span>
+                            </div>
+                            <div style="overflow-x: auto;">
+                                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                                    <thead>
+                                        <tr style="border-bottom: 1.5px solid var(--uc-teal-border);">
+                                            <th style="padding: 0.55rem 0.5rem;">Rank</th>
+                                            <th style="padding: 0.55rem 0.5rem;">Player</th>
+                                            <th style="padding: 0.55rem 0.5rem;">Status</th>
+                                            <th style="padding: 0.55rem 0.5rem;">Total Score</th>
+                                            <th style="padding: 0.55rem 0.5rem;">Played</th>
+                                            <th style="padding: 0.55rem 0.5rem;">Won</th>
+                                            <th style="padding: 0.55rem 0.5rem;">Joy Fool</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach ($hostScoring['leaderboard'] as $lb)
+                                            <tr style="border-bottom: 1px solid rgba(57, 124, 120, 0.16);">
+                                                <td style="padding: 0.55rem 0.5rem;">
+                                                    <span class="uc-rank-pill {{ (int) $lb['rank'] === 1 ? 'is-top1' : '' }}">#{{ $lb['rank'] }}</span>
+                                                </td>
+                                                <td style="padding: 0.55rem 0.5rem;"><strong>{{ $lb['nickname'] }}</strong></td>
+                                                <td style="padding: 0.55rem 0.5rem;">{{ ucfirst($lb['participation_status']) }}</td>
+                                                <td style="padding: 0.55rem 0.5rem;"><span class="uc-score-total-pill">{{ $lb['total_score'] }}</span></td>
+                                                <td style="padding: 0.55rem 0.5rem;">{{ $lb['games_played'] }}</td>
+                                                <td style="padding: 0.55rem 0.5rem;">{{ $lb['games_won'] }}</td>
+                                                <td style="padding: 0.55rem 0.5rem;">+{{ $lb['joy_fool_bonus_total'] }}</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    @endif
+                </div>
             </section>
         @endif
 

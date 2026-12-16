@@ -138,9 +138,16 @@
             </div>
             <div id="uc-scoring-notice" hidden style="margin-bottom: 0.85rem; padding: 0.75rem 1rem; border-radius: 10px; background: var(--uc-amber-soft, #fef3c7); border: 1px solid var(--uc-amber-border, #f59e0b); color: var(--uc-navy-midnight); font-size: 0.9rem;"></div>
             <div id="uc-my-award-summary" style="margin-bottom: 1rem;"></div>
-            <div id="uc-game-awards-list" style="margin-bottom: 1rem;"></div>
-            <h3 class="uc-section-title" style="font-size: 1rem; margin-bottom: 0.5rem;">Room Leaderboard</h3>
-            <div id="uc-room-leaderboard-list" style="overflow-x: auto;"></div>
+            <div class="uc-score-split">
+                <div id="uc-game-awards-list"></div>
+                <div class="uc-score-card--cumulative">
+                    <div class="uc-score-card-head">
+                        <h4>Cumulative Room Leaderboard</h4>
+                        <span class="uc-badge uc-badge--teal">Overall Standings</span>
+                    </div>
+                    <div id="uc-room-leaderboard-list" style="overflow-x: auto;"></div>
+                </div>
+            </div>
         </section>
 
         {{-- Public Elimination & Role Reveal Panel --}}
@@ -387,28 +394,36 @@ document.addEventListener('DOMContentLoaded', function () {
         const awards = Array.isArray(scoring.game_awards) ? scoring.game_awards : [];
         if (awards.length > 0) {
             awardsEl.innerHTML = `
-                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
-                    <thead>
-                        <tr style="border-bottom: 1.5px solid var(--uc-border);">
-                            <th style="padding: 0.45rem;">Player</th>
-                            <th style="padding: 0.45rem;">Role</th>
-                            <th style="padding: 0.45rem;">Base</th>
-                            <th style="padding: 0.45rem;">Joy Fool</th>
-                            <th style="padding: 0.45rem;">Total</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${awards.map(a => `
-                            <tr style="border-bottom: 1px solid var(--uc-border);">
-                                <td style="padding: 0.45rem;"><strong>${a.nickname}</strong></td>
-                                <td style="padding: 0.45rem;">${a.award_classification || a.base_role || '-'}</td>
-                                <td style="padding: 0.45rem;">+${a.base_points}</td>
-                                <td style="padding: 0.45rem;">+${a.joy_fool_bonus}</td>
-                                <td style="padding: 0.45rem;"><strong>+${a.total_points}</strong></td>
-                            </tr>
-                        `).join('')}
-                    </tbody>
-                </table>
+                <div class="uc-score-card--pergame">
+                    <div class="uc-score-card-head">
+                        <h4>Per-Game Score Awards</h4>
+                        <span class="uc-badge uc-badge--slate">This Match Only</span>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+                            <thead>
+                                <tr style="border-bottom: 1.5px solid var(--uc-border);">
+                                    <th style="padding: 0.45rem;">Player</th>
+                                    <th style="padding: 0.45rem;">Role</th>
+                                    <th style="padding: 0.45rem;">Base</th>
+                                    <th style="padding: 0.45rem;">Joy Fool</th>
+                                    <th style="padding: 0.45rem;">Match Points</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${awards.map(a => `
+                                    <tr style="border-bottom: 1px solid var(--uc-border);">
+                                        <td style="padding: 0.45rem;"><strong>${a.nickname}</strong></td>
+                                        <td style="padding: 0.45rem;">${a.award_classification || a.base_role || '-'}</td>
+                                        <td style="padding: 0.45rem;">+${a.base_points}</td>
+                                        <td style="padding: 0.45rem;">+${a.joy_fool_bonus}</td>
+                                        <td style="padding: 0.45rem;"><strong>+${a.total_points}</strong></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             `;
         } else {
             awardsEl.innerHTML = '';
@@ -419,7 +434,7 @@ document.addEventListener('DOMContentLoaded', function () {
             lbEl.innerHTML = `
                 <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
                     <thead>
-                        <tr style="border-bottom: 1.5px solid var(--uc-border);">
+                        <tr style="border-bottom: 1.5px solid var(--uc-teal-border);">
                             <th style="padding: 0.45rem;">Rank</th>
                             <th style="padding: 0.45rem;">Player</th>
                             <th style="padding: 0.45rem;">Total Score</th>
@@ -429,10 +444,10 @@ document.addEventListener('DOMContentLoaded', function () {
                     </thead>
                     <tbody>
                         ${lb.map(r => `
-                            <tr style="border-bottom: 1px solid var(--uc-border);">
-                                <td style="padding: 0.45rem;">#${r.rank}</td>
+                            <tr style="border-bottom: 1px solid rgba(57, 124, 120, 0.16);">
+                                <td style="padding: 0.45rem;"><span class="uc-rank-pill ${Number(r.rank) === 1 ? 'is-top1' : ''}">#${r.rank}</span></td>
                                 <td style="padding: 0.45rem;"><strong>${r.nickname}</strong></td>
-                                <td style="padding: 0.45rem;"><strong>${r.total_score}</strong></td>
+                                <td style="padding: 0.45rem;"><span class="uc-score-total-pill">${r.total_score}</span></td>
                                 <td style="padding: 0.45rem;">${r.games_played}</td>
                                 <td style="padding: 0.45rem;">${r.games_won}</td>
                             </tr>

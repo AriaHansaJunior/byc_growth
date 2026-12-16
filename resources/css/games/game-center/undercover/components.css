@@ -738,3 +738,95 @@
     justify-content: space-between;
     gap: 0.45rem;
 }
+
+/* Scoreboard Separation: Per-Game (Secondary) vs Cumulative Leaderboard (Highlighted) */
+.uc-score-split {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+}
+
+.uc-score-card--pergame {
+    padding: 1rem 1.1rem;
+    border-radius: var(--uc-radius-md);
+    background: #F8F9FA;
+    border: 1px solid var(--uc-border);
+    color: var(--uc-text-secondary);
+}
+
+.uc-score-card--pergame .uc-score-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+}
+
+.uc-score-card--pergame h4 {
+    margin: 0;
+    font-family: var(--uc-font-display);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--uc-slate);
+}
+
+.uc-score-card--cumulative {
+    padding: 1.15rem 1.2rem;
+    border-radius: var(--uc-radius-lg);
+    background: linear-gradient(155deg, #FFFFFF 0%, #F2F9F8 100%);
+    border: 2px solid var(--uc-teal-border);
+    box-shadow: 0 10px 26px rgba(57, 124, 120, 0.12);
+}
+
+.uc-score-card--cumulative .uc-score-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--uc-teal-border);
+}
+
+.uc-score-card--cumulative h4 {
+    margin: 0;
+    font-family: var(--uc-font-display);
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--uc-navy-midnight);
+}
+
+.uc-score-total-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    background: var(--uc-teal);
+    color: #FFFFFF;
+    font-family: var(--uc-font-display);
+    font-size: 0.85rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.uc-rank-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    padding: 0.18rem 0.5rem;
+    border-radius: 8px;
+    background: #EFF1F4;
+    color: var(--uc-navy-midnight);
+    font-family: var(--uc-font-display);
+    font-size: 0.8rem;
+    font-weight: 800;
+}
+
+.uc-rank-pill.is-top1 {
+    background: linear-gradient(135deg, #F3D79E 0%, #D7AD66 100%);
+    color: #162238;
+    box-shadow: 0 2px 8px rgba(215, 173, 102, 0.35);
+}
