@@ -407,6 +407,7 @@ function initAdminLobby() {
     const modSkipBtn = document.getElementById('btn-ww-mod-skip');
     const modProceedBtn = document.getElementById('btn-ww-mod-proceed-voting');
     const modTimeline = document.getElementById('ww-mod-timeline');
+    const toggleAllRolesBtn = document.getElementById('btn-ww-toggle-all-roles');
     const skipModal = document.getElementById('ww-skip-confirm-modal');
     const skipCancelBtn = document.getElementById('btn-ww-skip-cancel');
     const skipConfirmBtn = document.getElementById('btn-ww-skip-confirm');
@@ -446,11 +447,109 @@ function initAdminLobby() {
     let pendingKickId = null;
     let inFlight = false;
     let pollTimer = null;
+    let latestSnapshot = null;
+    const revealedParticipantIds = new Set();
+
+    function getRevealableIds(participants) {
+        return (participants || [])
+            .filter((row) => Boolean(row.assigned_role || row.role_name || row.original_faction))
+            .map((row) => String(row.id));
+    }
+
+    function updateToggleAllRolesButton(participants) {
+        if (!toggleAllRolesBtn) {
+            return;
+        }
+        const revealableIds = getRevealableIds(participants);
+        if (revealableIds.length === 0) {
+            toggleAllRolesBtn.hidden = true;
+            return;
+        }
+        toggleAllRolesBtn.hidden = false;
+        const allRevealed = revealableIds.every((id) => revealedParticipantIds.has(id));
+        toggleAllRolesBtn.textContent = allRevealed ? 'Hide All Faction & Role' : 'Show All Faction & Role';
+        toggleAllRolesBtn.classList.toggle('is-active', allRevealed);
+    }
+
+    function renderParticipantsRows(room, participants) {
+        updateToggleAllRolesButton(participants);
+
+        if (participants.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="9" class="ww-empty-row">No participants have joined yet. Share code ${escapeHtml(room.room_code)} to invite players.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = participants
+            .map((row) => {
+                const rowId = String(row.id);
+                const isConnected = row.connection_status === 'connected';
+                const isSpectator = row.participant_type === 'spectator';
+                const isEliminated = row.participation_status === 'eliminated';
+                const hasSecret = Boolean(row.assigned_role || row.role_name || row.original_faction);
+                const isRevealed = hasSecret && revealedParticipantIds.has(rowId);
+
+                const roleHtml = !hasSecret
+                    ? '&mdash;'
+                    : isRevealed
+                        ? (row.role_name ? escapeHtml(row.role_name) : '&mdash;')
+                        : '<span class="ww-secret-pill">Hidden</span>';
+
+                const factionHtml = !hasSecret || !row.original_faction
+                    ? '&mdash;'
+                    : isRevealed
+                        ? `<span class="ww-faction-pill ${row.original_faction === 'Evil' ? 'is-evil' : 'is-good'}">${escapeHtml(row.original_faction)}</span>`
+                        : '<span class="ww-secret-pill">Hidden</span>';
+
+                const confirmHtml = row.assigned_role
+                    ? `<span class="ww-conn-pill ${row.role_confirmed ? 'is-connected' : 'is-connecting'}">${row.role_confirmed ? 'Confirmed' : 'Waiting'}</span>`
+                    : '&mdash;';
+
+                const toggleBtnHtml = hasSecret
+                    ? `<button type="button" class="ww-reveal-btn ${isRevealed ? 'is-revealed' : ''}" data-toggle-player-secret="${escapeHtml(rowId)}">${isRevealed ? 'Hide' : 'Show'}</button>`
+                    : '';
+
+                const kickOrElimHtml = isEliminated
+                    ? '<span class="ww-field-help">Eliminated</span>'
+                    : `<button type="button" class="ww-kick-btn" data-kick-participant="${escapeHtml(row.id)}" data-kick-nickname="${escapeHtml(row.nickname)}">Kick</button>`;
+
+                return `
+                <tr>
+                    <td data-label="#">${escapeHtml(row.number)}</td>
+                    <td data-label="Nickname">
+                        <strong>${escapeHtml(row.nickname)}</strong>
+                        ${row.is_bot ? '<span class="ww-mini-tag" style="background: rgba(56, 189, 248, 0.16); color: #0369a1; border: 1px solid rgba(56, 189, 248, 0.4);">BOT</span>' : ''}
+                        ${isEliminated ? '<span class="ww-mini-tag is-eliminated">Eliminated</span>' : ''}
+                    </td>
+                    <td data-label="Connection">
+                        <span class="ww-conn-pill ${isConnected ? 'is-connected' : 'is-disconnected'}">
+                            ${isConnected ? 'Connected' : 'Disconnected'}
+                        </span>
+                    </td>
+                    <td data-label="Joined">${escapeHtml(row.joined_display)}</td>
+                    <td data-label="Type">
+                        <span class="ww-type-pill ${isSpectator ? 'is-spectator' : 'is-player'}">
+                            ${isSpectator ? 'Spectator' : 'Player'}
+                        </span>
+                    </td>
+                    <td data-label="Role">${roleHtml}</td>
+                    <td data-label="Faction">${factionHtml}</td>
+                    <td data-label="Confirmation">${confirmHtml}</td>
+                    <td data-label="Action">
+                        <div class="ww-row-actions">
+                            ${toggleBtnHtml}
+                            ${kickOrElimHtml}
+                        </div>
+                    </td>
+                </tr>`;
+            })
+            .join('');
+    }
 
     function renderSnapshot(snapshot) {
         if (!snapshot || !snapshot.room) {
             return;
         }
+        latestSnapshot = snapshot;
         const room = snapshot.room;
         const participants = snapshot.participants || [];
         const notices = snapshot.notices || [];
@@ -557,55 +656,7 @@ function initAdminLobby() {
                 .join('');
         }
 
-        if (participants.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="9" class="ww-empty-row">No participants have joined yet. Share code ${escapeHtml(room.room_code)} to invite players.</td></tr>`;
-            return;
-        }
-
-        tbody.innerHTML = participants
-            .map((row) => {
-                const isConnected = row.connection_status === 'connected';
-                const isSpectator = row.participant_type === 'spectator';
-                const isEliminated = row.participation_status === 'eliminated';
-                const factionHtml = row.original_faction
-                    ? `<span class="ww-faction-pill ${row.original_faction === 'Evil' ? 'is-evil' : 'is-good'}">${escapeHtml(row.original_faction)}</span>`
-                    : '&mdash;';
-                const confirmHtml = row.assigned_role
-                    ? `<span class="ww-conn-pill ${row.role_confirmed ? 'is-connected' : 'is-connecting'}">${row.role_confirmed ? 'Confirmed' : 'Waiting'}</span>`
-                    : '&mdash;';
-
-                return `
-                <tr>
-                    <td data-label="#">${escapeHtml(row.number)}</td>
-                    <td data-label="Nickname">
-                        <strong>${escapeHtml(row.nickname)}</strong>
-                        ${row.is_bot ? '<span class="ww-mini-tag" style="background: rgba(56, 189, 248, 0.16); color: #0369a1; border: 1px solid rgba(56, 189, 248, 0.4);">BOT</span>' : ''}
-                        ${isEliminated ? '<span class="ww-mini-tag is-eliminated">Eliminated</span>' : ''}
-                    </td>
-                    <td data-label="Connection">
-                        <span class="ww-conn-pill ${isConnected ? 'is-connected' : 'is-disconnected'}">
-                            ${isConnected ? 'Connected' : 'Disconnected'}
-                        </span>
-                    </td>
-                    <td data-label="Joined">${escapeHtml(row.joined_display)}</td>
-                    <td data-label="Type">
-                        <span class="ww-type-pill ${isSpectator ? 'is-spectator' : 'is-player'}">
-                            ${isSpectator ? 'Spectator' : 'Player'}
-                        </span>
-                    </td>
-                    <td data-label="Role">${row.role_name ? escapeHtml(row.role_name) : '&mdash;'}</td>
-                    <td data-label="Faction">${factionHtml}</td>
-                    <td data-label="Confirmation">${confirmHtml}</td>
-                    <td data-label="Action">
-                        ${
-                            isEliminated
-                                ? '<span class="ww-field-help">Eliminated</span>'
-                                : `<button type="button" class="ww-kick-btn" data-kick-participant="${escapeHtml(row.id)}" data-kick-nickname="${escapeHtml(row.nickname)}">Kick</button>`
-                        }
-                    </td>
-                </tr>`;
-            })
-            .join('');
+        renderParticipantsRows(room, participants);
     }
 
     async function pollLobby() {
@@ -630,7 +681,44 @@ function initAdminLobby() {
         }
     }
 
-    tbody.addEventListener('click', (e) => {
+    if (toggleAllRolesBtn) {
+        toggleAllRolesBtn.addEventListener('click', async () => {
+            if (!latestSnapshot || !latestSnapshot.room) {
+                await pollLobby();
+                if (!latestSnapshot || !latestSnapshot.room) {
+                    return;
+                }
+            }
+            const revealableIds = getRevealableIds(latestSnapshot.participants || []);
+            const allRevealed = revealableIds.length > 0 && revealableIds.every((id) => revealedParticipantIds.has(id));
+            if (allRevealed) {
+                revealedParticipantIds.clear();
+            } else {
+                revealableIds.forEach((id) => revealedParticipantIds.add(id));
+            }
+            renderParticipantsRows(latestSnapshot.room, latestSnapshot.participants || []);
+        });
+    }
+
+    tbody.addEventListener('click', async (e) => {
+        const toggleBtn = e.target.closest('[data-toggle-player-secret]');
+        if (toggleBtn) {
+            const pid = String(toggleBtn.getAttribute('data-toggle-player-secret') || '');
+            if (pid) {
+                if (revealedParticipantIds.has(pid)) {
+                    revealedParticipantIds.delete(pid);
+                } else {
+                    revealedParticipantIds.add(pid);
+                }
+                if (latestSnapshot && latestSnapshot.room) {
+                    renderParticipantsRows(latestSnapshot.room, latestSnapshot.participants || []);
+                } else {
+                    await pollLobby();
+                }
+            }
+            return;
+        }
+
         const btn = e.target.closest('[data-kick-participant]');
         if (!btn) {
             return;

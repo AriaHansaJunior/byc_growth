@@ -294,6 +294,84 @@
   background: #fbe0de;
 }
 
+.ww-roster-head {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ww-roster-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ww-roster-toggle-all-btn {
+  padding: 8px 14px;
+  min-height: 36px;
+  border-radius: 10px;
+  border: 1px solid #b8c9a9;
+  background: #f3f7ec;
+  color: #213b1b;
+  font: 700 12.5px/1.1 "Manrope", sans-serif;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.ww-roster-toggle-all-btn:hover {
+  background: #e5efd6;
+  border-color: #8fb168;
+}
+
+.ww-roster-toggle-all-btn.is-active {
+  background: #213b1b;
+  border-color: #213b1b;
+  color: #faf8f1;
+}
+
+.ww-secret-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eef1ea;
+  border: 1px dashed #b9c3b1;
+  color: #5b6b57;
+  font: 700 11px/1.2 "Manrope", sans-serif;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.ww-row-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ww-reveal-btn {
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid #b4c89e;
+  background: #eef5e4;
+  color: #23421b;
+  font: 700 12px/1 "Manrope", sans-serif;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.ww-reveal-btn:hover {
+  background: #dfeccf;
+}
+
+.ww-reveal-btn.is-revealed {
+  background: #23421b;
+  border-color: #23421b;
+  color: #faf8f1;
+}
+
 .ww-modal-backdrop {
   position: fixed;
   inset: 0;

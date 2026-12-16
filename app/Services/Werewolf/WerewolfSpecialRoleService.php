@@ -892,7 +892,7 @@ class WerewolfSpecialRoleService
             'target_id' => (int) $target->id,
             'target_nickname' => $target->nickname,
             'is_seer' => $isSeer,
-            'label' => $isSeer ? "{$target->nickname} IS the Seer." : "{$target->nickname} is NOT the Seer.",
+            'label' => $isSeer ? 'IS the Seer.' : 'is NOT the Seer.',
         ];
         $lockedRoom->state_data = $stateData;
         $lockedRoom->save();

@@ -161,9 +161,12 @@ export function showScreenCrack(game = 'werewolf', title = 'Defeat', subtitle = 
     document.body.appendChild(overlay);
 }
 
-export function showEliminationBanner({ game = 'werewolf', kind = 'werewolf_kill', badge = '', headline = '', caption = '' }) {
+export function showEliminationBanner({ game = 'werewolf', kind = 'werewolf_kill', badge = '', headline = '', caption = '', onClose = null }) {
     const existing = document.querySelector('.byc-fx-elim-backdrop');
-    if (existing) existing.remove();
+    if (existing) {
+        if (typeof existing._bycCleanup === 'function') existing._bycCleanup();
+        existing.remove();
+    }
 
     let cardClass = 'byc-fx-elim-card--werewolf-kill';
     let visualHtml = '';
@@ -209,13 +212,24 @@ export function showEliminationBanner({ game = 'werewolf', kind = 'werewolf_kill
         </div>
     `;
 
+    let closed = false;
     const autoTimer = setTimeout(() => {
-        if (backdrop.parentNode) backdrop.remove();
+        close();
     }, 10000);
 
     const close = () => {
+        if (closed) return;
+        closed = true;
         clearTimeout(autoTimer);
-        backdrop.remove();
+        if (backdrop.parentNode) backdrop.remove();
+        if (typeof onClose === 'function') {
+            onClose();
+        }
+    };
+
+    backdrop._bycCleanup = () => {
+        closed = true;
+        clearTimeout(autoTimer);
     };
 
     backdrop.addEventListener('click', (e) => {
@@ -662,6 +676,7 @@ export function showFullScreenRoleEffect({
     caption = '',
     buttonLabel = 'Continue',
     duration = 10500,
+    onClose = null,
 } = {}) {
     const existing = document.querySelector('.byc-fx-stage');
     if (existing) {
@@ -701,11 +716,15 @@ export function showFullScreenRoleEffect({
         overlay.classList.add('is-closing');
         setTimeout(() => {
             if (overlay.parentNode) overlay.remove();
+            if (typeof onClose === 'function') {
+                onClose();
+            }
         }, 220);
     };
 
     const autoTimer = setTimeout(close, duration);
     overlay._bycCleanup = () => {
+        closed = true;
         clearTimeout(autoTimer);
         stopParticles();
     };

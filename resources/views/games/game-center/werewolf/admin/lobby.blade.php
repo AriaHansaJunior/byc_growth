@@ -128,14 +128,27 @@
 
     {{-- Participant Roster --}}
     <section class="ww-config-panel" style="margin-bottom: 18px;">
-        <div class="ww-config-panel-head">
+        @php
+            $hasAssignedRoles = collect($participants)->contains(fn ($r) => !empty($r['assigned_role']));
+        @endphp
+        <div class="ww-config-panel-head ww-roster-head">
             <div>
                 <span class="ww-badge">Participants</span>
                 <h2>Lobby Roster</h2>
             </div>
-            <span class="ww-panel-note" id="ww-lobby-roster-count">
-                Players: {{ $roomInfo['joined_players_count'] }} / {{ $roomInfo['player_capacity'] }} &bull; Spectators: {{ $roomInfo['spectators_count'] }}
-            </span>
+            <div class="ww-roster-head-actions">
+                <span class="ww-panel-note" id="ww-lobby-roster-count">
+                    Players: {{ $roomInfo['joined_players_count'] }} / {{ $roomInfo['player_capacity'] }} &bull; Spectators: {{ $roomInfo['spectators_count'] }}
+                </span>
+                <button
+                    type="button"
+                    class="button button-secondary ww-roster-toggle-all-btn"
+                    id="btn-ww-toggle-all-roles"
+                    {{ $hasAssignedRoles ? '' : 'hidden' }}
+                >
+                    Show All Faction &amp; Role
+                </button>
+            </div>
         </div>
 
         <div class="ww-table-wrap">
@@ -178,13 +191,15 @@
                                 </span>
                             </td>
                             <td data-label="Role">
-                                {{ $row['role_name'] ?? '—' }}
+                                @if ($row['role_name'])
+                                    <span class="ww-secret-pill">Hidden</span>
+                                @else
+                                    &mdash;
+                                @endif
                             </td>
                             <td data-label="Faction">
                                 @if ($row['original_faction'])
-                                    <span class="ww-faction-pill {{ $row['original_faction'] === 'Evil' ? 'is-evil' : 'is-good' }}">
-                                        {{ $row['original_faction'] }}
-                                    </span>
+                                    <span class="ww-secret-pill">Hidden</span>
                                 @else
                                     &mdash;
                                 @endif
@@ -199,18 +214,29 @@
                                 @endif
                             </td>
                             <td data-label="Action">
-                                @if ($row['participation_status'] !== 'eliminated')
-                                    <button
-                                        type="button"
-                                        class="ww-kick-btn"
-                                        data-kick-participant="{{ $row['id'] }}"
-                                        data-kick-nickname="{{ $row['nickname'] }}"
-                                    >
-                                        Kick
-                                    </button>
-                                @else
-                                    <span class="ww-field-help">Eliminated</span>
-                                @endif
+                                <div class="ww-row-actions">
+                                    @if ($row['assigned_role'])
+                                        <button
+                                            type="button"
+                                            class="ww-reveal-btn"
+                                            data-toggle-player-secret="{{ $row['id'] }}"
+                                        >
+                                            Show
+                                        </button>
+                                    @endif
+                                    @if ($row['participation_status'] !== 'eliminated')
+                                        <button
+                                            type="button"
+                                            class="ww-kick-btn"
+                                            data-kick-participant="{{ $row['id'] }}"
+                                            data-kick-nickname="{{ $row['nickname'] }}"
+                                        >
+                                            Kick
+                                        </button>
+                                    @else
+                                        <span class="ww-field-help">Eliminated</span>
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                     @empty
