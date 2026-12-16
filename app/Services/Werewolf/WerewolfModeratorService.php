@@ -276,16 +276,18 @@ class WerewolfModeratorService
             }
         }
 
-        // Resolution-window special triggers (Witch Day-vote Death Potion & Hunter Retaliation)
+        // Resolution-window special triggers (Witch Last-Breath Death Potion & Hunter Retaliation)
         if ($participant->participant_type === WerewolfParticipant::TYPE_PLAYER) {
-            if ($room->current_phase === self::PHASE_DAY_RESOLUTION) {
-                $dayRes = $room->state_data['day_resolution'][$round] ?? [];
+            if (in_array($room->current_phase, [self::PHASE_NIGHT_RESOLUTION, self::PHASE_DAY_RESOLUTION], true)) {
+                $resKey = $room->current_phase === self::PHASE_NIGHT_RESOLUTION ? 'night_resolution' : 'day_resolution';
+                $resBlock = $room->state_data[$resKey][$round] ?? [];
+
                 if (
-                    ($dayRes['status'] ?? null) === 'awaiting_witch_death_potion'
-                    && (int) ($dayRes['pending_witch_id'] ?? 0) === (int) $participant->id
+                    ($resBlock['status'] ?? null) === 'awaiting_witch_death_potion'
+                    && (int) ($resBlock['pending_witch_id'] ?? 0) === (int) $participant->id
                 ) {
                     $isActiveForMe = true;
-                    $privatePrompt = 'You have been selected for elimination. Choose one living player for your remaining Death Potion, or skip.';
+                    $privatePrompt = 'You have been eliminated! As Witch, choose one living player for your remaining Death Potion, or skip.';
                     $actionMode = 'witch_day_poison';
                     $actionPayload = [
                         'eligible_targets' => WerewolfParticipant::where('room_id', $room->id)
@@ -298,13 +300,7 @@ class WerewolfModeratorService
                             ->values()
                             ->all(),
                     ];
-                }
-            }
-
-            if (in_array($room->current_phase, [self::PHASE_NIGHT_RESOLUTION, self::PHASE_DAY_RESOLUTION], true)) {
-                $resKey = $room->current_phase === self::PHASE_NIGHT_RESOLUTION ? 'night_resolution' : 'day_resolution';
-                $resBlock = $room->state_data[$resKey][$round] ?? [];
-                if (
+                } elseif (
                     ($resBlock['status'] ?? null) === 'awaiting_hunter'
                     && (int) ($resBlock['pending_hunter_id'] ?? 0) === (int) $participant->id
                 ) {
@@ -832,16 +828,18 @@ class WerewolfModeratorService
             }
         }
 
-        // Resolution-window special triggers (Witch Day-vote Death Potion & Hunter Retaliation)
+        // Resolution-window special triggers (Witch Last-Breath Death Potion & Hunter Retaliation)
         if ($participant->participant_type === WerewolfParticipant::TYPE_PLAYER) {
-            if ($room->current_phase === self::PHASE_DAY_RESOLUTION) {
-                $dayRes = $room->state_data['day_resolution'][$round] ?? [];
+            if (in_array($room->current_phase, [self::PHASE_NIGHT_RESOLUTION, self::PHASE_DAY_RESOLUTION], true)) {
+                $resKey = $room->current_phase === self::PHASE_NIGHT_RESOLUTION ? 'night_resolution' : 'day_resolution';
+                $resBlock = $room->state_data[$resKey][$round] ?? [];
+
                 if (
-                    ($dayRes['status'] ?? null) === 'awaiting_witch_death_potion'
-                    && (int) ($dayRes['pending_witch_id'] ?? 0) === (int) $participant->id
+                    ($resBlock['status'] ?? null) === 'awaiting_witch_death_potion'
+                    && (int) ($resBlock['pending_witch_id'] ?? 0) === (int) $participant->id
                 ) {
                     $isActiveForMe = true;
-                    $privatePrompt = 'You have been selected for elimination. Choose one living player for your remaining Death Potion, or skip.';
+                    $privatePrompt = 'You have been eliminated! As Witch, choose one living player for your remaining Death Potion, or skip.';
                     $actionMode = 'witch_day_poison';
                     $actionPayload = [
                         'eligible_targets' => WerewolfParticipant::where('room_id', $room->id)
@@ -854,13 +852,7 @@ class WerewolfModeratorService
                             ->values()
                             ->all(),
                     ];
-                }
-            }
-
-            if (in_array($room->current_phase, [self::PHASE_NIGHT_RESOLUTION, self::PHASE_DAY_RESOLUTION], true)) {
-                $resKey = $room->current_phase === self::PHASE_NIGHT_RESOLUTION ? 'night_resolution' : 'day_resolution';
-                $resBlock = $room->state_data[$resKey][$round] ?? [];
-                if (
+                } elseif (
                     ($resBlock['status'] ?? null) === 'awaiting_hunter'
                     && (int) ($resBlock['pending_hunter_id'] ?? 0) === (int) $participant->id
                 ) {
@@ -889,8 +881,8 @@ class WerewolfModeratorService
                 : 0);
 
         $pollSeconds = $room->is_paused
-            ? 6
-            : (!empty($scene['active_roles']) || $room->current_phase === self::PHASE_DAY_VOTING ? 3 : 5);
+            ? 8
+            : ($isActiveForMe || $room->current_phase === self::PHASE_DAY_VOTING ? 4 : 6);
 
         $canClaimMayor = $this->dayVotingService->canClaimMayor($room, $participant);
         $dayResults = null;

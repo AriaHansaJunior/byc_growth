@@ -45,7 +45,7 @@ class WerewolfDayVotingService
     }
 
     /**
-     * Determine authoritative vote weight for a living player (Mayor = 2 hidden, 3 claimed; others = 1).
+     * Determine authoritative vote weight for a living player (Mayor = 2 hidden, 4 claimed; others = 1).
      */
     public function getVoteWeight(WerewolfParticipant $voter): int
     {
@@ -63,7 +63,7 @@ class WerewolfDayVotingService
 
         $claimed = (bool) ($assignment->role_state['claimed'] ?? false);
 
-        return $claimed ? 3 : 2;
+        return $claimed ? 4 : 2;
     }
 
     /**
@@ -93,7 +93,7 @@ class WerewolfDayVotingService
     }
 
     /**
-     * Manually reveal Mayor identity once during Day Discussion/Voting to raise vote weight from 2 to 3.
+     * Manually reveal Mayor identity once during Day Discussion/Voting to raise vote weight from 2 to 4.
      *
      * @throws ValidationException
      */
@@ -134,7 +134,7 @@ class WerewolfDayVotingService
                 $lockedRoom->current_phase,
                 $round,
                 null,
-                3,
+                4,
                 0,
                 ['nickname' => $lockedActor->nickname]
             );
@@ -145,7 +145,8 @@ class WerewolfDayVotingService
             $stateData = $lockedRoom->state_data ?? [];
             $stateData['public_announcements'][] = [
                 'type' => 'mayor_revealed',
-                'message' => "{$lockedActor->nickname} has publicly claimed the Mayor title (3 votes)!",
+                'mayor_nickname' => $lockedActor->nickname,
+                'message' => "{$lockedActor->nickname} has publicly claimed the Mayor title (4 votes)!",
                 'round' => $round,
             ];
             $lockedRoom->state_data = $stateData;

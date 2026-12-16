@@ -197,12 +197,16 @@ export function initWerewolfPlayStage() {
         return;
     }
 
-    let currentPollMs = 4000;
+    let currentPollMs = 5000;
     let pollTimer = null;
     let heartbeatTimer = null;
     let clockTimer = null;
+    let zeroSyncTimer = null;
     let inFlightState = false;
     let inFlightHeartbeat = false;
+    let consecutivePollErrors = 0;
+    let lastSuccessfulStateAt = 0;
+    const clientJitterMs = Math.floor(Math.random() * 1800) + 250;
 
     let serverDeadlineMs = null;
     let isPaused = false;
@@ -342,11 +346,15 @@ export function initWerewolfPlayStage() {
             countdownPill.classList.toggle('is-urgent', diffSecs > 0 && diffSecs <= 10);
         }
 
-        // Trigger sync at 0s with 3-second cooldown so we NEVER spam the server every 500ms
+        // Trigger staggered sync at 0s with per-client jitter so 20+ players don't slam the server simultaneously
         const nowMs = Date.now();
-        if (diffSecs === 0 && !inFlightState && !document.hidden && nowMs - lastZeroSyncAt >= 3000) {
+        if (diffSecs === 0 && !inFlightState && !document.hidden && zeroSyncTimer === null && nowMs - lastZeroSyncAt >= 4500) {
             lastZeroSyncAt = nowMs;
-            fetchState();
+            const staggerDelay = 450 + Math.floor(Math.random() * 2200);
+            zeroSyncTimer = window.setTimeout(() => {
+                zeroSyncTimer = null;
+                fetchState();
+            }, staggerDelay);
         }
     }
 
@@ -411,8 +419,19 @@ export function initWerewolfPlayStage() {
             if (el) el.checked = true;
         });
         if (saved.witchPoisonValue) {
-            const selectEl = actionControls.querySelector('#ww-witch-poison-target');
-            if (selectEl) selectEl.value = saved.witchPoisonValue;
+            const hiddenEl = actionControls.querySelector('#ww-witch-poison-target');
+            if (hiddenEl) hiddenEl.value = saved.witchPoisonValue;
+            const dropdown = actionControls.querySelector('.ww-spooky-dropdown');
+            if (dropdown) {
+                const matchItem = dropdown.querySelector(`.ww-spooky-dropdown-item[data-value="${CSS.escape(saved.witchPoisonValue)}"]`);
+                const labelEl = dropdown.querySelector('.ww-spooky-dropdown-label');
+                dropdown.querySelectorAll('.ww-spooky-dropdown-item').forEach((btn) => btn.classList.remove('is-selected'));
+                if (matchItem && labelEl) {
+                    matchItem.classList.add('is-selected');
+                    labelEl.textContent = matchItem.dataset.label || matchItem.textContent.trim();
+                    labelEl.classList.remove('is-placeholder');
+                }
+            }
         }
         syncSelectedOptionClasses();
     }
@@ -749,9 +768,32 @@ export function initWerewolfPlayStage() {
             const poisonStatus = payload.poison_potion_used ? 'Used' : 'Available';
             const victim = payload.pending_victim;
             const poisonTargets = Array.isArray(payload.poison_targets) ? payload.poison_targets : [];
-            const poisonOptions = poisonTargets
-                .map((t) => `<option value="${t.id}">${escapeHtml(t.nickname)}</option>`)
+            const poisonItemsHtml = poisonTargets
+                .map(
+                    (t) => `
+                    <button type="button" class="ww-spooky-dropdown-item" data-value="${t.id}" data-label="${escapeHtml(t.nickname)}" role="option">
+                        <span>${escapeHtml(t.nickname)}</span>
+                    </button>`
+                )
                 .join('');
+
+            const poisonPickerHtml = !payload.poison_potion_used && poisonTargets.length > 0
+                ? `
+                    <div class="ww-spooky-dropdown" id="ww-witch-poison-dropdown">
+                        <input type="hidden" id="ww-witch-poison-target" value="">
+                        <button type="button" class="ww-spooky-dropdown-trigger" id="btn-ww-witch-dropdown" aria-haspopup="listbox" aria-expanded="false">
+                            <span class="ww-spooky-dropdown-label is-placeholder">Select target to poison</span>
+                            <svg class="ww-spooky-dropdown-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </button>
+                        <div class="ww-spooky-dropdown-menu" role="listbox" hidden>
+                            ${poisonItemsHtml}
+                        </div>
+                    </div>
+                    <button type="button" class="button button-primary ww-action-btn" id="btn-ww-witch-poison">Use Death Potion</button>
+                `
+                : '';
 
             actionControls.innerHTML = `
                 <div class="ww-alpha-victim-banner">
@@ -760,10 +802,56 @@ export function initWerewolfPlayStage() {
                 </div>
                 <div class="ww-alpha-btn-row">
                     ${victim && !payload.heal_potion_used ? '<button type="button" class="button button-primary ww-action-btn" id="btn-ww-witch-heal">Use Heal Potion</button>' : ''}
-                    ${!payload.poison_potion_used && poisonTargets.length > 0 ? `<select id="ww-witch-poison-target" class="ww-number-input" style="max-width: 220px;"><option value="">Select target to poison</option>${poisonOptions}</select><button type="button" class="button button-primary ww-action-btn" id="btn-ww-witch-poison">Use Death Potion</button>` : ''}
+                    ${poisonPickerHtml}
                     <button type="button" class="button button-secondary ww-action-btn ww-action-btn--outline" id="btn-ww-witch-skip">Skip Tonight</button>
                 </div>
             `;
+
+            const dropdown = actionControls.querySelector('#ww-witch-poison-dropdown');
+            if (dropdown) {
+                const triggerBtn = dropdown.querySelector('#btn-ww-witch-dropdown');
+                const menu = dropdown.querySelector('.ww-spooky-dropdown-menu');
+                const labelEl = dropdown.querySelector('.ww-spooky-dropdown-label');
+                const hiddenInput = dropdown.querySelector('#ww-witch-poison-target');
+
+                const closeMenu = () => {
+                    dropdown.classList.remove('is-open');
+                    if (menu) menu.hidden = true;
+                    if (triggerBtn) triggerBtn.setAttribute('aria-expanded', 'false');
+                };
+
+                if (triggerBtn && menu) {
+                    triggerBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const willOpen = menu.hidden;
+                        dropdown.classList.toggle('is-open', willOpen);
+                        menu.hidden = !willOpen;
+                        triggerBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+                    });
+
+                    menu.querySelectorAll('.ww-spooky-dropdown-item').forEach((item) => {
+                        item.addEventListener('click', () => {
+                            const val = item.getAttribute('data-value') || '';
+                            const text = item.getAttribute('data-label') || item.textContent.trim();
+                            if (hiddenInput) hiddenInput.value = val;
+                            if (labelEl) {
+                                labelEl.textContent = text;
+                                labelEl.classList.remove('is-placeholder');
+                            }
+                            menu.querySelectorAll('.ww-spooky-dropdown-item').forEach((b) => b.classList.remove('is-selected'));
+                            item.classList.add('is-selected');
+                            closeMenu();
+                        });
+                    });
+
+                    document.addEventListener('click', (e) => {
+                        if (!dropdown.contains(e.target)) {
+                            closeMenu();
+                        }
+                    });
+                }
+            }
+
             restoreSelection(previousSelection);
 
             const sendWitch = async (choice, targetId = null) => {
@@ -1043,6 +1131,29 @@ export function initWerewolfPlayStage() {
             announcementsBox.innerHTML = data.public_announcements
                 .map((a) => `<p>${escapeHtml(a.message || '')}</p>`)
                 .join('');
+
+            // Trigger Mayor Reveal 3D proclamation for ALL players (including Werewolves)
+            data.public_announcements.forEach((ann) => {
+                if (ann.type !== 'mayor_revealed') {
+                    return;
+                }
+                const rawMsg = String(ann.message || '').trim();
+                if (!rawMsg) return;
+                const fxKey = `ww_fx_mayor_${roomCodeForFx}_${ann.round || 0}_${rawMsg}`;
+                if (!markFxOnce(fxKey)) return;
+
+                const mayorName = ann.mayor_nickname || rawMsg.split(' has ')[0] || 'A player';
+                enqueueFx((done) => {
+                    showFullScreenRoleEffect({
+                        kind: 'mayor_reveal',
+                        eyebrow: `ROUND ${ann.round || 1} • MAYOR PROCLAMATION`,
+                        headline: `${mayorName} Is the Mayor!`,
+                        caption: `${mayorName} has publicly revealed themselves as Mayor. Their daytime vote now counts as 4!`,
+                        duration: 9000,
+                        onClose: done,
+                    });
+                });
+            });
 
             // Trigger personal 3D full-screen effects for affected players (held for N * 10s),
             // and 1-by-1 sequential pop-up cards (10s each or Continue) for unaffected players.
@@ -1345,14 +1456,30 @@ export function initWerewolfPlayStage() {
         }
 
         const nextPollMs = room.status === 'completed'
-            ? 4000
-            : Math.max(3, Number.parseInt(room.poll_seconds || '4', 10)) * 1000;
+            ? 8000
+            : Math.max(4, Number.parseInt(room.poll_seconds || '5', 10)) * 1000;
         if (nextPollMs !== currentPollMs) {
             currentPollMs = nextPollMs;
-            restartPollTimer();
         }
 
         updateCountdownDisplay();
+    }
+
+    function scheduleNextPoll(overrideMs = null) {
+        if (pollTimer !== null) {
+            window.clearTimeout(pollTimer);
+            pollTimer = null;
+        }
+        if (document.hidden) {
+            return;
+        }
+        const base = overrideMs !== null ? overrideMs : currentPollMs;
+        const jitter = Math.floor(Math.random() * 1400);
+        const backoff = consecutivePollErrors > 0 ? Math.min(20000, consecutivePollErrors * 4500) : 0;
+        pollTimer = window.setTimeout(() => {
+            pollTimer = null;
+            fetchState();
+        }, base + jitter + backoff);
     }
 
     async function fetchState() {
@@ -1368,22 +1495,30 @@ export function initWerewolfPlayStage() {
                 },
             });
             if (!res.ok) {
-                throw new Error('State fetch failed');
+                throw new Error(`HTTP ${res.status}`);
             }
             const data = await res.json();
             if (data.success) {
+                consecutivePollErrors = 0;
+                lastSuccessfulStateAt = Date.now();
                 applyState(data);
             }
         } catch {
+            consecutivePollErrors = Math.min(5, consecutivePollErrors + 1);
             connBadge.className = 'ww-conn-pill is-connecting';
             connBadge.textContent = 'Reconnecting...';
         } finally {
             inFlightState = false;
+            scheduleNextPoll();
         }
     }
 
     async function sendHeartbeat() {
         if (document.hidden || inFlightHeartbeat) {
+            return;
+        }
+        // Skip redundant heartbeat if play-state already refreshed our activity within the last 22 seconds
+        if (Date.now() - lastSuccessfulStateAt < 22000) {
             return;
         }
         inFlightHeartbeat = true;
@@ -1403,24 +1538,21 @@ export function initWerewolfPlayStage() {
         }
     }
 
-    function restartPollTimer() {
-        if (pollTimer !== null) {
-            window.clearInterval(pollTimer);
-        }
-        pollTimer = window.setInterval(fetchState, currentPollMs);
-    }
-
     function startTimers() {
         stopTimers();
-        restartPollTimer();
-        heartbeatTimer = window.setInterval(sendHeartbeat, heartbeatMs);
+        scheduleNextPoll(clientJitterMs);
+        heartbeatTimer = window.setInterval(sendHeartbeat, Math.max(heartbeatMs, 25000));
         clockTimer = window.setInterval(updateCountdownDisplay, 500);
     }
 
     function stopTimers() {
         if (pollTimer !== null) {
-            window.clearInterval(pollTimer);
+            window.clearTimeout(pollTimer);
             pollTimer = null;
+        }
+        if (zeroSyncTimer !== null) {
+            window.clearTimeout(zeroSyncTimer);
+            zeroSyncTimer = null;
         }
         if (heartbeatTimer !== null) {
             window.clearInterval(heartbeatTimer);
@@ -1436,7 +1568,6 @@ export function initWerewolfPlayStage() {
         if (document.hidden) {
             stopTimers();
         } else {
-            sendHeartbeat();
             fetchState();
             startTimers();
         }
@@ -1445,6 +1576,5 @@ export function initWerewolfPlayStage() {
     window.addEventListener('pagehide', stopTimers);
 
     fetchState();
-    sendHeartbeat();
     startTimers();
 }

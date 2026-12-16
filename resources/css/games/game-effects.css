@@ -632,6 +632,10 @@
   background: radial-gradient(circle at 50% 38%, rgba(159, 18, 57, 0.48) 0%, rgba(22, 6, 12, 0.93) 62%, rgba(9, 3, 6, 0.97) 100%);
 }
 
+.byc-fx-stage--mayor_reveal {
+  background: radial-gradient(circle at 50% 38%, rgba(202, 138, 4, 0.46) 0%, rgba(28, 22, 9, 0.92) 62%, rgba(11, 9, 5, 0.97) 100%);
+}
+
 .byc-fx-stage-canvas {
   position: fixed;
   inset: 0;
@@ -848,6 +852,19 @@
 .byc-fx-floor-ring--heal-2 { animation-delay: 0.75s; border-color: rgba(254, 240, 138, 0.6); }
 .byc-fx-floor-ring--alpha { border-color: rgba(239, 68, 68, 0.78); box-shadow: 0 0 30px rgba(239, 68, 68, 0.55); }
 .byc-fx-floor-ring--cupid { border-color: rgba(251, 113, 133, 0.75); box-shadow: 0 0 28px rgba(253, 224, 71, 0.4); }
+.byc-fx-floor-ring--mayor-1 { border-color: rgba(250, 204, 21, 0.8); box-shadow: 0 0 32px rgba(250, 204, 21, 0.55); }
+.byc-fx-floor-ring--mayor-2 { animation-delay: 0.75s; border-color: rgba(186, 210, 89, 0.65); }
+
+.byc-fx-mayor-crest-rig {
+  transform-style: preserve-3d;
+  animation: byc-fx-crest-pop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards, byc-fx-crest-float 2.5s ease-in-out 0.7s infinite;
+}
+
+.byc-fx-mayor-svg {
+  width: min(68vw, 250px);
+  height: auto;
+  filter: drop-shadow(0 16px 34px rgba(250, 204, 21, 0.52));
+}
 
 .byc-fx-vote-seal {
   position: relative;

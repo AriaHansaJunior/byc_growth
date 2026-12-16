@@ -333,8 +333,10 @@ function initWaitingRoom() {
         if (stopped) {
             return;
         }
-        statusTimer = window.setInterval(fetchStatus, pollMs);
-        heartbeatTimer = window.setInterval(sendHeartbeat, heartbeatMs);
+        const staggeredPollMs = Math.max(pollMs, 4000) + Math.floor(Math.random() * 1600);
+        const staggeredHeartbeatMs = Math.max(heartbeatMs, 25000) + Math.floor(Math.random() * 3000);
+        statusTimer = window.setInterval(fetchStatus, staggeredPollMs);
+        heartbeatTimer = window.setInterval(sendHeartbeat, staggeredHeartbeatMs);
     }
 
     function stopTimers() {

@@ -107,9 +107,9 @@
         {{-- Mayor Private Claim Box (Strictly hidden unless this player is unclaimed living Mayor during Day) --}}
         <div class="ww-private-turn-box ww-mayor-box" id="ww-play-mayor-box" hidden>
             <span class="ww-badge">Mayor Privilege</span>
-            <p>Your hidden vote counts as 2. Reveal your Mayor title once to permanently raise your vote weight to 3.</p>
+            <p>Your hidden vote counts as 2. Reveal your Mayor title once to permanently raise your vote weight to 4.</p>
             <button type="button" class="button button-primary ww-action-btn" id="btn-ww-mayor-claim">
-                Reveal Mayor Identity (3 Votes)
+                Reveal Mayor Identity (4 Votes)
             </button>
         </div>
 

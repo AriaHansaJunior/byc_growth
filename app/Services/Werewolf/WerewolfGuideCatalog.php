@@ -96,7 +96,7 @@ class WerewolfGuideCatalog
                     'Each Witch has 1 Heal Potion and 1 Death Potion for the entire match, permanently consumed after use.',
                     'Cannot use both potions during the same night.',
                     'May use Heal Potion to save themselves if attacked that night, but cannot revive an already eliminated player or use Death Potion on themselves.',
-                    'Death Potion bypasses Doctor protection; if voted out during the day with Death Potion unused, Witch may use it before final elimination.',
+                    'Death Potion bypasses Doctor protection; if eliminated for any reason while Death Potion remains unused, the Witch may use it before final elimination.',
                 ],
             ],
             [
@@ -144,7 +144,7 @@ class WerewolfGuideCatalog
                 'description' => 'A hidden village leader whose influence can change the result of daytime voting.',
                 'abilities' => [
                     'While hidden, their vote counts as two.',
-                    'After publicly claiming the Mayor identity, their vote counts as three.',
+                    'After publicly claiming the Mayor identity, their vote counts as four (announced to all players).',
                 ],
                 'limitations' => [
                     'The public claim is optional and can only be used once.',

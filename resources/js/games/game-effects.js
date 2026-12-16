@@ -697,6 +697,46 @@ function buildFullScreenVisual(kind) {
         `;
     }
 
+    if (kind === 'mayor_reveal') {
+        return `
+            <div class="byc-fx-3d-scene byc-fx-scene--mayor">
+                <div class="byc-fx-impact-flash byc-fx-impact-flash--amber"></div>
+                <div class="byc-fx-3d-floor-ring byc-fx-floor-ring--mayor-1"></div>
+                <div class="byc-fx-3d-floor-ring byc-fx-floor-ring--mayor-2"></div>
+                <div class="byc-fx-mayor-crest-rig">
+                    <svg class="byc-fx-mayor-svg" viewBox="0 0 260 220" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="wwMayorGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fef9c3" />
+                                <stop offset="45%" stop-color="#facc15" />
+                                <stop offset="100%" stop-color="#b45309" />
+                            </linearGradient>
+                            <filter id="wwMayorGlow" x="-30%" y="-30%" width="160%" height="160%">
+                                <feGaussianBlur stdDeviation="5" result="b" />
+                                <feMerge>
+                                    <feMergeNode in="b" />
+                                    <feMergeNode in="SourceGraphic" />
+                                </feMerge>
+                            </filter>
+                        </defs>
+                        <g filter="url(#wwMayorGlow)">
+                            <!-- Royal Seal Ribbon -->
+                            <path d="M 96 146 L 80 202 L 106 188 L 122 204 L 126 150 Z" fill="#991b1b" stroke="#fde047" stroke-width="2" />
+                            <path d="M 164 146 L 180 202 L 154 188 L 138 204 L 134 150 Z" fill="#991b1b" stroke="#fde047" stroke-width="2" />
+                            <!-- Royal Medallion -->
+                            <circle cx="130" cy="108" r="64" fill="rgba(34, 24, 10, 0.88)" stroke="url(#wwMayorGold)" stroke-width="6" />
+                            <circle cx="130" cy="108" r="52" fill="none" stroke="rgba(254, 240, 138, 0.65)" stroke-width="2" stroke-dasharray="6 5" />
+                            <!-- Crown inside medallion -->
+                            <path d="M 96 122 L 88 86 L 112 102 L 130 74 L 148 102 L 172 86 L 164 122 Z" fill="url(#wwMayorGold)" stroke="#fef9c3" stroke-width="2.5" stroke-linejoin="round" />
+                            <rect x="96" y="124" width="68" height="10" rx="4" fill="url(#wwMayorGold)" />
+                            <text x="130" y="152" text-anchor="middle" fill="#fef08a" font-family="Manrope, sans-serif" font-weight="900" font-size="14" letter-spacing="2">4 VOTES</text>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+        `;
+    }
+
     // lovers_chain (Heartbreak shatter)
     return `
         <div class="byc-fx-3d-scene byc-fx-scene--heartbreak">
@@ -735,6 +775,7 @@ function startStageParticles(canvas, kind) {
         witch_heal: { colors: ['#34d399', '#a7f3d0', '#fef08a', '#ffffff'], count: 62, mode: 'rise' },
         alpha_convert: { colors: ['#ef4444', '#facc15', '#991b1b', '#fca5a5'], count: 66, mode: 'orbit' },
         cupid_lovers: { colors: ['#fda4af', '#fb7185', '#fde047', '#ffffff'], count: 55, mode: 'rise' },
+        mayor_reveal: { colors: ['#facc15', '#fef08a', '#bad259', '#ffffff'], count: 70, mode: 'burst' },
         lovers_chain: { colors: ['#f43f5e', '#be123c', '#fda4af', '#881337'], count: 50, mode: 'burst' },
     }[kind] || { colors: ['#ef4444', '#ffffff'], count: 50, mode: 'burst' };
 

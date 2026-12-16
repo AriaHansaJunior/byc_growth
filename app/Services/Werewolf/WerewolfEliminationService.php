@@ -45,6 +45,23 @@ class WerewolfEliminationService
             return true;
         }
 
+        if (!empty($res['pending_witch_id'])) {
+            $witchDeadline = !empty($res['witch_deadline_at']) ? Carbon::parse($res['witch_deadline_at']) : null;
+            if ($witchDeadline === null || now()->lt($witchDeadline)) {
+                return false;
+            }
+
+            $handledWitchIds = array_map('intval', $res['handled_witch_ids'] ?? []);
+            $handledWitchIds[] = (int) $res['pending_witch_id'];
+            $res['handled_witch_ids'] = array_values(array_unique($handledWitchIds));
+            $res['pending_witch_id'] = null;
+            $res['witch_timed_out'] = true;
+            $res['status'] = 'witch_decision_recorded';
+            $stateData['night_resolution'][$round] = $res;
+            $lockedRoom->state_data = $stateData;
+            $lockedRoom->save();
+        }
+
         if (!empty($res['pending_hunter_id'])) {
             $deadline = !empty($res['hunter_deadline_at']) ? Carbon::parse($res['hunter_deadline_at']) : null;
             if ($deadline === null || now()->lt($deadline)) {
@@ -54,8 +71,9 @@ class WerewolfEliminationService
             $this->markHunterRetaliationTimedOut($lockedRoom, (int) $res['pending_hunter_id']);
             $res['pending_hunter_id'] = null;
             $res['hunter_timed_out'] = true;
-
-            return $this->finalizeNightResolution($lockedRoom, $round, $res, $res['eliminated_records'] ?? []);
+            $stateData['night_resolution'][$round] = $res;
+            $lockedRoom->state_data = $stateData;
+            $lockedRoom->save();
         }
 
         $pendingIds = array_map('intval', $res['pending_eliminations'] ?? []);
@@ -76,6 +94,24 @@ class WerewolfEliminationService
                 ? 'witch_poison'
                 : 'werewolf_attack';
             $this->eliminateWithLoversChain($lockedRoom, $pid, $cause, 'night_resolution', $round, $eliminatedRecords);
+        }
+
+        // Check if any newly eliminated player is a Witch with an unused Death Potion
+        $handledWitchIds = array_map('intval', $res['handled_witch_ids'] ?? []);
+        $pendingWitchId = $this->findPendingWitchId($lockedRoom, $eliminatedRecords, $handledWitchIds);
+        if ($pendingWitchId !== null) {
+            $witchDeadline = now()->addSeconds(self::SPECIAL_DEATH_TIMEOUT_SECONDS);
+            $res['status'] = 'awaiting_witch_death_potion';
+            $res['pending_witch_id'] = $pendingWitchId;
+            $res['witch_deadline_at'] = $witchDeadline->toIso8601String();
+            $res['eliminated_records'] = $eliminatedRecords;
+            $stateData['night_resolution'][$round] = $res;
+            $lockedRoom->state_data = $stateData;
+            $lockedRoom->phase_deadline_at = $witchDeadline;
+            $lockedRoom->state_version = ((int) $lockedRoom->state_version) + 1;
+            $lockedRoom->save();
+
+            return false;
         }
 
         // Check if any newly eliminated player is an eligible Hunter who has not retaliated yet
@@ -248,7 +284,7 @@ class WerewolfEliminationService
     }
 
     /**
-     * Submit Witch's Day-vote Death Potion (or skip) while awaiting elimination.
+     * Submit Witch's last-breath Death Potion (or skip) upon elimination during Night or Day resolution.
      *
      * @throws ValidationException
      */
@@ -268,23 +304,34 @@ class WerewolfEliminationService
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            $round = max(1, (int) $lockedRoom->current_round);
-            $stateData = $lockedRoom->state_data ?? [];
-            $res = $stateData['day_resolution'][$round] ?? [];
-
+            $phase = $lockedRoom->current_phase;
             if (
                 $lockedRoom->status !== WerewolfRoom::STATUS_ACTIVE
-                || $lockedRoom->current_phase !== WerewolfModeratorService::PHASE_DAY_RESOLUTION
-                || ($res['status'] ?? null) !== 'awaiting_witch_death_potion'
+                || !in_array($phase, [WerewolfModeratorService::PHASE_NIGHT_RESOLUTION, WerewolfModeratorService::PHASE_DAY_RESOLUTION], true)
+            ) {
+                throw ValidationException::withMessages(['witch' => ['Witch last-breath potion window is not active right now.']]);
+            }
+
+            $round = max(1, (int) $lockedRoom->current_round);
+            $resKey = $phase === WerewolfModeratorService::PHASE_NIGHT_RESOLUTION ? 'night_resolution' : 'day_resolution';
+            $stateData = $lockedRoom->state_data ?? [];
+            $res = $stateData[$resKey][$round] ?? [];
+
+            if (
+                ($res['status'] ?? null) !== 'awaiting_witch_death_potion'
                 || (int) ($res['pending_witch_id'] ?? 0) !== (int) $lockedWitch->id
             ) {
-                throw ValidationException::withMessages(['witch' => ['Witch Day-vote potion window is not active for you.']]);
+                throw ValidationException::withMessages(['witch' => ['Witch last-breath potion window is not active for you.']]);
             }
 
             $witchState = $this->specialRoleService->getWitchEliminationPotionState($lockedWitch);
             if (!$witchState['can_use_death_potion']) {
                 throw ValidationException::withMessages(['witch' => ['Death Potion is not available.']]);
             }
+
+            $handledWitchIds = array_map('intval', $res['handled_witch_ids'] ?? []);
+            $handledWitchIds[] = (int) $lockedWitch->id;
+            $res['handled_witch_ids'] = array_values(array_unique($handledWitchIds));
 
             if ($skip) {
                 $res['witch_day_decision'] = 'skipped';
@@ -320,7 +367,7 @@ class WerewolfEliminationService
                     $lockedRoom,
                     $lockedWitch,
                     self::ACTION_WITCH_DAY_POISON,
-                    WerewolfModeratorService::PHASE_DAY_RESOLUTION,
+                    $phase,
                     $round,
                     $target
                 );
@@ -328,17 +375,27 @@ class WerewolfEliminationService
                 $action->result = 'poisoned';
                 $action->save();
 
+                if ($resKey === 'night_resolution') {
+                    $eliminatedRecords = $res['eliminated_records'] ?? [];
+                    $this->eliminateWithLoversChain($lockedRoom, (int) $target->id, 'witch_poison', $phase, $round, $eliminatedRecords);
+                    $res['eliminated_records'] = $eliminatedRecords;
+                } else {
+                    $res['witch_day_poison_target_id'] = (int) $target->id;
+                }
+
                 $res['witch_day_decision'] = 'poisoned';
-                $res['witch_day_poison_target_id'] = (int) $target->id;
                 $res['pending_witch_id'] = null;
             }
 
             $res['status'] = 'witch_decision_recorded';
-            $stateData['day_resolution'][$round] = $res;
+            $stateData[$resKey][$round] = $res;
             $lockedRoom->state_data = $stateData;
             $lockedRoom->save();
 
-            $completed = $this->handleDayResolutionGate($lockedRoom, 'action_completed');
+            $completed = $resKey === 'night_resolution'
+                ? $this->handleNightResolutionGate($lockedRoom, 'action_completed')
+                : $this->handleDayResolutionGate($lockedRoom, 'action_completed');
+
             if ($completed) {
                 return $moderatorService->advanceToNextPhase($lockedRoom, 'action_completed');
             }
@@ -550,6 +607,26 @@ class WerewolfEliminationService
 
             $this->eliminateWithLoversChain($lockedRoom, $partnerId, 'lovers_chain', $phase, $round, $eliminatedRecords);
         }
+    }
+
+    private function findPendingWitchId(WerewolfRoom $lockedRoom, array $eliminatedRecords, array $handledWitchIds = []): ?int
+    {
+        foreach ($eliminatedRecords as $rec) {
+            $pid = (int) ($rec['participant_id'] ?? 0);
+            if ($pid <= 0 || in_array($pid, $handledWitchIds, true)) {
+                continue;
+            }
+            $participant = WerewolfParticipant::find($pid);
+            if ($participant === null) {
+                continue;
+            }
+            $witchState = $this->specialRoleService->getWitchEliminationPotionState($participant);
+            if ($witchState['can_use_death_potion']) {
+                return $pid;
+            }
+        }
+
+        return null;
     }
 
     private function findPendingHunterId(WerewolfRoom $lockedRoom, array $eliminatedRecords): ?int
