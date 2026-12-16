@@ -102,8 +102,12 @@ class WerewolfSpecialRoleService
                 throw ValidationException::withMessages(['actor' => ['Only Cupid may create a Lovers pair.']]);
             }
 
-            if (WerewolfLover::where('room_id', $lockedRoom->id)->exists()) {
-                throw ValidationException::withMessages(['lovers' => ['A Lovers pair has already been created for this room.']]);
+            if (
+                WerewolfLover::where('room_id', $lockedRoom->id)
+                    ->where('cupid_participant_id', $lockedActor->id)
+                    ->exists()
+            ) {
+                throw ValidationException::withMessages(['lovers' => ['You have already created a Lovers pair for this room.']]);
             }
 
             if ($firstLoverId === $lockedActor->id || $secondLoverId === $lockedActor->id) {
@@ -112,6 +116,17 @@ class WerewolfSpecialRoleService
 
             if ($firstLoverId === $secondLoverId) {
                 throw ValidationException::withMessages(['targets' => ['Cupid must select two different players.']]);
+            }
+
+            $alreadyPairedIds = WerewolfLover::where('room_id', $lockedRoom->id)
+                ->get(['first_lover_id', 'second_lover_id'])
+                ->flatMap(fn (WerewolfLover $l) => [(int) $l->first_lover_id, (int) $l->second_lover_id])
+                ->unique()
+                ->values()
+                ->all();
+
+            if (in_array($firstLoverId, $alreadyPairedIds, true) || in_array($secondLoverId, $alreadyPairedIds, true)) {
+                throw ValidationException::withMessages(['targets' => ['One of the selected players is already bound in another Lovers pair.']]);
             }
 
             $first = WerewolfParticipant::where('id', $firstLoverId)
@@ -133,13 +148,20 @@ class WerewolfSpecialRoleService
 
             $this->finalizeLoverPair($lockedRoom, $lockedActor, $first, $second, 'cupid_choice');
 
-            return $moderatorService->advanceToNextPhase($lockedRoom, 'action_completed');
+            if ($this->areAllCupidsFinished($lockedRoom)) {
+                return $moderatorService->advanceToNextPhase($lockedRoom, 'action_completed');
+            }
+
+            $lockedRoom->state_version = ((int) $lockedRoom->state_version) + 1;
+            $lockedRoom->save();
+
+            return $lockedRoom->fresh();
         });
     }
 
     public function handleCupidPhaseGate(WerewolfRoom $lockedRoom, string $trigger): bool
     {
-        if (WerewolfLover::where('room_id', $lockedRoom->id)->exists()) {
+        if ($this->areAllCupidsFinished($lockedRoom)) {
             return true;
         }
 
@@ -147,28 +169,90 @@ class WerewolfSpecialRoleService
             return false;
         }
 
-        $cupid = $this->getLivingSpecialRoleActors($lockedRoom, 'cupid')->first();
-        $eligible = WerewolfParticipant::where('room_id', $lockedRoom->id)
-            ->players()
-            ->alive()
-            ->when($cupid !== null, fn ($q) => $q->where('id', '!=', $cupid->id))
-            ->get()
-            ->values();
+        $cupids = $this->getLivingSpecialRoleActors($lockedRoom, 'cupid');
+        $pairedCupidIds = WerewolfLover::where('room_id', $lockedRoom->id)
+            ->pluck('cupid_participant_id')
+            ->filter()
+            ->map(fn ($id) => (int) $id)
+            ->all();
 
-        if ($eligible->count() < 2) {
-            return false;
+        $pendingCupids = $cupids->filter(fn (WerewolfParticipant $c) => !in_array((int) $c->id, $pairedCupidIds, true))->values();
+        if ($pendingCupids->isEmpty()) {
+            $pendingCupids = collect([null]);
         }
 
-        $firstIndex = random_int(0, $eligible->count() - 1);
-        /** @var WerewolfParticipant $first */
-        $first = $eligible->get($firstIndex);
+        foreach ($pendingCupids as $cupid) {
+            $alreadyPairedIds = WerewolfLover::where('room_id', $lockedRoom->id)
+                ->get(['first_lover_id', 'second_lover_id'])
+                ->flatMap(fn (WerewolfLover $l) => [(int) $l->first_lover_id, (int) $l->second_lover_id])
+                ->unique()
+                ->values()
+                ->all();
 
-        $remaining = $eligible->filter(fn (WerewolfParticipant $p) => $p->id !== $first->id)->values();
-        $secondIndex = random_int(0, $remaining->count() - 1);
-        /** @var WerewolfParticipant $second */
-        $second = $remaining->get($secondIndex);
+            $eligible = WerewolfParticipant::where('room_id', $lockedRoom->id)
+                ->players()
+                ->alive()
+                ->when($cupid !== null, fn ($q) => $q->where('id', '!=', $cupid->id))
+                ->when(!empty($alreadyPairedIds), fn ($q) => $q->whereNotIn('id', $alreadyPairedIds))
+                ->get()
+                ->values();
 
-        $this->finalizeLoverPair($lockedRoom, $cupid, $first, $second, 'timeout_random');
+            if ($eligible->count() < 2) {
+                break;
+            }
+
+            $firstIndex = random_int(0, $eligible->count() - 1);
+            /** @var WerewolfParticipant $first */
+            $first = $eligible->get($firstIndex);
+
+            $remaining = $eligible->filter(fn (WerewolfParticipant $p) => $p->id !== $first->id)->values();
+            $secondIndex = random_int(0, $remaining->count() - 1);
+            /** @var WerewolfParticipant $second */
+            $second = $remaining->get($secondIndex);
+
+            $this->finalizeLoverPair($lockedRoom, $cupid, $first, $second, 'timeout_random');
+        }
+
+        return true;
+    }
+
+    private function areAllCupidsFinished(WerewolfRoom $room): bool
+    {
+        $cupids = $this->getLivingSpecialRoleActors($room, 'cupid');
+        if ($cupids->isEmpty()) {
+            return true;
+        }
+
+        $pairedCupidIds = WerewolfLover::where('room_id', $room->id)
+            ->pluck('cupid_participant_id')
+            ->filter()
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        $pendingCupids = $cupids->filter(fn (WerewolfParticipant $c) => !in_array((int) $c->id, $pairedCupidIds, true))->values();
+        if ($pendingCupids->isEmpty()) {
+            return true;
+        }
+
+        $alreadyPairedIds = WerewolfLover::where('room_id', $room->id)
+            ->get(['first_lover_id', 'second_lover_id'])
+            ->flatMap(fn (WerewolfLover $l) => [(int) $l->first_lover_id, (int) $l->second_lover_id])
+            ->unique()
+            ->values()
+            ->all();
+
+        // If fewer than 2 unpaired non-self players remain for every pending Cupid, phase can complete
+        foreach ($pendingCupids as $cupid) {
+            $availableCount = WerewolfParticipant::where('room_id', $room->id)
+                ->players()
+                ->alive()
+                ->where('id', '!=', $cupid->id)
+                ->when(!empty($alreadyPairedIds), fn ($q) => $q->whereNotIn('id', $alreadyPairedIds))
+                ->count();
+            if ($availableCount >= 2) {
+                return false;
+            }
+        }
 
         return true;
     }
@@ -525,8 +609,9 @@ class WerewolfSpecialRoleService
 
             $round = max(1, (int) $lockedRoom->current_round);
             $stateData = $lockedRoom->state_data ?? [];
-            if (!empty($stateData['night_actions'][$round]['witch_action'])) {
-                throw ValidationException::withMessages(['witch' => ['Witch has already acted this night.']]);
+            $witchActionsByActor = $stateData['night_actions'][$round]['witch_actions_by_actor'] ?? [];
+            if (isset($witchActionsByActor[(int) $lockedActor->id]) || !empty($stateData['night_actions'][$round]['witch_action'])) {
+                throw ValidationException::withMessages(['witch' => ['You have already acted as Witch this night.']]);
             }
 
             $roleState = $assignment->role_state ?? [];
@@ -543,10 +628,6 @@ class WerewolfSpecialRoleService
 
                 if ($victimId === 0) {
                     throw ValidationException::withMessages(['witch' => ['There is no Werewolf attack victim to heal tonight.']]);
-                }
-
-                if ($victimId === $lockedActor->id) {
-                    throw ValidationException::withMessages(['witch' => ['Witch cannot heal themselves.']]);
                 }
 
                 $victim = WerewolfParticipant::where('id', $victimId)
@@ -567,7 +648,6 @@ class WerewolfSpecialRoleService
                 $action->result = 'healed';
                 $action->save();
 
-                $stateData['night_actions'][$round]['witch_action'] = 'heal';
                 $stateData['night_actions'][$round]['witch_healed_id'] = (int) $victim->id;
             } elseif ($choice === 'poison') {
                 if ($poisonUsed) {
@@ -597,20 +677,48 @@ class WerewolfSpecialRoleService
                 $action->result = 'poisoned';
                 $action->save();
 
-                $stateData['night_actions'][$round]['witch_action'] = 'poison';
-                $stateData['night_actions'][$round]['witch_poisoned_id'] = (int) $target->id;
+                $poisonedIds = array_map('intval', $stateData['night_actions'][$round]['witch_poisoned_ids'] ?? []);
+                if (!in_array((int) $target->id, $poisonedIds, true)) {
+                    $poisonedIds[] = (int) $target->id;
+                }
+                $stateData['night_actions'][$round]['witch_poisoned_ids'] = $poisonedIds;
+                $stateData['night_actions'][$round]['witch_poisoned_id'] = $poisonedIds[0];
             } elseif ($choice === 'skip') {
                 $action = $this->actionRepository->recordAction($lockedRoom, $lockedActor, self::ACTION_WITCH_SKIP, WerewolfModeratorService::PHASE_NIGHT_WITCH, $round, null);
                 $action->status = WerewolfAction::STATUS_RESOLVED;
                 $action->result = 'skipped';
                 $action->save();
-
-                $stateData['night_actions'][$round]['witch_action'] = 'skip';
             } else {
                 throw ValidationException::withMessages(['choice' => ['Invalid Witch action choice.']]);
             }
 
+            $witchActionsByActor[(int) $lockedActor->id] = $choice;
+            $stateData['night_actions'][$round]['witch_actions_by_actor'] = $witchActionsByActor;
+
+            // Check whether any other eligible Witch with unused potions still needs to act tonight
+            $pendingOtherWitch = WerewolfRoleAssignment::where('room_id', $lockedRoom->id)
+                ->where('original_role', 'witch')
+                ->whereHas('participant', function ($q) {
+                    $q->where('participant_type', WerewolfParticipant::TYPE_PLAYER)
+                        ->where('participation_status', WerewolfParticipant::STATUS_ALIVE)
+                        ->where('is_alpha_converted', false);
+                })
+                ->get()
+                ->contains(function (WerewolfRoleAssignment $a) use ($witchActionsByActor) {
+                    $pid = (int) $a->participant_id;
+                    if (isset($witchActionsByActor[$pid])) {
+                        return false;
+                    }
+                    $rs = $a->role_state ?? [];
+                    return !((bool) ($rs['heal_potion_used'] ?? false)) || !((bool) ($rs['poison_potion_used'] ?? false));
+                });
+
+            if (!$pendingOtherWitch) {
+                $stateData['night_actions'][$round]['witch_action'] = count($witchActionsByActor) === 1 ? $choice : 'completed';
+            }
+
             $lockedRoom->state_data = $stateData;
+            $lockedRoom->state_version = ((int) $lockedRoom->state_version) + 1;
             $lockedRoom->save();
             $this->computeNightActionSummary($lockedRoom, $round);
 
@@ -626,7 +734,11 @@ class WerewolfSpecialRoleService
                 ['choice' => $choice]
             );
 
-            return $moderatorService->advanceToNextPhase($lockedRoom, 'action_completed');
+            if (!$pendingOtherWitch) {
+                return $moderatorService->advanceToNextPhase($lockedRoom, 'action_completed');
+            }
+
+            return $lockedRoom->fresh();
         });
     }
 
@@ -677,7 +789,11 @@ class WerewolfSpecialRoleService
         $alphaConverted = ($wolfState['alpha_decision'] ?? null) === 'converted';
         $doctorProtectedId = isset($nightActions['doctor_protected_id']) ? (int) $nightActions['doctor_protected_id'] : null;
         $witchHealedId = isset($nightActions['witch_healed_id']) ? (int) $nightActions['witch_healed_id'] : null;
-        $witchPoisonedId = isset($nightActions['witch_poisoned_id']) ? (int) $nightActions['witch_poisoned_id'] : null;
+        $witchPoisonedIds = array_values(array_unique(array_filter(array_map(
+            'intval',
+            $nightActions['witch_poisoned_ids'] ?? (isset($nightActions['witch_poisoned_id']) ? [$nightActions['witch_poisoned_id']] : [])
+        ))));
+        $witchPoisonedId = $witchPoisonedIds[0] ?? null;
 
         $preventedByDoctor = $wolfVictimId !== null && $doctorProtectedId === $wolfVictimId;
         $preventedByWitchHeal = $wolfVictimId !== null && $witchHealedId === $wolfVictimId;
@@ -686,8 +802,10 @@ class WerewolfSpecialRoleService
         if ($wolfVictimId !== null && !$alphaConverted && !$preventedByDoctor && !$preventedByWitchHeal) {
             $pendingEliminations[] = $wolfVictimId;
         }
-        if ($witchPoisonedId !== null && !in_array($witchPoisonedId, $pendingEliminations, true)) {
-            $pendingEliminations[] = $witchPoisonedId;
+        foreach ($witchPoisonedIds as $pid) {
+            if (!in_array($pid, $pendingEliminations, true)) {
+                $pendingEliminations[] = $pid;
+            }
         }
 
         $summary = [
@@ -696,6 +814,7 @@ class WerewolfSpecialRoleService
             'doctor_protected_id' => $doctorProtectedId,
             'witch_healed_id' => $witchHealedId,
             'witch_poisoned_id' => $witchPoisonedId,
+            'witch_poisoned_ids' => $witchPoisonedIds,
             'prevented_by_doctor' => $preventedByDoctor,
             'prevented_by_witch_heal' => $preventedByWitchHeal,
             'pending_eliminations' => $pendingEliminations,

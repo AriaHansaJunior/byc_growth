@@ -60,12 +60,15 @@ class WerewolfEliminationService
 
         $pendingIds = array_map('intval', $res['pending_eliminations'] ?? []);
         $wolfVictimId = isset($res['werewolf_victim_id']) ? (int) $res['werewolf_victim_id'] : null;
-        $poisonedId = isset($res['witch_poisoned_id']) ? (int) $res['witch_poisoned_id'] : null;
+        $poisonedIds = array_map(
+            'intval',
+            $res['witch_poisoned_ids'] ?? (isset($res['witch_poisoned_id']) ? [$res['witch_poisoned_id']] : [])
+        );
 
         $eliminatedRecords = $res['eliminated_records'] ?? [];
 
         foreach ($pendingIds as $pid) {
-            $cause = ($pid === $poisonedId && $pid !== $wolfVictimId)
+            $cause = (in_array($pid, $poisonedIds, true) && $pid !== $wolfVictimId)
                 ? 'witch_poison'
                 : 'werewolf_attack';
             $this->eliminateWithLoversChain($lockedRoom, $pid, $cause, 'night_resolution', $round, $eliminatedRecords);

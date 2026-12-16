@@ -66,7 +66,7 @@
                         type="number"
                         id="ww-player-capacity"
                         name="player_capacity"
-                        min="7"
+                        min="5"
                         step="1"
                         required
                         value="{{ $initialPlayers }}"

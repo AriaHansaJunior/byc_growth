@@ -5,6 +5,7 @@ namespace App\Services\Werewolf;
 use App\Models\User;
 use App\Models\Werewolf\WerewolfAction;
 use App\Models\Werewolf\WerewolfEventLog;
+use App\Models\Werewolf\WerewolfLover;
 use App\Models\Werewolf\WerewolfParticipant;
 use App\Models\Werewolf\WerewolfRoleAssignment;
 use App\Models\Werewolf\WerewolfRoom;
@@ -606,20 +607,37 @@ class WerewolfModeratorService
             $isPack = $this->packService->isPackMember($participant);
 
             if ($room->current_phase === self::PHASE_CUPID && $this->specialRoleService->hasActiveSpecialRole($participant, 'cupid')) {
-                $isActiveForMe = true;
-                $privatePrompt = $scene['private_prompt'];
-                $actionMode = 'cupid_pair';
-                $actionPayload = [
-                    'eligible_targets' => WerewolfParticipant::where('room_id', $room->id)
+                $alreadyPairedByMe = WerewolfLover::where('room_id', $room->id)
+                    ->where('cupid_participant_id', $participant->id)
+                    ->exists();
+                if (!$alreadyPairedByMe) {
+                    $alreadyPairedIds = WerewolfLover::where('room_id', $room->id)
+                        ->get(['first_lover_id', 'second_lover_id'])
+                        ->flatMap(fn (WerewolfLover $l) => [(int) $l->first_lover_id, (int) $l->second_lover_id])
+                        ->unique()
+                        ->values()
+                        ->all();
+
+                    $eligibleTargets = WerewolfParticipant::where('room_id', $room->id)
                         ->players()
                         ->alive()
                         ->where('id', '!=', $participant->id)
+                        ->when(!empty($alreadyPairedIds), fn ($q) => $q->whereNotIn('id', $alreadyPairedIds))
                         ->orderBy('nickname')
                         ->get()
                         ->map(fn (WerewolfParticipant $t) => ['id' => (int) $t->id, 'nickname' => $t->nickname])
                         ->values()
-                        ->all(),
-                ];
+                        ->all();
+
+                    if (count($eligibleTargets) >= 2) {
+                        $isActiveForMe = true;
+                        $privatePrompt = $scene['private_prompt'];
+                        $actionMode = 'cupid_pair';
+                        $actionPayload = [
+                            'eligible_targets' => $eligibleTargets,
+                        ];
+                    }
+                }
             } elseif ($room->current_phase === self::PHASE_NIGHT_WEREWOLF && $isPack) {
                 $isActiveForMe = true;
                 $nightState = ($room->state_data['night_werewolf'][$round] ?? []);
@@ -655,51 +673,63 @@ class WerewolfModeratorService
                 && $assignment?->original_role === 'alpha_wolf'
                 && !((bool) ($assignment->role_state['conversion_used'] ?? false))
             ) {
-                $isActiveForMe = true;
                 $nightState = ($room->state_data['night_werewolf'][$round] ?? []);
-                $victimId = (int) ($nightState['selected_victim_id'] ?? 0);
-                $victim = $victimId > 0 ? WerewolfParticipant::find($victimId) : null;
+                $alphaDecisionsByActor = $nightState['alpha_decisions_by_actor'] ?? [];
+                if (empty($nightState['alpha_decision']) && !isset($alphaDecisionsByActor[(int) $participant->id])) {
+                    $isActiveForMe = true;
+                    $victimId = (int) ($nightState['selected_victim_id'] ?? 0);
+                    $victim = $victimId > 0 ? WerewolfParticipant::find($victimId) : null;
 
-                $privatePrompt = $scene['private_prompt'];
-                $actionMode = 'alpha_decision';
-                $actionPayload = [
-                    'pending_victim' => $victim ? [
-                        'id' => (int) $victim->id,
-                        'nickname' => $victim->nickname,
-                    ] : null,
-                    'can_convert' => true,
-                ];
+                    $privatePrompt = $scene['private_prompt'];
+                    $actionMode = 'alpha_decision';
+                    $actionPayload = [
+                        'pending_victim' => $victim ? [
+                            'id' => (int) $victim->id,
+                            'nickname' => $victim->nickname,
+                        ] : null,
+                        'can_convert' => true,
+                    ];
+                }
             } elseif (
                 $room->current_phase === self::PHASE_NIGHT_WITCH
                 && $this->specialRoleService->hasActiveSpecialRole($participant, 'witch')
             ) {
-                $isActiveForMe = true;
-                $privatePrompt = $scene['private_prompt'];
-                $actionMode = 'witch_potions';
                 $roleState = $assignment?->role_state ?? [];
                 $healUsed = (bool) ($roleState['heal_potion_used'] ?? false);
                 $poisonUsed = (bool) ($roleState['poison_potion_used'] ?? false);
-                $wolfState = $room->state_data['night_werewolf'][$round] ?? [];
-                $victimId = (int) ($wolfState['selected_victim_id'] ?? 0);
-                $canHealVictim = !$healUsed && $victimId > 0 && $victimId !== $participant->id;
-                $victim = $canHealVictim ? WerewolfParticipant::find($victimId) : null;
+                $nightAct = $room->state_data['night_actions'][$round] ?? [];
+                $witchActionsByActor = $nightAct['witch_actions_by_actor'] ?? [];
 
-                $actionPayload = [
-                    'heal_potion_used' => $healUsed,
-                    'poison_potion_used' => $poisonUsed,
-                    'pending_victim' => $victim ? ['id' => (int) $victim->id, 'nickname' => $victim->nickname] : null,
-                    'poison_targets' => !$poisonUsed
-                        ? WerewolfParticipant::where('room_id', $room->id)
-                            ->players()
-                            ->alive()
-                            ->where('id', '!=', $participant->id)
-                            ->orderBy('nickname')
-                            ->get()
-                            ->map(fn (WerewolfParticipant $t) => ['id' => (int) $t->id, 'nickname' => $t->nickname])
-                            ->values()
-                            ->all()
-                        : [],
-                ];
+                if (
+                    (!$healUsed || !$poisonUsed)
+                    && empty($nightAct['witch_action'])
+                    && !isset($witchActionsByActor[(int) $participant->id])
+                ) {
+                    $isActiveForMe = true;
+                    $privatePrompt = $scene['private_prompt'];
+                    $actionMode = 'witch_potions';
+                    $wolfState = $room->state_data['night_werewolf'][$round] ?? [];
+                    $victimId = (int) ($wolfState['selected_victim_id'] ?? 0);
+                    $canHealVictim = !$healUsed && $victimId > 0;
+                    $victim = $canHealVictim ? WerewolfParticipant::find($victimId) : null;
+
+                    $actionPayload = [
+                        'heal_potion_used' => $healUsed,
+                        'poison_potion_used' => $poisonUsed,
+                        'pending_victim' => $victim ? ['id' => (int) $victim->id, 'nickname' => $victim->nickname] : null,
+                        'poison_targets' => !$poisonUsed
+                            ? WerewolfParticipant::where('room_id', $room->id)
+                                ->players()
+                                ->alive()
+                                ->where('id', '!=', $participant->id)
+                                ->orderBy('nickname')
+                                ->get()
+                                ->map(fn (WerewolfParticipant $t) => ['id' => (int) $t->id, 'nickname' => $t->nickname])
+                                ->values()
+                                ->all()
+                            : [],
+                    ];
+                }
             } elseif (
                 in_array($room->current_phase, [self::PHASE_NIGHT_DOCTOR, self::PHASE_NIGHT_SEER, self::PHASE_NIGHT_SORCERER], true)
             ) {

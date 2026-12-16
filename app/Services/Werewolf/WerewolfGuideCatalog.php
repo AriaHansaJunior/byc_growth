@@ -86,17 +86,17 @@ class WerewolfGuideCatalog
                 'category' => 'Optional Role',
                 'is_core' => false,
                 'faction' => 'Good',
-                'description' => 'A village member possessing two powerful potions that can change the outcome of the game.',
+                'description' => 'A village member possessing two one-time potions who acts after the Werewolves and can see tonight\'s attack target before deciding.',
                 'abilities' => [
-                    'Heal Potion: one use per game; protects the Werewolf-attacked living player during the same night.',
-                    'Death Potion: one use per game; can eliminate another living player.',
-                    'Each potion is permanently consumed after use.',
+                    'Acts after the Werewolves choose their victim and sees who is attacked tonight (while Heal Potion is unused).',
+                    'Heal Potion: one use per game; saves the Werewolf-attacked living player during the same night.',
+                    'Death Potion: one use per game; eliminates another living player.',
                 ],
                 'limitations' => [
-                    'Only one Witch is allowed per game.',
+                    'Each Witch has 1 Heal Potion and 1 Death Potion for the entire match, permanently consumed after use.',
                     'Cannot use both potions during the same night.',
-                    'Cannot use Heal or Death on themselves, and Heal cannot revive an already eliminated player.',
-                    'If eliminated through daytime voting while Death Potion remains unused, the Witch may use Death Potion before final elimination (Heal cannot be used).',
+                    'May use Heal Potion to save themselves if attacked that night, but cannot revive an already eliminated player or use Death Potion on themselves.',
+                    'Death Potion bypasses Doctor protection; if voted out during the day with Death Potion unused, Witch may use it before final elimination.',
                 ],
             ],
             [
@@ -111,7 +111,7 @@ class WerewolfGuideCatalog
                     'Applies regardless of the cause of elimination (Werewolf, Day vote, Witch poison, or Lovers chain).',
                 ],
                 'limitations' => [
-                    'Only one Hunter is allowed per game.',
+                    'If multiple Hunters are eliminated in the same phase, each fires their final shot in turn.',
                     'If the selected target is a Lover, the partner is also eliminated.',
                     'Retaliation resolves before the final winner is determined.',
                 ],
@@ -129,7 +129,7 @@ class WerewolfGuideCatalog
                     'Lovers receive a private notification knowing only each other\'s nicknames, not their roles or factions.',
                 ],
                 'limitations' => [
-                    'Only one Cupid is allowed per game, and Cupid always remains in the Good faction.',
+                    'Cupid always remains in the Good faction; with multiple Cupids, each binds one distinct pair of unpaired players.',
                     'Good + Good Lovers remain Good; Evil + Evil Lovers remain Evil.',
                     'Good + Evil Lovers form the independent Third Faction (Lovers), retain original roles/abilities, and win only as the final two living players.',
                     'If either Lover is eliminated for any reason, the other is eliminated as well (Cupid is not linked).',
@@ -164,7 +164,7 @@ class WerewolfGuideCatalog
                     'Converted player gets a private infection notice; existing Werewolves are notified of the new member.',
                 ],
                 'limitations' => [
-                    'Only one Alpha Wolf is allowed per game.',
+                    'Each Alpha Wolf has a one-time conversion; at most one conversion can happen per night.',
                     'If no decision is submitted within 60 seconds, conversion is skipped.',
                     'Good faction receives no conversion notice; public narration reports nobody died that night.',
                     'Conversion increases the Evil faction count; Seer result depends on inspection timing.',
@@ -193,13 +193,13 @@ class WerewolfGuideCatalog
                 'category' => 'Optional Role',
                 'is_core' => false,
                 'faction' => 'Good',
-                'description' => 'An ordinary-looking village member who secretly knows the identities of the Werewolves.',
+                'description' => 'An ordinary-looking villager who secretly knows the Werewolves and helps shield them from suspicion, while still counted as Good Faction.',
                 'abilities' => [
                     'Immediately after receiving the Minion role, privately receives the nicknames of all Werewolves.',
-                    'May use this knowledge naturally during real-life daytime discussion.',
+                    'Uses this knowledge during daytime discussion to deflect suspicion away from the Werewolves and onto villagers.',
                 ],
                 'limitations' => [
-                    'Counted as a Good faction member and can be eliminated like an ordinary villager.',
+                    'Still counted as a Good faction member and can be eliminated like an ordinary villager.',
                     'Werewolves do not know the Minion\'s identity, and Minion does not join night hunts.',
                     'Seer detects Minion as Not a Werewolf; Minion loses if the Werewolf faction wins.',
                 ],

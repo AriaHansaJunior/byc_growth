@@ -429,8 +429,9 @@ class WerewolfPackService
             $round = max(1, (int) $lockedRoom->current_round);
             $stateData = $lockedRoom->state_data ?? [];
             $nightState = $stateData['night_werewolf'][$round] ?? [];
+            $decisionsByActor = $nightState['alpha_decisions_by_actor'] ?? [];
 
-            if (!empty($nightState['alpha_decision'])) {
+            if (!empty($nightState['alpha_decision']) || isset($decisionsByActor[(int) $lockedActor->id])) {
                 throw ValidationException::withMessages([
                     'conversion' => ['Alpha Wolf decision for this night has already been recorded.'],
                 ]);
@@ -463,9 +464,31 @@ class WerewolfPackService
                 $action->result = 'skipped';
                 $action->save();
 
-                $nightState['alpha_decision'] = 'skipped';
+                $decisionsByActor[(int) $lockedActor->id] = 'skipped';
+                $nightState['alpha_decisions_by_actor'] = $decisionsByActor;
+
+                $pendingOtherAlpha = WerewolfRoleAssignment::where('room_id', $lockedRoom->id)
+                    ->where('original_role', 'alpha_wolf')
+                    ->whereHas('participant', function ($q) {
+                        $q->where('participant_type', WerewolfParticipant::TYPE_PLAYER)
+                            ->where('participation_status', WerewolfParticipant::STATUS_ALIVE);
+                    })
+                    ->get()
+                    ->contains(function (WerewolfRoleAssignment $a) use ($decisionsByActor) {
+                        $pid = (int) $a->participant_id;
+                        if (isset($decisionsByActor[$pid])) {
+                            return false;
+                        }
+                        return !((bool) (($a->role_state ?? [])['conversion_used'] ?? false));
+                    });
+
+                if (!$pendingOtherAlpha) {
+                    $nightState['alpha_decision'] = 'skipped';
+                }
+
                 $stateData['night_werewolf'][$round] = $nightState;
                 $lockedRoom->state_data = $stateData;
+                $lockedRoom->state_version = ((int) $lockedRoom->state_version) + 1;
                 $lockedRoom->save();
 
                 $this->eventLogger->log(
@@ -480,7 +503,11 @@ class WerewolfPackService
                     ['target_nickname' => $victim->nickname]
                 );
 
-                return $moderatorService->advanceToNextPhase($lockedRoom, 'action_completed');
+                if (!$pendingOtherAlpha) {
+                    return $moderatorService->advanceToNextPhase($lockedRoom, 'action_completed');
+                }
+
+                return $lockedRoom->fresh();
             }
 
             // Execute one-time Alpha conversion while preserving original_role & original_faction
@@ -523,10 +550,13 @@ class WerewolfPackService
             $action->result = 'converted';
             $action->save();
 
+            $decisionsByActor[(int) $lockedActor->id] = 'converted';
+            $nightState['alpha_decisions_by_actor'] = $decisionsByActor;
             $nightState['alpha_decision'] = 'converted';
             $nightState['converted_participant_id'] = (int) $victim->id;
             $stateData['night_werewolf'][$round] = $nightState;
             $lockedRoom->state_data = $stateData;
+            $lockedRoom->state_version = ((int) $lockedRoom->state_version) + 1;
             $lockedRoom->save();
 
             $this->eventLogger->log(

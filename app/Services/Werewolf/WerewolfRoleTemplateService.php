@@ -26,13 +26,7 @@ class WerewolfRoleTemplateService
         'minion',
     ];
 
-    public const SINGLE_MAX_ROLES = [
-        'witch',
-        'hunter',
-        'cupid',
-        'mayor',
-        'alpha_wolf',
-    ];
+    public const SINGLE_MAX_ROLES = [];
 
     public const GOOD_FACTION_ROLES = [
         'villager',
