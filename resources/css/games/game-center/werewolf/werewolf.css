@@ -968,3 +968,29 @@
     justify-content: center;
   }
 }
+
+/* Balanced Typography Wrapping (Werewolf) */
+.ww-theme h1,
+.ww-theme h2,
+.ww-theme h3,
+.ww-theme h4,
+.ww-narration-title,
+.ww-turn-headline,
+.ww-turn-kicker,
+.ww-victory-title,
+.ww-waiting-title,
+.ww-role-name,
+.ww-badge {
+  text-wrap: balance;
+}
+
+.ww-theme p,
+.ww-theme li,
+.ww-narration-desc,
+.ww-turn-prompt,
+.ww-victory-desc,
+.ww-waiting-subtitle,
+.ww-role-desc,
+.ww-field-help {
+  text-wrap: pretty;
+}

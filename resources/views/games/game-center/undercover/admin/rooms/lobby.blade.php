@@ -91,17 +91,22 @@
                         <span class="uc-eyebrow">HOST VISIBILITY • ROLE REVEAL</span>
                         <h3 class="uc-section-title" style="margin-top: 0.2rem;">Role Assignment &amp; Card Confirmation</h3>
                     </div>
-                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
                         <span class="uc-badge uc-badge--indigo" id="uc-host-phase-badge">Phase: {{ $hostInspection['current_phase'] }}</span>
                         <span class="uc-badge {{ $hostInspection['all_confirmed'] ? 'uc-badge--teal' : 'uc-badge--amber' }}" id="uc-host-confirm-badge">
                             Confirmed: {{ $hostInspection['confirmed_count'] }} / {{ $hostInspection['total_players'] }}
                         </span>
+                        <button type="button" id="btn-uc-toggle-all-roles" class="uc-role-toggle-all-btn">
+                            Show All Roles
+                        </button>
                     </div>
                 </div>
 
                 @if ($hostInspection['lovers_pair'])
-                    <div class="uc-lovers-notice" style="margin-bottom: 1rem;">
-                        <strong>Lovers Pair:</strong> {{ $hostInspection['lovers_pair'][0] }} &amp; {{ $hostInspection['lovers_pair'][1] }}
+                    <div class="uc-lovers-notice" id="uc-host-lovers-notice" style="margin-bottom: 1rem;">
+                        <strong>Lovers Pair:</strong>
+                        <span id="uc-host-lovers-masked" class="uc-secret-pill">Hidden</span>
+                        <span id="uc-host-lovers-revealed" hidden>{{ $hostInspection['lovers_pair'][0] }} &amp; {{ $hostInspection['lovers_pair'][1] }}</span>
                     </div>
                 @endif
 
@@ -113,18 +118,22 @@
                                 <th style="padding: 0.55rem 0.5rem;">Base Role</th>
                                 <th style="padding: 0.55rem 0.5rem;">Special Modifier</th>
                                 <th style="padding: 0.55rem 0.5rem;">Card Confirmation</th>
+                                <th style="padding: 0.55rem 0.5rem;">Action</th>
                             </tr>
                         </thead>
                         <tbody id="uc-host-assignments-body">
                             @foreach ($hostInspection['participants'] as $part)
                                 <tr style="border-bottom: 1px solid var(--uc-border);">
                                     <td style="padding: 0.6rem 0.5rem;"><strong>{{ $part['nickname'] }}</strong></td>
-                                    <td style="padding: 0.6rem 0.5rem;">{{ ucwords(str_replace('_', ' ', $part['base_role'] ?? '-')) }}</td>
-                                    <td style="padding: 0.6rem 0.5rem;">{{ $part['special_role'] ? ucwords(str_replace('_', ' ', $part['special_role'])) : '-' }}</td>
+                                    <td style="padding: 0.6rem 0.5rem;"><span class="uc-secret-pill">Hidden</span></td>
+                                    <td style="padding: 0.6rem 0.5rem;"><span class="uc-secret-pill">Hidden</span></td>
                                     <td style="padding: 0.6rem 0.5rem;">
                                         <span class="uc-badge {{ $part['is_confirmed'] ? 'uc-badge--teal' : 'uc-badge--amber' }}">
                                             {{ $part['is_confirmed'] ? 'Confirmed (' . $part['confirmed_at'] . ')' : 'Pending' }}
                                         </span>
+                                    </td>
+                                    <td style="padding: 0.6rem 0.5rem;">
+                                        <button type="button" class="uc-reveal-btn" data-uc-toggle-role="{{ $part['nickname'] }}">Show</button>
                                     </td>
                                 </tr>
                             @endforeach
@@ -137,14 +146,14 @@
         @if ($hostRound)
             {{-- Host Round & Clue Management (S8) --}}
             <section class="uc-panel" id="uc-host-round-panel">
-                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
-                    <div>
+                <div class="uc-round-control-head">
+                    <div class="uc-round-control-title">
                         <span class="uc-eyebrow">HOST ROUND CONTROL • AUTO-PACED</span>
                         <h3 class="uc-section-title" style="margin-top: 0.2rem;">
                             Round {{ $hostRound['current_round_number'] > 0 ? $hostRound['current_round_number'] : '-' }} • {{ ucwords(str_replace('_', ' ', $hostRound['current_phase'])) }}
                         </h3>
                     </div>
-                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                    <div class="uc-round-control-actions">
                         @if ($hostRound['phase_seconds_remaining'] !== null && in_array($hostRound['current_phase'], ['role_reveal_completed', 'round_clue', 'discussion', 'ready_for_next_round'], true))
                             <span class="uc-badge uc-badge--amber" id="uc-host-phase-timer" data-deadline="{{ $hostRound['phase_deadline_at'] }}" style="font-size: 0.9rem;">
                                 Auto-next in {{ $hostRound['phase_seconds_remaining'] }}s
@@ -154,7 +163,7 @@
                             <form action="{{ route('undercover.admin.rooms.rounds.start', $room) }}" method="POST">
                                 @csrf
                                 <button type="submit" id="btn-uc-start-round" class="uc-btn uc-btn--teal">
-                                    Start Round {{ $hostRound['current_round_number'] + 1 }} Now &rarr;
+                                    Start Round {{ $hostRound['current_round_number'] + 1 }} Now
                                 </button>
                             </form>
                         @elseif ($hostRound['active_round'] && $hostRound['active_round']['current_phase'] === 'round_clue')
@@ -163,29 +172,29 @@
                                     @csrf
                                     <input type="hidden" name="expected_speaker_id" value="{{ $hostRound['active_round']['current_speaker_id'] }}">
                                     <button type="submit" id="btn-uc-complete-turn" class="uc-btn uc-btn--amber">
-                                        Skip Turn: {{ $hostRound['active_round']['current_speaker_nickname'] }} &rarr;
+                                        Skip Turn: {{ $hostRound['active_round']['current_speaker_nickname'] }}
                                     </button>
                                 </form>
                             @else
                                 <form action="{{ route('undercover.admin.rooms.rounds.end-clue', $room) }}" method="POST">
                                     @csrf
-                                    <button type="submit" id="btn-uc-end-clue" class="uc-btn uc-btn--primary">Start Discussion Now &rarr;</button>
+                                    <button type="submit" id="btn-uc-end-clue" class="uc-btn uc-btn--primary">Start Discussion Now</button>
                                 </form>
                             @endif
                         @elseif ($hostRound['active_round'] && $hostRound['active_round']['current_phase'] === 'clue_completed')
                             <form action="{{ route('undercover.admin.rooms.rounds.start-discussion', $room) }}" method="POST">
                                 @csrf
-                                <button type="submit" id="btn-uc-start-discussion" class="uc-btn uc-btn--teal">Start Discussion Now &rarr;</button>
+                                <button type="submit" id="btn-uc-start-discussion" class="uc-btn uc-btn--teal">Start Discussion Now</button>
                             </form>
                         @elseif ($hostRound['active_round'] && $hostRound['active_round']['current_phase'] === 'discussion')
                             <form action="{{ route('undercover.admin.rooms.rounds.end-discussion', $room) }}" method="POST">
                                 @csrf
-                                <button type="submit" id="btn-uc-end-discussion" class="uc-btn uc-btn--primary">Skip Discussion &rarr; Voting</button>
+                                <button type="submit" id="btn-uc-end-discussion" class="uc-btn uc-btn--primary">Skip Discussion to Voting</button>
                             </form>
                         @elseif ($hostRound['current_phase'] === 'ready_for_voting')
                             <form action="{{ route('undercover.admin.rooms.voting.start', $room) }}" method="POST">
                                 @csrf
-                                <button type="submit" id="btn-uc-start-voting" class="uc-btn uc-btn--teal">Open Voting Now &rarr;</button>
+                                <button type="submit" id="btn-uc-start-voting" class="uc-btn uc-btn--teal">Open Voting Now</button>
                             </form>
                         @elseif (in_array($hostRound['current_phase'], ['voting', 'revote'], true))
                             <form action="{{ route('undercover.admin.rooms.voting.close', $room) }}" method="POST">
@@ -207,9 +216,9 @@
                 </div>
 
                 @if ($hostRound['active_round'])
-                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0.65rem;">
+                    <div class="uc-speaking-grid">
                         @foreach ($hostRound['active_round']['speaking_order'] as $idx => $sp)
-                            <div class="uc-vote-card {{ $sp['status'] === 'current' ? 'uc-vote-card--selected' : ($sp['status'] === 'completed' ? 'uc-vote-card--submitted' : '') }}">
+                            <div class="uc-vote-card uc-speaking-card {{ $sp['status'] === 'current' ? 'uc-vote-card--selected' : ($sp['status'] === 'completed' ? 'uc-vote-card--submitted' : '') }}">
                                 <strong>#{{ $idx + 1 }} {{ $sp['nickname'] }}</strong>
                                 <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
                                     <span class="uc-badge {{ $sp['status'] === 'completed' ? 'uc-badge--teal' : ($sp['status'] === 'current' ? 'uc-badge--amber' : 'uc-badge--slate') }}">
@@ -603,6 +612,113 @@ document.addEventListener('DOMContentLoaded', function () {
         setTimeout(() => { this.textContent = 'Copy Room Code'; }, 1600);
     });
 
+    const assignBody = document.getElementById('uc-host-assignments-body');
+    const toggleAllRolesBtn = document.getElementById('btn-uc-toggle-all-roles');
+    const loversMaskedEl = document.getElementById('uc-host-lovers-masked');
+    const loversRevealedEl = document.getElementById('uc-host-lovers-revealed');
+    let latestInspectionParticipants = @json($hostInspection['participants'] ?? []);
+    const revealedRoleStorageKey = `uc_host_revealed_${roomCode}`;
+    const revealedNicknames = new Set();
+    try {
+        const saved = JSON.parse(window.sessionStorage.getItem(revealedRoleStorageKey) || '[]');
+        if (Array.isArray(saved)) saved.forEach(n => revealedNicknames.add(String(n)));
+    } catch {}
+
+    function persistRevealedRoles() {
+        try {
+            window.sessionStorage.setItem(revealedRoleStorageKey, JSON.stringify(Array.from(revealedNicknames)));
+        } catch {}
+    }
+
+    function formatRoleLabel(val) {
+        if (!val) return '-';
+        return String(val).replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    }
+
+    function escapeHtml(text) {
+        return String(text ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    function renderInspectionAssignments() {
+        if (!assignBody || !Array.isArray(latestInspectionParticipants)) return;
+        const allNames = latestInspectionParticipants.map(p => String(p.nickname || ''));
+        const allRevealed = allNames.length > 0 && allNames.every(n => revealedNicknames.has(n));
+
+        if (toggleAllRolesBtn) {
+            toggleAllRolesBtn.textContent = allRevealed ? 'Hide All Roles' : 'Show All Roles';
+            toggleAllRolesBtn.classList.toggle('is-active', allRevealed);
+        }
+        if (loversMaskedEl && loversRevealedEl) {
+            loversMaskedEl.hidden = allRevealed;
+            loversRevealedEl.hidden = !allRevealed;
+        }
+
+        assignBody.innerHTML = latestInspectionParticipants.map(part => {
+            const nick = String(part.nickname || '');
+            const isRevealed = revealedNicknames.has(nick);
+            const baseRoleHtml = isRevealed
+                ? escapeHtml(formatRoleLabel(part.base_role))
+                : '<span class="uc-secret-pill">Hidden</span>';
+            const specialRoleHtml = isRevealed
+                ? escapeHtml(formatRoleLabel(part.special_role))
+                : '<span class="uc-secret-pill">Hidden</span>';
+
+            return `
+                <tr style="border-bottom: 1px solid var(--uc-border);">
+                    <td style="padding:0.6rem 0.5rem;"><strong>${escapeHtml(nick)}</strong></td>
+                    <td style="padding:0.6rem 0.5rem;">${baseRoleHtml}</td>
+                    <td style="padding:0.6rem 0.5rem;">${specialRoleHtml}</td>
+                    <td style="padding:0.6rem 0.5rem;">
+                        <span class="uc-badge ${part.is_confirmed ? 'uc-badge--teal' : 'uc-badge--amber'}">
+                            ${part.is_confirmed ? 'Confirmed (' + escapeHtml(part.confirmed_at || '') + ')' : 'Pending'}
+                        </span>
+                    </td>
+                    <td style="padding:0.6rem 0.5rem;">
+                        <button type="button" class="uc-reveal-btn ${isRevealed ? 'is-revealed' : ''}" data-uc-toggle-role="${escapeHtml(nick)}">
+                            ${isRevealed ? 'Hide' : 'Show'}
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    if (toggleAllRolesBtn) {
+        toggleAllRolesBtn.addEventListener('click', () => {
+            const allNames = (latestInspectionParticipants || []).map(p => String(p.nickname || ''));
+            const allRevealed = allNames.length > 0 && allNames.every(n => revealedNicknames.has(n));
+            if (allRevealed) {
+                revealedNicknames.clear();
+            } else {
+                allNames.forEach(n => revealedNicknames.add(n));
+            }
+            persistRevealedRoles();
+            renderInspectionAssignments();
+        });
+    }
+
+    if (assignBody) {
+        assignBody.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-uc-toggle-role]');
+            if (!btn) return;
+            const nick = String(btn.getAttribute('data-uc-toggle-role') || '');
+            if (!nick) return;
+            if (revealedNicknames.has(nick)) {
+                revealedNicknames.delete(nick);
+            } else {
+                revealedNicknames.add(nick);
+            }
+            persistRevealedRoles();
+            renderInspectionAssignments();
+        });
+        renderInspectionAssignments();
+    }
+
     document.getElementById('btn-uc-toggle-lobby-words')?.addEventListener('click', function () {
         const masked = document.getElementById('uc-lobby-words-masked');
         const revealed = document.getElementById('uc-lobby-words-revealed');
@@ -643,25 +759,14 @@ document.addEventListener('DOMContentLoaded', function () {
             if (data.host_inspection) {
                 const phaseBadge = document.getElementById('uc-host-phase-badge');
                 const confirmBadge = document.getElementById('uc-host-confirm-badge');
-                const assignBody = document.getElementById('uc-host-assignments-body');
                 if (phaseBadge) phaseBadge.textContent = `Phase: ${data.host_inspection.current_phase}`;
                 if (confirmBadge) {
                     confirmBadge.textContent = `Confirmed: ${data.host_inspection.confirmed_count} / ${data.host_inspection.total_players}`;
                     confirmBadge.className = 'uc-badge ' + (data.host_inspection.all_confirmed ? 'uc-badge--teal' : 'uc-badge--amber');
                 }
-                if (assignBody) {
-                    assignBody.innerHTML = data.host_inspection.participants.map(part => `
-                        <tr style="border-bottom: 1px solid var(--uc-border);">
-                            <td style="padding:0.6rem 0.5rem;"><strong>${part.nickname}</strong></td>
-                            <td style="padding:0.6rem 0.5rem;">${(part.base_role || '-').replace(/_/g, ' ')}</td>
-                            <td style="padding:0.6rem 0.5rem;">${part.special_role ? part.special_role.replace(/_/g, ' ') : '-'}</td>
-                            <td style="padding:0.6rem 0.5rem;">
-                                <span class="uc-badge ${part.is_confirmed ? 'uc-badge--teal' : 'uc-badge--amber'}">
-                                    ${part.is_confirmed ? 'Confirmed (' + part.confirmed_at + ')' : 'Pending'}
-                                </span>
-                            </td>
-                        </tr>
-                    `).join('');
+                if (Array.isArray(data.host_inspection.participants)) {
+                    latestInspectionParticipants = data.host_inspection.participants;
+                    renderInspectionAssignments();
                 }
             }
             if (!data.players.length) return;

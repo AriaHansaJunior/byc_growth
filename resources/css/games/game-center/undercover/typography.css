@@ -84,3 +84,23 @@
 .uc-numeric {
     font-variant-numeric: tabular-nums;
 }
+
+/* Balanced Typography Wrapping (Undercover) */
+.uc-page h1,
+.uc-page h2,
+.uc-page h3,
+.uc-page h4,
+.uc-display-title,
+.uc-section-title,
+.uc-card-title,
+.uc-eyebrow,
+.uc-badge {
+    text-wrap: balance;
+}
+
+.uc-page p,
+.uc-page li,
+.uc-body-text,
+.uc-caption {
+    text-wrap: pretty;
+}

@@ -629,3 +629,112 @@
         gap: 0.2rem;
     }
 }
+
+/* Host Role Privacy Controls & Stable Round Header */
+.uc-secret-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    background: #eef1f5;
+    border: 1px dashed #b9c3d1;
+    color: #556377;
+    font-family: var(--uc-font-display);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    user-select: none;
+}
+
+.uc-role-toggle-all-btn {
+    padding: 0.42rem 0.85rem;
+    min-height: 34px;
+    border-radius: 10px;
+    border: 1px solid var(--uc-teal-border);
+    background: var(--uc-teal-soft);
+    color: var(--uc-teal);
+    font-family: var(--uc-font-display);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.uc-role-toggle-all-btn:hover {
+    background: #d7ecea;
+}
+
+.uc-role-toggle-all-btn.is-active {
+    background: var(--uc-navy-midnight);
+    border-color: var(--uc-navy-midnight);
+    color: #ffffff;
+}
+
+.uc-reveal-btn {
+    padding: 0.34rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid var(--uc-teal-border);
+    background: var(--uc-teal-soft);
+    color: var(--uc-teal);
+    font-family: var(--uc-font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.uc-reveal-btn:hover {
+    background: #d7ecea;
+}
+
+.uc-reveal-btn.is-revealed {
+    background: var(--uc-navy-midnight);
+    border-color: var(--uc-navy-midnight);
+    color: #ffffff;
+}
+
+.uc-round-control-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    min-height: 60px;
+    margin-bottom: 1rem;
+}
+
+.uc-round-control-title {
+    flex: 1 1 260px;
+    min-width: 0;
+}
+
+.uc-round-control-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    flex-shrink: 0;
+    min-height: 44px;
+}
+
+.uc-round-control-actions form {
+    margin: 0;
+    display: inline-flex;
+}
+
+.uc-speaking-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 0.65rem;
+}
+
+.uc-speaking-card {
+    min-height: 82px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.45rem;
+}

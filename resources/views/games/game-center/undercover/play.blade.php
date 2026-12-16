@@ -487,7 +487,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    function renderElimination(elimination, gameNumber, isGameCompleted) {
+    function renderElimination(elimination, gameNumber, isGameCompleted, myNickname) {
         const revPanel = document.getElementById('uc-revenger-panel');
         const revTimer = document.getElementById('uc-revenger-timer-badge');
         const revGrid = document.getElementById('uc-revenger-targets');
@@ -544,13 +544,23 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!seen) {
                 const roleLabel = roleLabels[newest.base_role] || newest.base_role;
                 const causeLabel = causeLabels[newest.elimination_cause] || newest.elimination_cause;
-                window.BYCGameEffects.showEliminationBanner({
-                    game: 'undercover',
-                    kind: 'undercover_elim',
-                    badge: `${causeLabel} • Revealed Role`,
-                    headline: `${newest.nickname} Eliminated`,
-                    caption: `${newest.nickname} was revealed as ${roleLabel}${newest.special_role ? ' (' + newest.special_role + ')' : ''}.`,
-                });
+                const isMe = myNickname && String(newest.nickname || '').trim() === String(myNickname).trim();
+                if (isMe && typeof window.BYCGameEffects.showFullScreenRoleEffect === 'function') {
+                    window.BYCGameEffects.showFullScreenRoleEffect({
+                        kind: 'undercover_eliminated',
+                        eyebrow: `${causeLabel} • IDENTITY EXPOSED`,
+                        headline: 'You Have Been Eliminated',
+                        caption: `Your cover was blown! You were revealed as ${roleLabel}${newest.special_role ? ' (' + newest.special_role + ')' : ''}.`,
+                    });
+                } else {
+                    window.BYCGameEffects.showEliminationBanner({
+                        game: 'undercover',
+                        kind: 'undercover_elim',
+                        badge: `${causeLabel} • Revealed Role`,
+                        headline: `${newest.nickname} Eliminated`,
+                        caption: `${newest.nickname} was revealed as ${roleLabel}${newest.special_role ? ' (' + newest.special_role + ')' : ''}.`,
+                    });
+                }
             }
         }
 
@@ -697,7 +707,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             renderVoting(isCompleted ? null : data.voting);
-            renderElimination(data.elimination, data.game_number, isCompleted);
+            renderElimination(data.elimination, data.game_number, isCompleted, data.my_nickname);
             renderVictory(data.victory, data.game_number);
             renderScoring(data.scoring);
 

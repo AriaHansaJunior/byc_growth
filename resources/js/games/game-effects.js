@@ -20,6 +20,14 @@ function escapeHtml(text) {
         .replace(/'/g, '&#039;');
 }
 
+function syncFxScrollLock() {
+    const hasFullscreenFx = Boolean(
+        document.querySelector('.byc-fx-win-overlay, .byc-fx-crack-overlay, .byc-fx-stage')
+    );
+    document.documentElement.classList.toggle('byc-fx-scroll-lock', hasFullscreenFx);
+    document.body.classList.toggle('byc-fx-scroll-lock', hasFullscreenFx);
+}
+
 export function launchConfetti(game = 'werewolf', title = 'Victory!', subtitle = '') {
     const existingOverlay = document.querySelector('.byc-fx-win-overlay');
     if (existingOverlay) {
@@ -37,7 +45,9 @@ export function launchConfetti(game = 'werewolf', title = 'Victory!', subtitle =
     overlay.setAttribute('aria-modal', 'true');
 
     overlay.innerHTML = `
-        <div class="byc-fx-win-rays" aria-hidden="true"></div>
+        <div class="byc-fx-win-bg" aria-hidden="true">
+            <div class="byc-fx-win-rays"></div>
+        </div>
         <div class="byc-fx-win-stage">
             <div class="byc-fx-win-crest-wrap" aria-hidden="true">
                 <div class="byc-fx-win-ring byc-fx-win-ring--1"></div>
@@ -87,6 +97,7 @@ export function launchConfetti(game = 'werewolf', title = 'Victory!', subtitle =
     canvas.className = 'byc-fx-canvas';
     document.body.appendChild(overlay);
     document.body.appendChild(canvas);
+    syncFxScrollLock();
 
     const ctx = canvas.getContext('2d');
     const resize = () => {
@@ -283,6 +294,7 @@ export function launchConfetti(game = 'werewolf', title = 'Victory!', subtitle =
         window.removeEventListener('resize', resize);
         if (canvas.parentNode) canvas.remove();
         if (overlay.parentNode) overlay.remove();
+        syncFxScrollLock();
     };
 
     overlay._bycCleanup = cleanup;
@@ -316,7 +328,10 @@ export function showScreenCrack(game = 'werewolf', title = 'Defeat', subtitle = 
         </div>
     `;
 
-    const close = () => overlay.remove();
+    const close = () => {
+        overlay.remove();
+        syncFxScrollLock();
+    };
     overlay.addEventListener('click', (e) => {
         if (e.target === overlay || e.target.closest('[data-fx-close]')) {
             close();
@@ -324,6 +339,7 @@ export function showScreenCrack(game = 'werewolf', title = 'Defeat', subtitle = 
     });
 
     document.body.appendChild(overlay);
+    syncFxScrollLock();
 }
 
 export function showEliminationBanner({ game = 'werewolf', kind = 'werewolf_kill', badge = '', headline = '', caption = '', duration = 10000, onClose = null }) {
@@ -737,6 +753,40 @@ function buildFullScreenVisual(kind) {
         `;
     }
 
+    if (kind === 'undercover_eliminated') {
+        return `
+            <div class="byc-fx-3d-scene byc-fx-scene--undercover">
+                <div class="byc-fx-impact-flash byc-fx-impact-flash--amber"></div>
+                <div class="byc-fx-3d-floor-ring byc-fx-floor-ring--uc-1"></div>
+                <div class="byc-fx-3d-floor-ring byc-fx-floor-ring--uc-2"></div>
+                <div class="byc-fx-uc-dossier-rig">
+                    <svg class="byc-fx-uc-svg" viewBox="0 0 260 220" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="ucGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#f3d79e" />
+                                <stop offset="50%" stop-color="#d7ad66" />
+                                <stop offset="100%" stop-color="#9a7230" />
+                            </linearGradient>
+                            <linearGradient id="ucCardBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#1b2c47" />
+                                <stop offset="100%" stop-color="#0d1626" />
+                            </linearGradient>
+                        </defs>
+                        <!-- Classified Spy Dossier Card -->
+                        <rect x="44" y="24" width="172" height="154" rx="16" fill="url(#ucCardBg)" stroke="url(#ucGoldGrad)" stroke-width="3.5" />
+                        <line x1="68" y1="54" x2="192" y2="54" stroke="rgba(215, 173, 102, 0.35)" stroke-width="2" />
+                        <!-- Spy silhouette icon -->
+                        <circle cx="130" cy="86" r="18" fill="rgba(57, 124, 120, 0.35)" stroke="#7cc7c2" stroke-width="2.5" />
+                        <path d="M 96 138 C 96 116 112 108 130 108 C 148 108 164 116 164 138" fill="rgba(57, 124, 120, 0.25)" stroke="#7cc7c2" stroke-width="2.5" stroke-linecap="round" />
+                        <!-- Scan sweep line -->
+                        <line class="byc-fx-uc-scanline" x1="52" y1="60" x2="208" y2="60" stroke="#5eead4" stroke-width="3" />
+                    </svg>
+                    <div class="byc-fx-uc-stamp-3d">EXPOSED</div>
+                </div>
+            </div>
+        `;
+    }
+
     // lovers_chain (Heartbreak shatter)
     return `
         <div class="byc-fx-3d-scene byc-fx-scene--heartbreak">
@@ -776,6 +826,7 @@ function startStageParticles(canvas, kind) {
         alpha_convert: { colors: ['#ef4444', '#facc15', '#991b1b', '#fca5a5'], count: 66, mode: 'orbit' },
         cupid_lovers: { colors: ['#fda4af', '#fb7185', '#fde047', '#ffffff'], count: 55, mode: 'rise' },
         mayor_reveal: { colors: ['#facc15', '#fef08a', '#bad259', '#ffffff'], count: 70, mode: 'burst' },
+        undercover_eliminated: { colors: ['#d7ad66', '#397c78', '#f3d79e', '#f87171'], count: 70, mode: 'burst' },
         lovers_chain: { colors: ['#f43f5e', '#be123c', '#fda4af', '#881337'], count: 50, mode: 'burst' },
     }[kind] || { colors: ['#ef4444', '#ffffff'], count: 50, mode: 'burst' };
 
@@ -952,6 +1003,7 @@ export function showFullScreenRoleEffect({
         overlay.classList.add('is-closing');
         setTimeout(() => {
             if (overlay.parentNode) overlay.remove();
+            syncFxScrollLock();
             if (typeof onClose === 'function') {
                 onClose();
             }
@@ -963,6 +1015,7 @@ export function showFullScreenRoleEffect({
         closed = true;
         clearTimeout(autoTimer);
         stopParticles();
+        syncFxScrollLock();
     };
 
     overlay.addEventListener('click', (e) => {
@@ -972,6 +1025,7 @@ export function showFullScreenRoleEffect({
     });
 
     document.body.appendChild(overlay);
+    syncFxScrollLock();
 }
 
 export function showFullScreenWerewolfKill(

@@ -425,3 +425,16 @@
   border-radius: 10px;
   background: var(--forest);
 }
+
+/* Balanced Typography Wrapping (Guess Me) */
+.game-shell h1,
+.game-shell h2,
+.game-shell h3,
+.game-shell h4 {
+  text-wrap: balance;
+}
+
+.game-shell p,
+.game-shell li {
+  text-wrap: pretty;
+}

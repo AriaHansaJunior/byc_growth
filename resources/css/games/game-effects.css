@@ -3,6 +3,11 @@
    Confetti (Win), Cracked Screen (Loss), Elimination Spotlights
    ============================================================ */
 
+html.byc-fx-scroll-lock,
+body.byc-fx-scroll-lock {
+  overflow: hidden !important;
+}
+
 .byc-fx-canvas {
   position: fixed;
   inset: 0;
@@ -167,11 +172,18 @@
   align-items: center;
   justify-content: center;
   padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow: hidden;
   perspective: 1100px;
   backdrop-filter: blur(5px);
   animation: byc-fx-fade-in 0.35s ease-out;
+}
+
+.byc-fx-win-bg {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
 }
 
 .byc-fx-win-overlay.is-werewolf {
@@ -204,12 +216,19 @@
   position: relative;
   z-index: 2;
   max-width: 500px;
+  max-height: 100%;
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   gap: 16px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.byc-fx-win-stage::-webkit-scrollbar {
+  display: none;
 }
 
 .byc-fx-win-crest-wrap {
@@ -636,6 +655,10 @@
   background: radial-gradient(circle at 50% 38%, rgba(202, 138, 4, 0.46) 0%, rgba(28, 22, 9, 0.92) 62%, rgba(11, 9, 5, 0.97) 100%);
 }
 
+.byc-fx-stage--undercover_eliminated {
+  background: radial-gradient(circle at 50% 38%, rgba(57, 124, 120, 0.42) 0%, rgba(15, 25, 42, 0.94) 62%, rgba(7, 12, 22, 0.98) 100%);
+}
+
 .byc-fx-stage-canvas {
   position: fixed;
   inset: 0;
@@ -866,6 +889,49 @@
   filter: drop-shadow(0 16px 34px rgba(250, 204, 21, 0.52));
 }
 
+/* ---- Undercover 3D Spy Dossier Eliminated ---- */
+@keyframes byc-fx-uc-scan {
+  0%, 100% { transform: translateY(0); opacity: 0.9; }
+  50% { transform: translateY(84px); opacity: 0.45; }
+}
+
+.byc-fx-floor-ring--uc-1 { border-color: rgba(215, 173, 102, 0.78); box-shadow: 0 0 28px rgba(57, 124, 120, 0.52); }
+.byc-fx-floor-ring--uc-2 { animation-delay: 0.75s; border-color: rgba(57, 124, 120, 0.72); }
+
+.byc-fx-uc-dossier-rig {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  animation: byc-fx-crest-pop 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.byc-fx-uc-svg {
+  width: min(66vw, 240px);
+  height: auto;
+  filter: drop-shadow(0 16px 36px rgba(57, 124, 120, 0.45));
+}
+
+.byc-fx-uc-scanline {
+  filter: drop-shadow(0 0 8px #5eead4);
+  animation: byc-fx-uc-scan 1.7s ease-in-out infinite;
+}
+
+.byc-fx-uc-stamp-3d {
+  margin-top: -36px;
+  padding: 8px 24px;
+  border: 3.5px solid #d7ad66;
+  border-radius: 10px;
+  background: rgba(153, 27, 27, 0.85);
+  color: #f3d79e;
+  font: 900 clamp(18px, 5vw, 24px)/1 "Manrope", sans-serif;
+  letter-spacing: 0.18em;
+  box-shadow: 0 0 28px rgba(215, 173, 102, 0.55), 0 8px 22px rgba(0, 0, 0, 0.55);
+  animation: byc-fx-seal-slam-3d 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+}
+
 .byc-fx-vote-seal {
   position: relative;
   display: flex;
@@ -1072,4 +1138,20 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.6));
+}
+
+/* ---------- Balanced Typography Wrapping for All Game Effects ---------- */
+.byc-fx-outcome-eyebrow,
+.byc-fx-outcome-title,
+.byc-fx-elim-badge,
+.byc-fx-elim-headline,
+.byc-fx-stage-eyebrow,
+.byc-fx-stage-title {
+  text-wrap: balance;
+}
+
+.byc-fx-outcome-sub,
+.byc-fx-elim-caption,
+.byc-fx-stage-caption {
+  text-wrap: pretty;
 }

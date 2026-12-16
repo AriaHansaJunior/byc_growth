@@ -503,3 +503,22 @@
     opacity: 0;
   }
 }
+
+/* Balanced Typography Wrapping (BYC Growth 100) */
+.game-shell h1,
+.game-shell h2,
+.game-shell h3,
+.game-shell h4,
+.growth-content h1,
+.growth-content h2,
+.growth-content h3,
+.growth-title h1,
+.growth-title h2 {
+  text-wrap: balance;
+}
+
+.game-shell p,
+.game-shell li,
+.growth-content p {
+  text-wrap: pretty;
+}
