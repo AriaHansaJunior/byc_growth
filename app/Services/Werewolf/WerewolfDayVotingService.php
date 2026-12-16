@@ -380,7 +380,7 @@ class WerewolfDayVotingService
         $abstainCount = 0;
         foreach ($attemptVotes as $vote) {
             if ($vote->target_participant_id === null) {
-                $abstainWeight += max(1, (int) $vote->vote_weight);
+                $abstainWeight += 1;
                 $abstainCount++;
                 continue;
             }
