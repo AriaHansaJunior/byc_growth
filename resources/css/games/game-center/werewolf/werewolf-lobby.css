@@ -372,6 +372,27 @@
   color: #faf8f1;
 }
 
+.ww-admin-completed-bar {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.ww-admin-completed-bar[hidden] {
+  display: none !important;
+}
+
+.ww-faction-pill.is-lovers {
+  background: #fce7f3;
+  color: #9d174d;
+  border: 1px solid #f9a8d4;
+}
+
 .ww-modal-backdrop {
   position: fixed;
   inset: 0;

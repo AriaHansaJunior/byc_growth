@@ -21,9 +21,71 @@ function escapeHtml(text) {
 }
 
 export function launchConfetti(game = 'werewolf', title = 'Victory!', subtitle = '') {
+    const existingOverlay = document.querySelector('.byc-fx-win-overlay');
+    if (existingOverlay) {
+        if (typeof existingOverlay._bycCleanup === 'function') existingOverlay._bycCleanup();
+        existingOverlay.remove();
+    }
+    document.querySelectorAll('.byc-fx-canvas').forEach((c) => c.remove());
+
     const colors = PALETTES[game] || PALETTES.werewolf;
+    const festiveColors = [...colors, '#FFE066', '#FFFFFF', '#FDE68A'];
+
+    const overlay = document.createElement('div');
+    overlay.className = `byc-fx-win-overlay is-${game}`;
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+
+    overlay.innerHTML = `
+        <div class="byc-fx-win-rays" aria-hidden="true"></div>
+        <div class="byc-fx-win-stage">
+            <div class="byc-fx-win-crest-wrap" aria-hidden="true">
+                <div class="byc-fx-win-ring byc-fx-win-ring--1"></div>
+                <div class="byc-fx-win-ring byc-fx-win-ring--2"></div>
+                <svg class="byc-fx-win-crest" viewBox="0 0 180 160">
+                    <defs>
+                        <linearGradient id="wwWinGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#fef9c3" />
+                            <stop offset="45%" stop-color="#facc15" />
+                            <stop offset="100%" stop-color="#ca8a04" />
+                        </linearGradient>
+                        <linearGradient id="wwWinEmerald" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#bad259" />
+                            <stop offset="100%" stop-color="#2e7d32" />
+                        </linearGradient>
+                        <filter id="wwWinGlow" x="-30%" y="-30%" width="160%" height="160%">
+                            <feGaussianBlur stdDeviation="5" result="b" />
+                            <feMerge>
+                                <feMergeNode in="b" />
+                                <feMergeNode in="SourceGraphic" />
+                            </feMerge>
+                        </filter>
+                    </defs>
+                    <g filter="url(#wwWinGlow)">
+                        <!-- Crown / Trophy Crest -->
+                        <path d="M 36 106 L 26 52 L 62 76 L 90 34 L 118 76 L 154 52 L 144 106 Z" fill="url(#wwWinGold)" stroke="#fef9c3" stroke-width="3" stroke-linejoin="round" />
+                        <rect x="36" y="108" width="108" height="16" rx="6" fill="url(#wwWinGold)" stroke="#fef9c3" stroke-width="2.5" />
+                        <rect x="48" y="128" width="84" height="12" rx="6" fill="url(#wwWinEmerald)" stroke="#e6f4a6" stroke-width="2" />
+                        <!-- Crown Jewels -->
+                        <circle cx="90" cy="30" r="7" fill="#fef08a" />
+                        <circle cx="24" cy="48" r="5.5" fill="#bad259" />
+                        <circle cx="156" cy="48" r="5.5" fill="#bad259" />
+                        <circle cx="90" cy="86" r="8" fill="#1b3620" stroke="#fef08a" stroke-width="2.5" />
+                    </g>
+                </svg>
+            </div>
+            <div class="byc-fx-win-copy">
+                <span class="byc-fx-outcome-eyebrow">VICTORY</span>
+                <h2 class="byc-fx-outcome-title">${escapeHtml(title || 'Victory!')}</h2>
+                ${subtitle ? `<p class="byc-fx-outcome-sub">${escapeHtml(subtitle)}</p>` : ''}
+                <button type="button" class="byc-fx-dismiss-btn byc-fx-win-btn" data-fx-close>View Match Summary</button>
+            </div>
+        </div>
+    `;
+
     const canvas = document.createElement('canvas');
     canvas.className = 'byc-fx-canvas';
+    document.body.appendChild(overlay);
     document.body.appendChild(canvas);
 
     const ctx = canvas.getContext('2d');
@@ -35,97 +97,200 @@ export function launchConfetti(game = 'werewolf', title = 'Victory!', subtitle =
     window.addEventListener('resize', resize);
 
     const particles = [];
-    const total = 150;
-    for (let i = 0; i < total; i++) {
-        const fromLeft = i % 3 === 0;
-        const fromRight = i % 3 === 1;
-        const x = fromLeft
-            ? Math.random() * 60
-            : fromRight
-                ? canvas.width - Math.random() * 60
-                : Math.random() * canvas.width;
-        const y = fromLeft || fromRight
-            ? canvas.height - Math.random() * 140
-            : -20 - Math.random() * 160;
-        const vx = fromLeft
-            ? 4 + Math.random() * 7
-            : fromRight
-                ? -(4 + Math.random() * 7)
-                : (Math.random() - 0.5) * 4;
-        const vy = fromLeft || fromRight
-            ? -(10 + Math.random() * 10)
-            : 2 + Math.random() * 4;
 
-        particles.push({
-            x,
-            y,
-            vx,
-            vy,
-            size: 6 + Math.random() * 7,
-            color: colors[i % colors.length],
-            rotation: Math.random() * Math.PI * 2,
-            vRot: (Math.random() - 0.5) * 0.22,
-            shape: i % 4 === 0 ? 'circle' : 'rect',
-            alpha: 1,
-        });
-    }
+    const spawnCannons = (countPerSide = 65) => {
+        for (let i = 0; i < countPerSide * 2; i++) {
+            const fromLeft = i % 2 === 0;
+            const x = fromLeft ? Math.random() * 50 : canvas.width - Math.random() * 50;
+            const y = canvas.height - Math.random() * 120;
+            const angle = fromLeft
+                ? -Math.PI * (0.18 + Math.random() * 0.25)
+                : -Math.PI * (0.57 + Math.random() * 0.25);
+            const speed = 10 + Math.random() * 11;
+            particles.push({
+                x,
+                y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                gravity: 0.24,
+                drag: 0.99,
+                size: 7 + Math.random() * 7,
+                color: festiveColors[Math.floor(Math.random() * festiveColors.length)],
+                rotation: Math.random() * Math.PI * 2,
+                vRot: (Math.random() - 0.5) * 0.24,
+                tilt: Math.random() * Math.PI,
+                vTilt: 0.08 + Math.random() * 0.12,
+                shape: i % 5 === 0 ? 'star' : i % 3 === 0 ? 'circle' : 'ribbon',
+                alpha: 1,
+                decay: 0.0022,
+            });
+        }
+    };
 
-    let banner = null;
-    if (title) {
-        banner = document.createElement('div');
-        banner.className = `byc-fx-win-banner is-${game}`;
-        banner.innerHTML = `
-            <span class="byc-fx-outcome-eyebrow">VICTORY</span>
-            <h3 class="byc-fx-outcome-title" style="font-size: 22px; margin-bottom: 4px;">${escapeHtml(title)}</h3>
-            ${subtitle ? `<p class="byc-fx-outcome-sub" style="margin-bottom: 0; font-size: 13.5px;">${escapeHtml(subtitle)}</p>` : ''}
-        `;
-        document.body.appendChild(banner);
+    const spawnTopShower = (count = 75) => {
+        for (let i = 0; i < count; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: -15 - Math.random() * 120,
+                vx: (Math.random() - 0.5) * 3.2,
+                vy: 2.2 + Math.random() * 3.8,
+                gravity: 0.06,
+                drag: 0.995,
+                size: 6 + Math.random() * 6,
+                color: festiveColors[Math.floor(Math.random() * festiveColors.length)],
+                rotation: Math.random() * Math.PI * 2,
+                vRot: (Math.random() - 0.5) * 0.16,
+                tilt: Math.random() * Math.PI,
+                vTilt: 0.06 + Math.random() * 0.1,
+                shape: i % 4 === 0 ? 'star' : i % 3 === 0 ? 'circle' : 'ribbon',
+                alpha: 1,
+                decay: 0.002,
+            });
+        }
+    };
+
+    const spawnFirework = (fxX, fxY, count = 58) => {
+        const baseColor = festiveColors[Math.floor(Math.random() * festiveColors.length)];
+        for (let i = 0; i < count; i++) {
+            const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
+            const speed = 2.5 + Math.random() * 6.5;
+            particles.push({
+                x: fxX,
+                y: fxY,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                gravity: 0.08,
+                drag: 0.965,
+                size: 3.5 + Math.random() * 4,
+                color: i % 3 === 0 ? '#FFFFFF' : i % 2 === 0 ? baseColor : festiveColors[Math.floor(Math.random() * festiveColors.length)],
+                rotation: Math.random() * Math.PI * 2,
+                vRot: (Math.random() - 0.5) * 0.2,
+                tilt: 0,
+                vTilt: 0,
+                shape: i % 2 === 0 ? 'star' : 'circle',
+                alpha: 1,
+                decay: 0.011 + Math.random() * 0.008,
+                glow: true,
+            });
+        }
+    };
+
+    // Multi-wave celebration!
+    spawnCannons(70);
+    spawnTopShower(80);
+    spawnFirework(canvas.width * 0.5, canvas.height * 0.24, 62);
+
+    const waveTimers = [
         setTimeout(() => {
-            if (banner && banner.parentNode) banner.remove();
-        }, 5200);
-    }
+            spawnFirework(canvas.width * 0.22, canvas.height * 0.28, 56);
+            spawnFirework(canvas.width * 0.78, canvas.height * 0.26, 56);
+            spawnTopShower(55);
+        }, 1250),
+        setTimeout(() => {
+            spawnCannons(65);
+            spawnFirework(canvas.width * 0.5, canvas.height * 0.2, 68);
+        }, 2600),
+        setTimeout(() => {
+            spawnFirework(canvas.width * 0.28, canvas.height * 0.22, 60);
+            spawnFirework(canvas.width * 0.72, canvas.height * 0.24, 60);
+            spawnCannons(55);
+            spawnTopShower(65);
+        }, 4100),
+        setTimeout(() => {
+            spawnFirework(canvas.width * 0.5, canvas.height * 0.25, 70);
+            spawnTopShower(45);
+        }, 5700),
+    ];
 
+    let stopped = false;
+    let rafId = null;
     const start = performance.now();
-    const duration = 4800;
+    const duration = 9000;
+
+    function drawStar(c, r) {
+        c.beginPath();
+        for (let i = 0; i < 4; i++) {
+            const a = (i * Math.PI) / 2;
+            c.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+            c.lineTo(Math.cos(a + Math.PI / 4) * (r * 0.36), Math.sin(a + Math.PI / 4) * (r * 0.36));
+        }
+        c.closePath();
+        c.fill();
+    }
 
     function frame(now) {
+        if (stopped) return;
         const elapsed = now - start;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        const fadeStart = duration - 1200;
-        const globalAlpha = elapsed > fadeStart ? Math.max(0, 1 - (elapsed - fadeStart) / 1200) : 1;
+        const fadeStart = duration - 1400;
+        const globalAlpha = elapsed > fadeStart ? Math.max(0, 1 - (elapsed - fadeStart) / 1400) : 1;
 
-        for (const p of particles) {
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
             p.x += p.vx;
             p.y += p.vy;
-            p.vy += 0.26;
-            p.vx *= 0.992;
+            p.vy += p.gravity;
+            p.vx *= p.drag;
+            p.vy *= p.drag;
             p.rotation += p.vRot;
+            p.tilt += p.vTilt;
+            p.alpha -= p.decay;
+
+            if (p.alpha <= 0 || p.y > canvas.height + 60) {
+                particles.splice(i, 1);
+                continue;
+            }
 
             ctx.save();
-            ctx.globalAlpha = globalAlpha;
+            ctx.globalAlpha = Math.max(0, Math.min(1, p.alpha * globalAlpha));
             ctx.translate(p.x, p.y);
             ctx.rotate(p.rotation);
             ctx.fillStyle = p.color;
+            if (p.glow) {
+                ctx.shadowColor = p.color;
+                ctx.shadowBlur = 12;
+            }
             if (p.shape === 'circle') {
                 ctx.beginPath();
                 ctx.arc(0, 0, p.size * 0.45, 0, Math.PI * 2);
                 ctx.fill();
+            } else if (p.shape === 'star') {
+                drawStar(ctx, p.size * 0.85);
             } else {
-                ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.6);
+                const scaleY = Math.cos(p.tilt);
+                ctx.scale(1, Math.abs(scaleY) < 0.2 ? 0.2 : scaleY);
+                ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.62);
             }
             ctx.restore();
         }
 
         if (elapsed < duration) {
-            requestAnimationFrame(frame);
+            rafId = requestAnimationFrame(frame);
         } else {
             window.removeEventListener('resize', resize);
-            canvas.remove();
+            if (canvas.parentNode) canvas.remove();
         }
     }
 
-    requestAnimationFrame(frame);
+    rafId = requestAnimationFrame(frame);
+
+    const cleanup = () => {
+        if (stopped) return;
+        stopped = true;
+        waveTimers.forEach((t) => clearTimeout(t));
+        if (rafId) cancelAnimationFrame(rafId);
+        window.removeEventListener('resize', resize);
+        if (canvas.parentNode) canvas.remove();
+        if (overlay.parentNode) overlay.remove();
+    };
+
+    overlay._bycCleanup = cleanup;
+    overlay.addEventListener('click', (e) => {
+        if (e.target === overlay || e.target.closest('[data-fx-close]')) {
+            cleanup();
+        }
+    });
 }
 
 export function showScreenCrack(game = 'werewolf', title = 'Defeat', subtitle = 'Better luck in the next match.') {
@@ -161,7 +326,7 @@ export function showScreenCrack(game = 'werewolf', title = 'Defeat', subtitle = 
     document.body.appendChild(overlay);
 }
 
-export function showEliminationBanner({ game = 'werewolf', kind = 'werewolf_kill', badge = '', headline = '', caption = '', onClose = null }) {
+export function showEliminationBanner({ game = 'werewolf', kind = 'werewolf_kill', badge = '', headline = '', caption = '', duration = 10000, onClose = null }) {
     const existing = document.querySelector('.byc-fx-elim-backdrop');
     if (existing) {
         if (typeof existing._bycCleanup === 'function') existing._bycCleanup();
@@ -179,6 +344,36 @@ export function showEliminationBanner({ game = 'werewolf', kind = 'werewolf_kill
                 <path class="byc-fx-claw-line" d="M 106 20 C 78 42, 54 64, 30 92" />
                 <path class="byc-fx-claw-line" d="M 116 32 C 88 54, 66 74, 44 98" />
                 <path class="byc-fx-claw-line" d="M 122 46 C 98 66, 78 82, 60 100" />
+            </svg>
+        `;
+    } else if (kind === 'werewolf_hunter') {
+        cardClass = 'byc-fx-elim-card--werewolf-hunter';
+        visualHtml = `
+            <svg viewBox="0 0 96 96" width="84" height="84" aria-hidden="true">
+                <circle cx="48" cy="48" r="32" fill="none" stroke="#fb923c" stroke-width="3.5" stroke-dasharray="12 6" />
+                <circle cx="48" cy="48" r="14" fill="rgba(239,68,68,0.22)" stroke="#f87171" stroke-width="3" />
+                <line x1="48" y1="6" x2="48" y2="28" stroke="#fed7aa" stroke-width="3.5" stroke-linecap="round" />
+                <line x1="48" y1="68" x2="48" y2="90" stroke="#fed7aa" stroke-width="3.5" stroke-linecap="round" />
+                <line x1="6" y1="48" x2="28" y2="48" stroke="#fed7aa" stroke-width="3.5" stroke-linecap="round" />
+                <line x1="68" y1="48" x2="90" y2="48" stroke="#fed7aa" stroke-width="3.5" stroke-linecap="round" />
+            </svg>
+        `;
+    } else if (kind === 'werewolf_poison') {
+        cardClass = 'byc-fx-elim-card--werewolf-poison';
+        visualHtml = `
+            <svg viewBox="0 0 96 96" width="82" height="82" aria-hidden="true">
+                <rect x="40" y="10" width="16" height="9" rx="3" fill="#a855f7" />
+                <path d="M 41 19 L 41 33 L 22 62 C 18 69 23 82 33 82 L 63 82 C 73 82 78 69 74 62 L 55 33 L 55 19 Z" fill="rgba(126,34,206,0.38)" stroke="#d8b4fe" stroke-width="3" stroke-linejoin="round" />
+                <path d="M 27 58 Q 40 53 48 58 T 69 58 L 72 64 C 75 70 71 78 63 78 L 33 78 C 25 78 21 70 24 64 Z" fill="#a855f7" />
+                <circle cx="48" cy="67" r="6" fill="#a3e635" />
+            </svg>
+        `;
+    } else if (kind === 'werewolf_lovers') {
+        cardClass = 'byc-fx-elim-card--werewolf-lovers';
+        visualHtml = `
+            <svg viewBox="0 0 96 96" width="80" height="80" aria-hidden="true">
+                <path d="M 48 80 C 48 80 16 58 16 36 C 16 24 26 16 36 16 C 42 16 46 20 48 25 C 50 20 54 16 60 16 C 70 16 80 24 80 36 C 80 58 48 80 48 80 Z" fill="rgba(244,63,94,0.35)" stroke="#fda4af" stroke-width="3.5" />
+                <path d="M 48 25 L 43 42 L 53 54 L 46 72" fill="none" stroke="#fff1f2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
         `;
     } else if (kind === 'werewolf_safe') {
@@ -215,7 +410,7 @@ export function showEliminationBanner({ game = 'werewolf', kind = 'werewolf_kill
     let closed = false;
     const autoTimer = setTimeout(() => {
         close();
-    }, 10000);
+    }, duration);
 
     const close = () => {
         if (closed) return;

@@ -438,13 +438,22 @@ class WerewolfLobbyService
 
         $rows = $participants->values()->map(function (WerewolfParticipant $p, int $idx) {
             $assignment = $p->roleAssignment;
+            $baseRoleName = $assignment ? ucwords(str_replace('_', ' ', $assignment->assigned_role)) : null;
+            $isConverted = (bool) $p->is_alpha_converted;
+            $effectiveRoleName = $baseRoleName !== null
+                ? ($isConverted ? "Werewolf (ex-{$baseRoleName})" : $baseRoleName)
+                : null;
+            $effectiveFactionRaw = $p->current_faction ?: ($assignment?->original_faction);
+            $effectiveFaction = $effectiveFactionRaw ? ucfirst($effectiveFactionRaw) : null;
 
             return array_merge($p->toModeratorArray(), [
                 'number' => $idx + 1,
                 'joined_display' => $p->joined_at?->format('Y-m-d H:i:s') ?? '-',
                 'assigned_role' => $assignment?->assigned_role,
-                'role_name' => $assignment ? ucwords(str_replace('_', ' ', $assignment->assigned_role)) : null,
-                'original_faction' => $assignment ? ucfirst($assignment->original_faction) : null,
+                'role_name' => $effectiveRoleName,
+                'original_role_name' => $baseRoleName,
+                'original_faction' => $effectiveFaction,
+                'is_alpha_converted' => $isConverted,
                 'role_confirmed' => $assignment?->revealed_confirmed_at !== null,
                 'confirmed_at' => $assignment?->revealed_confirmed_at?->format('H:i:s'),
             ]);

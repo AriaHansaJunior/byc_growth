@@ -142,43 +142,131 @@
   transform: translateY(-1px);
 }
 
-/* ---------- Win Banner Toast (paired with Confetti) ---------- */
-.byc-fx-win-banner {
+/* ---------- Grand Victory Stage Overlay (paired with Multi-Wave Fireworks & Confetti) ---------- */
+@keyframes byc-fx-rays-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes byc-fx-crest-pop {
+  0% { opacity: 0; transform: translate3d(0, 28px, -80px) scale(0.55) rotateY(-24deg); }
+  60% { opacity: 1; transform: translate3d(0, -6px, 16px) scale(1.08) rotateY(6deg); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotateY(0deg); }
+}
+
+@keyframes byc-fx-crest-float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-8px) scale(1.03); }
+}
+
+.byc-fx-win-overlay {
   position: fixed;
-  top: 84px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 9991;
-  max-width: 92vw;
-  width: 420px;
-  padding: 18px 22px;
-  border-radius: 18px;
-  text-align: center;
-  color: #ffffff;
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.38);
+  inset: 0;
+  z-index: 9986;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+  overflow-x: hidden;
+  overflow-y: auto;
+  perspective: 1100px;
+  backdrop-filter: blur(5px);
   animation: byc-fx-fade-in 0.35s ease-out;
 }
 
-.byc-fx-win-banner.is-werewolf {
-  background: linear-gradient(145deg, #1b3620 0%, #0f2113 100%);
-  border: 1.5px solid #bad259;
+.byc-fx-win-overlay.is-werewolf {
+  background: radial-gradient(circle at 50% 40%, rgba(186, 210, 89, 0.34) 0%, rgba(18, 42, 22, 0.9) 55%, rgba(7, 17, 9, 0.96) 100%);
 }
 
-.byc-fx-win-banner.is-undercover {
-  background: linear-gradient(145deg, #17243b 0%, #101a2b 100%);
-  border: 1.5px solid #d7ad66;
+.byc-fx-win-overlay.is-undercover {
+  background: radial-gradient(circle at 50% 40%, rgba(215, 173, 102, 0.32) 0%, rgba(18, 30, 52, 0.9) 55%, rgba(9, 15, 28, 0.96) 100%);
 }
 
-.byc-fx-win-banner .byc-fx-outcome-eyebrow {
-  background: rgba(186, 210, 89, 0.22);
-  color: #e6f4a6;
-  border-color: rgba(186, 210, 89, 0.55);
+.byc-fx-win-rays {
+  position: fixed;
+  top: 40%;
+  left: 50%;
+  width: min(140vw, 820px);
+  height: min(140vw, 820px);
+  border-radius: 50%;
+  pointer-events: none;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(253, 224, 71, 0.14) 0deg 12deg,
+    transparent 12deg 24deg
+  );
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.9) 10%, transparent 68%);
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.9) 10%, transparent 68%);
+  animation: byc-fx-rays-spin 22s linear infinite;
 }
 
-.byc-fx-win-banner.is-undercover .byc-fx-outcome-eyebrow {
-  background: rgba(215, 173, 102, 0.22);
-  color: #f3d79e;
-  border-color: rgba(215, 173, 102, 0.55);
+.byc-fx-win-stage {
+  position: relative;
+  z-index: 2;
+  max-width: 500px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+}
+
+.byc-fx-win-crest-wrap {
+  position: relative;
+  width: min(58vw, 210px);
+  height: min(52vw, 190px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+}
+
+.byc-fx-win-ring {
+  position: absolute;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(250, 204, 21, 0.65);
+  box-shadow: 0 0 28px rgba(250, 204, 21, 0.45);
+  bottom: -26px;
+  animation: byc-fx-ring-expand 2.1s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.byc-fx-win-ring--2 {
+  animation-delay: 0.9s;
+  border-color: rgba(186, 210, 89, 0.6);
+}
+
+.byc-fx-win-crest {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 14px 32px rgba(250, 204, 21, 0.48));
+  animation: byc-fx-crest-pop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards, byc-fx-crest-float 2.6s ease-in-out 0.7s infinite;
+}
+
+.byc-fx-win-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.byc-fx-win-overlay .byc-fx-outcome-eyebrow {
+  background: rgba(250, 204, 21, 0.22);
+  color: #fef08a;
+  border-color: rgba(250, 204, 21, 0.58);
+}
+
+.byc-fx-win-btn {
+  background: linear-gradient(135deg, #bad259 0%, #8fb339 100%);
+  border-color: rgba(254, 249, 195, 0.65);
+  color: #122214;
+  font-weight: 800;
+  box-shadow: 0 10px 26px rgba(186, 210, 89, 0.38);
+}
+
+.byc-fx-win-btn:hover {
+  background: linear-gradient(135deg, #cae06b 0%, #9ec442 100%);
 }
 
 /* ---------- Dramatic Elimination Spotlight Overlay ---------- */
@@ -233,6 +321,22 @@
 .byc-fx-elim-card--werewolf-safe {
   background: radial-gradient(circle at top, rgba(52, 211, 153, 0.28), transparent 60%), linear-gradient(160deg, #122a1e 0%, #0a1811 100%);
   border: 1.5px solid rgba(110, 231, 183, 0.6);
+}
+
+.byc-fx-elim-card--werewolf-hunter {
+  background: radial-gradient(circle at top, rgba(234, 88, 12, 0.36), transparent 62%), linear-gradient(160deg, #27130c 0%, #120806 100%);
+  border: 1.5px solid rgba(251, 146, 60, 0.72);
+  animation: byc-fx-shake 0.45s ease-out;
+}
+
+.byc-fx-elim-card--werewolf-poison {
+  background: radial-gradient(circle at top, rgba(147, 51, 234, 0.38), transparent 62%), linear-gradient(160deg, #1f0d2e 0%, #0e0617 100%);
+  border: 1.5px solid rgba(192, 132, 252, 0.72);
+}
+
+.byc-fx-elim-card--werewolf-lovers {
+  background: radial-gradient(circle at top, rgba(225, 29, 72, 0.36), transparent 62%), linear-gradient(160deg, #280c18 0%, #12050b 100%);
+  border: 1.5px solid rgba(253, 164, 175, 0.72);
 }
 
 .byc-fx-elim-card--undercover {

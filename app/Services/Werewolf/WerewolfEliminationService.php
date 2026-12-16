@@ -68,7 +68,11 @@ class WerewolfEliminationService
         $eliminatedRecords = $res['eliminated_records'] ?? [];
 
         foreach ($pendingIds as $pid) {
-            $cause = (in_array($pid, $poisonedIds, true) && $pid !== $wolfVictimId)
+            $killedByWolf = ($pid === $wolfVictimId)
+                && empty($res['alpha_converted'])
+                && empty($res['prevented_by_doctor'])
+                && empty($res['prevented_by_witch_heal']);
+            $cause = (in_array($pid, $poisonedIds, true) && !$killedByWolf)
                 ? 'witch_poison'
                 : 'werewolf_attack';
             $this->eliminateWithLoversChain($lockedRoom, $pid, $cause, 'night_resolution', $round, $eliminatedRecords);
@@ -602,6 +606,11 @@ class WerewolfEliminationService
 
         $names = array_values(array_unique(array_column($eliminatedRecords, 'nickname')));
         $eliminatedIds = array_values(array_unique(array_map('intval', array_column($eliminatedRecords, 'participant_id'))));
+        $eliminatedEvents = array_values(array_map(fn (array $rec) => [
+            'participant_id' => (int) ($rec['participant_id'] ?? 0),
+            'nickname' => (string) ($rec['nickname'] ?? ''),
+            'cause' => (string) ($rec['cause'] ?? 'werewolf_attack'),
+        ], $eliminatedRecords));
         $narrationText = empty($names)
             ? 'No one was eliminated last night.'
             : 'Eliminated last night: ' . implode(', ', $names) . '.';
@@ -610,6 +619,7 @@ class WerewolfEliminationService
             'type' => 'night_deaths',
             'message' => $narrationText,
             'eliminated_ids' => $eliminatedIds,
+            'eliminated_events' => $eliminatedEvents,
             'round' => $round,
         ];
 
@@ -649,6 +659,11 @@ class WerewolfEliminationService
 
         $names = array_values(array_unique(array_column($eliminatedRecords, 'nickname')));
         $eliminatedIds = array_values(array_unique(array_map('intval', array_column($eliminatedRecords, 'participant_id'))));
+        $eliminatedEvents = array_values(array_map(fn (array $rec) => [
+            'participant_id' => (int) ($rec['participant_id'] ?? 0),
+            'nickname' => (string) ($rec['nickname'] ?? ''),
+            'cause' => (string) ($rec['cause'] ?? 'day_vote'),
+        ], $eliminatedRecords));
         $narrationText = empty($names)
             ? 'No one was eliminated today.'
             : 'Eliminated today: ' . implode(', ', $names) . '.';
@@ -657,6 +672,7 @@ class WerewolfEliminationService
             'type' => 'day_elimination',
             'message' => $narrationText,
             'eliminated_ids' => $eliminatedIds,
+            'eliminated_events' => $eliminatedEvents,
             'round' => $round,
         ];
 

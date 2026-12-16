@@ -408,6 +408,7 @@ function initAdminLobby() {
     const modProceedBtn = document.getElementById('btn-ww-mod-proceed-voting');
     const modTimeline = document.getElementById('ww-mod-timeline');
     const toggleAllRolesBtn = document.getElementById('btn-ww-toggle-all-roles');
+    const completedBar = document.getElementById('ww-admin-completed-bar');
     const skipModal = document.getElementById('ww-skip-confirm-modal');
     const skipCancelBtn = document.getElementById('btn-ww-skip-cancel');
     const skipConfirmBtn = document.getElementById('btn-ww-skip-confirm');
@@ -494,10 +495,16 @@ function initAdminLobby() {
                         ? (row.role_name ? escapeHtml(row.role_name) : '&mdash;')
                         : '<span class="ww-secret-pill">Hidden</span>';
 
+                const factionPillClass = row.original_faction === 'Evil'
+                    ? 'is-evil'
+                    : row.original_faction === 'Lovers'
+                        ? 'is-lovers'
+                        : 'is-good';
+
                 const factionHtml = !hasSecret || !row.original_faction
                     ? '&mdash;'
                     : isRevealed
-                        ? `<span class="ww-faction-pill ${row.original_faction === 'Evil' ? 'is-evil' : 'is-good'}">${escapeHtml(row.original_faction)}</span>`
+                        ? `<span class="ww-faction-pill ${factionPillClass}">${escapeHtml(row.original_faction)}</span>`
                         : '<span class="ww-secret-pill">Hidden</span>';
 
                 const confirmHtml = row.assigned_role
@@ -556,6 +563,9 @@ function initAdminLobby() {
 
         const capStatus = room.status.charAt(0).toUpperCase() + room.status.slice(1);
         statusBadge.textContent = `Status: ${capStatus}`;
+        if (completedBar) {
+            completedBar.hidden = room.status !== 'completed';
+        }
         if (phaseBadge && room.current_phase) {
             const phaseLabel = room.current_phase.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
             phaseBadge.textContent = `Phase: ${phaseLabel}`;
