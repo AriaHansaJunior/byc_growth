@@ -92,6 +92,14 @@
   border-radius: 20px;
   overflow: hidden;
   background: var(--forest-dark);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.hero-slides-track:active {
+  cursor: grabbing;
 }
 
 .hero-group-photo {

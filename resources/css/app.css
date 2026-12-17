@@ -34,3 +34,6 @@
 
 /* Shared Game Visual Effects (Confetti, Screen Crack, Elimination Animations) */
 @import './games/game-effects.css';
+
+/* Global Typography & Line-Break Polish */
+@import './byc-growth/typography-polish.css';

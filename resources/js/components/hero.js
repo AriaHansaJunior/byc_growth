@@ -128,4 +128,69 @@ function initHeroSlideshow() {
     // Pause on hover, resume on leave
     container.addEventListener('mouseenter', stopTimer);
     container.addEventListener('mouseleave', startTimer);
+
+    // Prevent native ghost-image dragging on desktop
+    container.addEventListener('dragstart', (e) => {
+        e.preventDefault();
+    });
+
+    // Touch & pointer swipe support (left = next, right = previous)
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let isSwiping = false;
+    const SWIPE_THRESHOLD = 38;
+
+    container.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1 || e.target.closest('.slide-dot')) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        isSwiping = true;
+        stopTimer();
+    }, { passive: true });
+
+    container.addEventListener('touchend', (e) => {
+        if (!isSwiping || e.changedTouches.length === 0) return;
+        isSwiping = false;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+
+        if (Math.abs(dx) >= SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy) * 1.1) {
+            if (dx < 0) {
+                goToSlide(currentIndex + 1);
+            } else {
+                goToSlide(currentIndex - 1);
+            }
+        }
+        startTimer();
+    }, { passive: true });
+
+    container.addEventListener('touchcancel', () => {
+        isSwiping = false;
+        startTimer();
+    }, { passive: true });
+
+    // Desktop mouse drag-to-swipe support
+    let mouseStartX = 0;
+    let mouseDragging = false;
+
+    container.addEventListener('mousedown', (e) => {
+        if (e.button !== 0 || e.target.closest('.slide-dot')) return;
+        mouseStartX = e.clientX;
+        mouseDragging = true;
+        stopTimer();
+    });
+
+    window.addEventListener('mouseup', (e) => {
+        if (!mouseDragging) return;
+        mouseDragging = false;
+        const dx = e.clientX - mouseStartX;
+        if (Math.abs(dx) >= SWIPE_THRESHOLD) {
+            if (dx < 0) {
+                goToSlide(currentIndex + 1);
+            } else {
+                goToSlide(currentIndex - 1);
+            }
+        }
+        startTimer();
+    });
 }

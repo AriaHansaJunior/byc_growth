@@ -1,0 +1,45 @@
+/* ==========================================================================
+   BYC GROWTH — Global Typography & Line-Break Polish
+   Ensures clean, balanced line wrapping across Mobile, Tablet, and Desktop
+   for headings, descriptions, cards, badges, and buttons without shifting layout.
+   ========================================================================== */
+
+h1, h2, h3, h4, h5, h6,
+.eyebrow,
+.section-title,
+.hero-copy h1,
+.scripture-card blockquote,
+.button,
+.btn,
+button:not(.slide-dot):not(.toast-close),
+.badge,
+.pill,
+.ww-badge,
+.uc-badge {
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+p,
+li,
+figcaption,
+blockquote,
+.lead,
+.subtitle,
+.desc,
+.hero-copy p,
+.ww-field-help,
+.uc-caption,
+.uc-body-text {
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+/* Keep button & pill labels crisp and centered without awkward single-word orphans */
+.button,
+.btn,
+.uc-btn,
+.ww-action-btn,
+.ww-mod-btn {
+  text-align: center;
+}
