@@ -76,13 +76,7 @@
   border-radius: 28px;
   padding: 12px;
   box-shadow: var(--shadow);
-  transition: transform .3s ease, box-shadow .3s ease;
   overflow: hidden;
-}
-
-.hero-photo-frame:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 24px 60px rgba(32, 48, 41, .16);
 }
 
 .hero-slides-track {
