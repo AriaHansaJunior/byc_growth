@@ -78,7 +78,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function revokeAndStop(message) {
         localStorage.removeItem(tokenKey);
-        if (pollTimer) clearInterval(pollTimer);
+        if (pollTimer) clearTimeout(pollTimer);
         if (hbTimer) clearInterval(hbTimer);
         contentBox.hidden = true;
         errorBox.hidden = false;
@@ -86,21 +86,28 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     async function fetchLobbyState() {
+        if (document.hidden || inFlightLobby) return;
+        inFlightLobby = true;
         try {
             const res = await fetch("{{ route('undercover.member.lobby-state', ['roomCode' => $roomCode]) }}", {
                 headers: { 'Accept': 'application/json', 'X-Undercover-Token': token }
             });
-            const data = await res.json();
+            const data = await res.json().catch(() => ({}));
             if (res.status === 401 || res.status === 403) {
                 revokeAndStop(data.message);
                 return;
             }
             if (!res.ok || !data.success) {
+                if (res.status >= 500 || res.status === 429) {
+                    consecutiveLobbyErrors = Math.min(5, consecutiveLobbyErrors + 1);
+                }
                 return;
             }
+            consecutiveLobbyErrors = 0;
+            lastLobbyOkAt = Date.now();
 
             if (data.game_status === 'active' && data.card_url) {
-                if (pollTimer) clearInterval(pollTimer);
+                if (pollTimer) clearTimeout(pollTimer);
                 if (hbTimer) clearInterval(hbTimer);
                 window.location.href = data.card_url;
                 return;
@@ -123,12 +130,18 @@ document.addEventListener('DOMContentLoaded', function () {
                 listEl.appendChild(card);
             });
         } catch (e) {
-            // Transient network error: keep valid token and retry on next poll
+            consecutiveLobbyErrors = Math.min(5, consecutiveLobbyErrors + 1);
+            // Transient network error: keep valid token and retry with backoff
+        } finally {
+            inFlightLobby = false;
+            scheduleLobbyPoll();
         }
     }
 
     async function sendHeartbeat() {
-        if (document.hidden) return;
+        if (document.hidden || inFlightHb) return;
+        if (Date.now() - lastLobbyOkAt < 22000) return;
+        inFlightHb = true;
         try {
             const res = await fetch("{{ route('undercover.member.heartbeat', ['roomCode' => $roomCode]) }}", {
                 method: 'POST',
@@ -141,7 +154,10 @@ document.addEventListener('DOMContentLoaded', function () {
             if (res.status === 401 || res.status === 403) {
                 revokeAndStop('Your device session has expired.');
             }
-        } catch (e) {}
+        } catch (e) {
+        } finally {
+            inFlightHb = false;
+        }
     }
 
     document.getElementById('btn-uc-copy-code').addEventListener('click', async function () {
@@ -161,24 +177,40 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         const data = await res.json();
         if (res.ok && data.success) {
-            if (pollTimer) clearInterval(pollTimer);
+            if (pollTimer) clearTimeout(pollTimer);
             if (hbTimer) clearInterval(hbTimer);
             localStorage.removeItem(tokenKey);
             window.location.href = data.redirect_url;
         }
     });
 
+    const baseLobbyPollMs = Math.max(4000, {{ $pollIntervalSeconds * 1000 }});
+    let inFlightLobby = false;
+    let inFlightHb = false;
+    let consecutiveLobbyErrors = 0;
+    let lastLobbyOkAt = 0;
+
+    function scheduleLobbyPoll(overrideMs = null) {
+        if (pollTimer) clearTimeout(pollTimer);
+        if (document.hidden) return;
+        const base = overrideMs !== null ? overrideMs : baseLobbyPollMs;
+        const jitter = Math.floor(Math.random() * 1400);
+        const backoff = consecutiveLobbyErrors > 0 ? Math.min(20000, consecutiveLobbyErrors * 4500) : 0;
+        pollTimer = setTimeout(() => {
+            if (!document.hidden && !inFlightLobby) fetchLobbyState();
+        }, base + jitter + backoff);
+    }
+
     document.addEventListener('visibilitychange', function () {
-        if (!document.hidden) {
+        if (document.hidden) {
+            if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; }
+        } else {
             fetchLobbyState();
-            sendHeartbeat();
         }
     });
 
     fetchLobbyState();
-    sendHeartbeat();
-    pollTimer = setInterval(() => { if (!document.hidden) fetchLobbyState(); }, {{ $pollIntervalSeconds * 1000 }});
-    hbTimer = setInterval(sendHeartbeat, {{ $heartbeatIntervalSeconds * 1000 }});
+    hbTimer = setInterval(sendHeartbeat, Math.max(25000, {{ $heartbeatIntervalSeconds * 1000 }}));
 });
 </script>
 @endsection

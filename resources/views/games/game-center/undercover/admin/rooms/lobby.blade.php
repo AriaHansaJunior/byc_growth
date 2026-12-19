@@ -744,11 +744,35 @@ document.addEventListener('DOMContentLoaded', function () {
         this.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
     });
 
+    let inFlightHostLobby = false;
+    let consecutiveHostErrors = 0;
+    let hostPollTimer = null;
+    const baseHostPollMs = Math.max(4000, {{ $lobbyPayload['poll_interval_seconds'] * 1000 }});
+
+    function scheduleHostLobbyPoll() {
+        if (hostPollTimer) clearTimeout(hostPollTimer);
+        if (document.hidden) return;
+        const jitter = Math.floor(Math.random() * 1200);
+        const backoff = consecutiveHostErrors > 0 ? Math.min(20000, consecutiveHostErrors * 4500) : 0;
+        hostPollTimer = setTimeout(() => {
+            hostPollTimer = null;
+            if (!document.hidden) refreshHostLobby();
+        }, baseHostPollMs + jitter + backoff);
+    }
+
     async function refreshHostLobby() {
+        if (document.hidden || inFlightHostLobby) return;
+        inFlightHostLobby = true;
         try {
             const res = await fetch(statusUrl, { headers: { 'Accept': 'application/json' } });
-            const data = await res.json();
-            if (!res.ok || !data.success) return;
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.success) {
+                if (res.status >= 500 || res.status === 429) {
+                    consecutiveHostErrors = Math.min(5, consecutiveHostErrors + 1);
+                }
+                return;
+            }
+            consecutiveHostErrors = 0;
 
             // Automatically reload Host view when auto-progression advances phase, round, or speaker
             if (data.host_round) {
@@ -804,14 +828,23 @@ document.addEventListener('DOMContentLoaded', function () {
                     </td>
                 </tr>
             `).join('');
-        } catch (e) {}
+        } catch (e) {
+            consecutiveHostErrors = Math.min(5, consecutiveHostErrors + 1);
+        } finally {
+            inFlightHostLobby = false;
+            scheduleHostLobbyPoll();
+        }
     }
 
     document.addEventListener('visibilitychange', function () {
-        if (!document.hidden) refreshHostLobby();
+        if (document.hidden) {
+            if (hostPollTimer) { clearTimeout(hostPollTimer); hostPollTimer = null; }
+        } else {
+            refreshHostLobby();
+        }
     });
 
-    setInterval(() => { if (!document.hidden) refreshHostLobby(); }, {{ $lobbyPayload['poll_interval_seconds'] * 1000 }});
+    scheduleHostLobbyPoll();
 });
 </script>
 @endsection

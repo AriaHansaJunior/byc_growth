@@ -17,7 +17,15 @@ export function initAuthKeyboardShift() {
     const coarseMq = window.matchMedia('(pointer: coarse)');
 
     function isMobileContext() {
-        return mobileMq.matches || (coarseMq.matches && window.innerHeight <= 900);
+        if (mobileMq.matches) return true;
+        // On tablets/touch laptops in landscape with a hardware keyboard, only raise
+        // if the visual viewport actually shrank (virtual keyboard really opened).
+        if (coarseMq.matches && window.innerHeight <= 900) {
+            const vv = window.visualViewport;
+            const currentH = vv ? vv.height : window.innerHeight;
+            return currentH < baselineHeight * 0.82;
+        }
+        return false;
     }
 
     // Track full baseline viewport dimensions to accurately detect virtual keyboard open/close

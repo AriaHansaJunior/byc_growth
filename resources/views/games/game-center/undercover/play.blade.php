@@ -216,6 +216,11 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     let phaseDeadlineMs = null;
     let lastZeroSyncAt = 0;
+    let zeroSyncTimer = null;
+    let inFlightPlay = false;
+    let consecutivePlayErrors = 0;
+    let isMatchCompleted = false;
+    const basePlayPollMs = Math.max(4000, {{ $pollIntervalSeconds * 1000 }});
 
     if (!token) {
         contentBox.hidden = true;
@@ -254,9 +259,12 @@ document.addEventListener('DOMContentLoaded', function () {
             discTimerBadge.hidden = false;
             discTimerBadge.textContent = `${left}s`;
         }
-        if (left === 0 && !document.hidden && Date.now() - lastZeroSyncAt >= 2500) {
+        if (left === 0 && !document.hidden && zeroSyncTimer === null && !inFlightPlay && Date.now() - lastZeroSyncAt >= 4500) {
             lastZeroSyncAt = Date.now();
-            fetchPlayState();
+            zeroSyncTimer = setTimeout(() => {
+                zeroSyncTimer = null;
+                fetchPlayState();
+            }, 450 + Math.floor(Math.random() * 2000));
         }
     }, 500);
 
@@ -652,21 +660,40 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    async function fetchPlayState() {
+    function schedulePlayPoll(overrideMs = null) {
+        if (pollTimer) clearTimeout(pollTimer);
         if (document.hidden) return;
+        const base = overrideMs !== null ? overrideMs : (isMatchCompleted ? 8000 : basePlayPollMs);
+        const jitter = Math.floor(Math.random() * 1400);
+        const backoff = consecutivePlayErrors > 0 ? Math.min(20000, consecutivePlayErrors * 4500) : 0;
+        pollTimer = setTimeout(() => {
+            pollTimer = null;
+            fetchPlayState();
+        }, base + jitter + backoff);
+    }
+
+    async function fetchPlayState() {
+        if (document.hidden || inFlightPlay) return;
+        inFlightPlay = true;
         try {
             const res = await fetch("{{ route('undercover.member.play-state', ['roomCode' => $roomCode]) }}", {
                 headers: { 'Accept': 'application/json', 'X-Undercover-Token': token }
             });
-            const data = await res.json();
+            const data = await res.json().catch(() => ({}));
             if (res.status === 401 || res.status === 403) {
-                if (pollTimer) clearInterval(pollTimer);
+                if (pollTimer) clearTimeout(pollTimer);
                 contentBox.hidden = true;
                 errorBox.hidden = false;
                 errorText.textContent = data.message || 'Access denied.';
                 return;
             }
-            if (!res.ok || !data.success) return;
+            if (!res.ok || !data.success) {
+                if (res.status >= 500 || res.status === 429) {
+                    consecutivePlayErrors = Math.min(5, consecutivePlayErrors + 1);
+                }
+                return;
+            }
+            consecutivePlayErrors = 0;
 
             if (data.game_status === 'setup' && data.lobby_url) {
                 if (rejoinRematchBtn) {
@@ -678,6 +705,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             const isCompleted = data.current_phase === 'game_completed' || data.game_status === 'completed';
+            isMatchCompleted = isCompleted;
 
             document.getElementById('uc-play-round-title').textContent = data.round_number > 0 ? `Round ${data.round_number}` : 'Preparing Round 1';
             document.getElementById('uc-play-phase-badge').textContent = phaseLabels[data.current_phase] || data.current_phase;
@@ -764,15 +792,24 @@ document.addEventListener('DOMContentLoaded', function () {
                     </div>
                 `;
             }).join('');
-        } catch (e) {}
+        } catch (e) {
+            consecutivePlayErrors = Math.min(5, consecutivePlayErrors + 1);
+        } finally {
+            inFlightPlay = false;
+            schedulePlayPoll();
+        }
     }
 
     document.addEventListener('visibilitychange', function () {
-        if (!document.hidden) fetchPlayState();
+        if (document.hidden) {
+            if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; }
+            if (zeroSyncTimer) { clearTimeout(zeroSyncTimer); zeroSyncTimer = null; }
+        } else {
+            fetchPlayState();
+        }
     });
 
     fetchPlayState();
-    pollTimer = setInterval(fetchPlayState, {{ $pollIntervalSeconds * 1000 }});
 });
 </script>
 @endsection

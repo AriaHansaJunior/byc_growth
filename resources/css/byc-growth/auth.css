@@ -7,6 +7,7 @@
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 32px 20px;
@@ -336,6 +337,8 @@ body.is-auth-keyboard-open .site-wrapper.no-global-header .site-main {
 
 .auth-shell.is-keyboard-open {
   min-height: var(--auth-vv-height, 100dvh) !important;
+  flex-direction: column !important;
+  align-items: center !important;
   justify-content: flex-start !important;
   padding: 10px 14px 18px !important;
 }
